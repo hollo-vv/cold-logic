@@ -1345,12 +1345,10 @@ form[data-form=extra] .wptime{flex:none;width:112px}
 .nav.on svg{box-shadow:0 0 0 0 transparent}
 .nav.on::before{background-size:100% 300%;background-image:linear-gradient(var(--acc),var(--acc2),var(--acc));animation:ni-bar 2.6s ease-in-out infinite alternate}
 @keyframes ni-bar{from{background-position:0 0}to{background-position:0 100%}}
-.nav::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-110%);pointer-events:none}
-.nav:hover::after{animation:ni-sheen .7s ease}
 @keyframes ni-sheen{to{transform:translateX(110%)}}
 .nav:active svg,#navpop button:active svg{animation:none!important;transform:scale(.8) rotate(-8deg);transition:transform .12s}
 #navpop button:active{transform:scale(.94);transition:transform .12s}
-@media(prefers-reduced-motion:reduce){.open #drawer .nav,.open #drawer .dprof,.pop #navpop button,.nav.on::before,.nav:hover::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.open #drawer .nav,.open #drawer .dprof,.pop #navpop button,.nav.on::before{animation:none!important}}
 /* academics and work-out icons: slow smooth float, no tilt, no hover change */
 @keyframes ni-float{0%,100%{transform:translate3d(0,1.5px,0)}50%{transform:translate3d(0,-2.5px,0)}}
 #navpop [data-go=academics] svg,#navpop [data-go=workout] svg,#navpop [data-go=academics]:hover svg,#navpop [data-go=workout]:hover svg{animation:ni-float 3.6s ease-in-out infinite!important;filter:none;pointer-events:none;will-change:transform;transition:none}
@@ -2294,7 +2292,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611291757',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611291802',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
