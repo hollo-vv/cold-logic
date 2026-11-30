@@ -2233,7 +2233,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611300832',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611300836',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -4170,7 +4170,7 @@ add_habit {name}`;
 const vxN=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 function vxPick(list,q,f){q=vxN(q);if(!q)return null;let best=null,bs=0;list.forEach(x=>{const n=vxN(f(x));if(!n)return;let sc=0;if(n===q)sc=100;else if(n.includes(q)||q.includes(n))sc=60+40*Math.min(n.length,q.length)/Math.max(n.length,q.length);else{const A=n.split(' '),B=q.split(' '),sh=B.filter(w=>A.includes(w)).length;sc=50*sh/Math.max(A.length,B.length)}if(sc>bs){bs=sc;best=x}});return bs>=35?best:null}
 const vxNo=m=>{const e=new Error(m);e.nomatch=true;return e};
-const vxDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d:iso(sod(new Date()));
+const vxDate=d=>{if(d==null||d==='')return iso(sod(new Date()));if(!/^\d{4}-\d\d-\d\d$/.test(String(d))||isNaN(fromIso(String(d))))throw new Error('Bad date "'+d+'", use YYYY-MM-DD');return String(d)};
 function vxTasks(){const k=iso(sod(new Date())),out=[];if(sod(new Date()).getDay()!==0)routineSorted().forEach(it=>{if(GROUPS[it.kind]||it.kind==='workout')return;out.push({id:it.id,n:it.n})});extrasFor(k).forEach(x=>out.push({id:x.id,n:x.label}));return out}
 const VX_SNAP=['todos','done','doneAt','skip','habits','extras','xrep','exams','att','attBase','water','fuel','notes','xp','hist'];
 function vxSnapshot(){const o={};VX_SNAP.forEach(k=>{if(S[k]!==undefined)o[k]=JSON.parse(JSON.stringify(S[k]))});Vector.snap=o}
@@ -4218,10 +4218,10 @@ function vxDo(a){
   throw new Error('Unknown action '+a.a);
 }
 function vxApply(acts){
-  if(!acts.length)return null;vxSnapshot();const res=[];let ok=0;
+  if(!acts.length)return null;const prevSnap=Vector.snap;vxSnapshot();const res=[];let ok=0;
   acts.slice(0,12).forEach(a=>{try{const r=vxDo(a);if(r.indexOf('[DONE]')===0)ok++;res.push(r)}catch(e){res.push('[FAILED] '+e.message)}});
   save();try{Notif.later()}catch(_){}
-  if(ok)res.push('[SYS] Say "undo" to revert');else Vector.snap=null;
+  if(ok)res.push('[SYS] Say "undo" to revert');else Vector.snap=prevSnap;
   return res}
 function vxStrip(t){return String(t||'').replace(/@@[\s\S]*?@@/g,'').replace(/@@[\s\S]*$/,'').replace(/\n{3,}/g,'\n\n').trim()}
 function vxParse(t){const out=[];String(t||'').replace(/@@\s*(\{[\s\S]*?\})\s*@@/g,(m,j)=>{try{const o=JSON.parse(j);if(o&&o.a)out.push(o)}catch(_){}return''});return out}
