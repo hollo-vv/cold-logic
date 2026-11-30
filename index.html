@@ -935,7 +935,7 @@ html[data-night] .hc.h1{background:#7f1d1d}
 #rcpt.in{opacity:1}
 .rc-in{display:flex;flex-direction:column;height:100%;max-width:520px;width:100%;margin:0 auto}
 .rc-sc{flex:1;overflow:auto;padding:20px 16px;-webkit-overflow-scrolling:touch}
-.rc-sc img{display:block;width:100%;max-width:384px;margin:0 auto;background:#fff;image-rendering:pixelated;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.rc-sc img{display:block;width:100%;max-width:440px;margin:0 auto;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .rc-bar{display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line2)}
 .rc-bar .btn{flex:1}
 .row.held.done .tick{background:transparent;border-color:#cfd3da;color:#e3e6eb;box-shadow:none}
@@ -2233,7 +2233,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611300836',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611300842',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -2651,44 +2651,72 @@ async function sha256hex(t){
   catch(e){let h=2166136261>>>0,o='';for(let r=0;r<8;r++){for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0}o+=h.toString(16).padStart(8,'0')}return o}
 }
 async function receiptCanvas(k){
-  const L=receiptData(k),hash=await sha256hex(L.map(x=>x.s).join('\n'));
-  L.push({s:'-'.repeat(COLS)});L.push({s:'SHA-256 OF THE LINES ABOVE',c:1});L.push({s:hash.slice(0,32).toUpperCase(),c:1});L.push({s:hash.slice(32).toUpperCase(),c:1});
-  const W=768,P=30,cv=document.createElement('canvas'),probe=cv.getContext('2d');
-  let fs=44;const fam='"Courier New","DejaVu Sans Mono","Roboto Mono",monospace';
-  probe.font=`${fs}px ${fam}`;while(fs>12&&probe.measureText('M'.repeat(COLS)).width>W-P*2){fs--;probe.font=`${fs}px ${fam}`}
-  const lh=Math.round(fs*1.38),strip=84,H=P*2+L.length*lh+strip+lh*2+40;
-  cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textBaseline='middle';
-  const cw=g.measureText('M').width;let y=P;
-  L.forEach(l=>{
-    const f=l.big?Math.round(fs*1.5):fs;g.font=`${l.b?'bold ':''}${f}px ${fam}`;
-    const w=g.measureText(l.s).width;const x=l.c?(W-w)/2:P;g.fillText(l.s,x,y+lh/2);y+=l.big?Math.round(lh*1.4):lh;
-  });
-  /* check strip: one bar per bit of the hash. A visual checksum, not a scannable barcode. */
-  y+=lh*.3;const bits=[];for(const ch of hash)for(let i=3;i>=0;i--)bits.push((parseInt(ch,16)>>i)&1);
-  const bw=(W-P*2)/bits.length;bits.forEach((b,i)=>{if(b)g.fillRect(P+i*bw,y,Math.max(1,bw*.9),strip)});y+=strip+lh*.7;
-  g.font=`${fs}px ${fam}`;const end='END OF RECORD';g.fillText(end,(W-g.measureText(end).width)/2,y);
-  /* 1-bit: every pixel pure black or pure white */
-  const im=g.getImageData(0,0,W,H),d=im.data;
-  for(let i=0;i<d.length;i+=4){const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11<150?0:255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
-  g.putImageData(im,0,0);
-  return cv;
+  const d=new Date(k+'T00:00:00'),nm={};let wx=[];
+  withDate(d,()=>{routineSorted().forEach(it=>{nm[it.id]=it.n;nm[it.kind]=it.n});wx=d.getDay()!==0?workoutFor(d.getDay()).x:[]});
+  extrasFor(k).forEach(e=>nm[e.id]=e.t||e.n||e.label||'Extra task');
+  const st=stats(d),at=S.doneAt[k]||{},win=winFor(k),pct=st.pct==null?0:st.pct;
+  const rows=st.tasks.map(t=>{let n=nm[t.id];if(!n&&/^w\d+$/.test(t.id)){const x=wx[+t.id.slice(1)];n=x?x.a:'Work-out'}if(!n)n=t.id==='wrest'?'Rest day':t.id;
+    const o=taskState(k,t.id,win),done=!!st.m[t.id];return {n:String(n),tm:at[t.id]||'',state:done?(o.s==='LATE'?'late':'done'):(o.s==='VOID'?'void':'open')}});
+  let vol=0,sets=0;for(const key in S.lifts){const e=(S.lifts[key]||[]).find(x=>x.d===k);if(e){vol+=e.sets*e.reps*e.kg;sets+=e.sets}}
+  const log=S.fuel[k]||[],kc=log.reduce((a,x)=>a+(+x.kcal||0),0),pr=log.reduce((a,x)=>a+(+x.p||0),0),ml=S.water[k]||0;
+  const fl=S.focus.log.filter(x=>x.d===k),fm=fl.reduce((a,x)=>a+(+x.min||0),0);
+  let hb='--';try{const h=(S.habits||[]).filter(x=>!x.arch);if(h.length)hb=h.filter(x=>x.log&&x.log[k]).length+'/'+h.length}catch(e){}
+  let sc=null,sk=0;try{sc=scoreFor(k)}catch(e){}try{sk=streakInfo(addDays(d,1)).cur}catch(e){}
+  const W=900,P=56,fam='"Space Grotesk","Inter",system-ui,-apple-system,"Segoe UI",sans-serif',mono='"JetBrains Mono","DejaVu Sans Mono",monospace';
+  const shown=rows.slice(0,12),extra=rows.length-shown.length,RH=58;
+  const H=P+110+300+40+330+(shown.length?44+shown.length*RH+(extra>0?50:0):0)+130;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='#09090d';g.fillRect(0,0,W,H);
+  const gl=g.createRadialGradient(W*.8,0,10,W*.8,0,W*.9);gl.addColorStop(0,'rgba(120,100,255,.35)');gl.addColorStop(1,'rgba(120,100,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  const gl2=g.createRadialGradient(0,H,10,0,H,W*.8);gl2.addColorStop(0,'rgba(34,211,238,.18)');gl2.addColorStop(1,'rgba(34,211,238,0)');g.fillStyle=gl2;g.fillRect(0,0,W,H);
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const T=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,x,y)};
+  let y=P+10;
+  g.save();g.font='600 22px '+mono;g.letterSpacing='6px';T('COLD LOGIC · DAY REPORT',P,y,'600 22px '+mono,'#9a9cff');g.restore();
+  y+=64;T(d.toLocaleDateString('en-GB',{weekday:'long'}),P,y,'700 56px '+fam,'#f4f4f8');
+  y+=44;T(d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),P,y,'400 28px '+fam,'#8b8b99');
+  /* completion ring */
+  const cx=W-P-100,cy=P+90,R=76;g.lineWidth=16;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();
+  if(pct>0){const gr=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gr.addColorStop(0,'#22d3ee');gr.addColorStop(1,'#8b5cf6');g.strokeStyle=gr;g.beginPath();g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pct/100));g.stroke()}
+  T(pct+'%',cx,cy+14,'700 44px '+fam,'#fff','center');T(st.total?st.done+' of '+st.total:'no tasks',cx,cy+46,'400 20px '+fam,'#8b8b99','center');
+  y=P+250;
+  /* stat tiles */
+  const tiles=[['TRAINING',vol?num(vol)+' kg':'Rest',sets?sets+' sets':'nothing logged','#fb7185'],['FUEL',num(kc)+' kcal',(Math.round(pr*10)/10)+' g protein · '+num(ml)+' ml','#fbbf24'],['FOCUS',(fm/60).toFixed(1)+' h',fl.length+(fl.length===1?' block':' blocks'),'#22d3ee'],['BODY',hb+' habits',S.ready[k]!=null?'readiness '+S.ready[k]:'no readiness logged','#34d399']];
+  const tw=(W-P*2-20)/2,th=150;
+  tiles.forEach((t,i)=>{const x=P+(i%2)*(tw+20),yy=y+Math.floor(i/2)*(th+20);rr(x,yy,tw,th,26);g.fillStyle='rgba(255,255,255,.05)';g.fill();g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1.5;g.stroke();
+    g.fillStyle=t[3];g.beginPath();g.arc(x+30,yy+34,6,0,7);g.fill();T(t[0],x+46,yy+41,'600 18px '+mono,'#8b8b99');
+    T(t[1],x+28,yy+92,'700 38px '+fam,'#f4f4f8');T(t[2],x+28,yy+128,'400 20px '+fam,'#8b8b99')});
+  y+=th*2+20+50;
+  /* task timeline */
+  if(shown.length){T('TIMELINE',P,y,'600 18px '+mono,'#8b8b99');y+=26;
+    const col={done:'#34d399',late:'#fbbf24',void:'#ff6b6b',open:'#4b4b58'};
+    shown.forEach((r,i)=>{const yy=y+i*RH;if(i<shown.length-1){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(P+9,yy+24,2,RH)}
+      g.fillStyle=col[r.state];g.beginPath();g.arc(P+10,yy+22,10,0,7);g.fill();
+      let nn=r.n;g.font='500 28px '+fam;while(g.measureText(nn).width>W-P*2-190&&nn.length>4)nn=nn.slice(0,-2);if(nn!==r.n)nn+='…';
+      T(nn,P+40,yy+32,'500 28px '+fam,r.state==='open'||r.state==='void'?'#8b8b99':'#f4f4f8');
+      T(r.tm||(r.state==='void'?'missed':r.state==='open'?'open':''),W-P,yy+32,'400 22px '+mono,col[r.state],'right')});
+    y+=shown.length*RH;if(extra>0){T('+ '+extra+' more',P+40,y+30,'400 22px '+fam,'#8b8b99');y+=50}}
+  y+=44;g.fillStyle='rgba(255,255,255,.08)';g.fillRect(P,y,W-P*2,2);y+=60;
+  T('Execution score',P,y,'400 24px '+fam,'#8b8b99');T(sc==null?'n/a':sc.toFixed(2),W-P,y,'700 28px '+fam,'#f4f4f8','right');y+=48;
+  T('Streak',P,y,'400 24px '+fam,'#8b8b99');T(sk+(sk===1?' day':' days'),W-P,y,'700 28px '+fam,'#f4f4f8','right');
+  const out=document.createElement('canvas');out.width=W;out.height=Math.min(H,y+60);out.getContext('2d').drawImage(cv,0,0);
+  return out;
 }
 const Rcpt={cv:null,k:null,
   async open(k){
-    toast('Printing receipt');
-    try{this.cv=await receiptCanvas(k)}catch(e){toast('Could not build the receipt');return}
+    toast('Building your report');
+    try{this.cv=await receiptCanvas(k)}catch(e){toast('Could not build the report');return}
     this.k=k;this.close(true);
     const el=document.createElement('div');el.id='rcpt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    el.innerHTML=`<div class="rc-in"><div class="rc-sc"><img alt="End-of-day receipt for ${esc(k)}" src="${this.cv.toDataURL('image/png')}"></div><div class="rc-bar"><button class="btn" data-v24="rcshare">Share</button><button class="btn ghost" data-v24="rcsave">Save PNG</button><button class="btn ghost" data-v24="rcclose">Close</button></div></div>`;
+    el.innerHTML=`<div class="rc-in"><div class="rc-sc"><img alt="Day report for ${esc(k)}" src="${this.cv.toDataURL('image/png')}"></div><div class="rc-bar"><button class="btn" data-v24="rcshare">Share</button><button class="btn ghost" data-v24="rcsave">Save PNG</button><button class="btn ghost" data-v24="rcclose">Close</button></div></div>`;
     document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('in'));
   },
   close(now){const e=document.getElementById('rcpt');if(e){if(now)e.remove();else{e.classList.remove('in');setTimeout(()=>e.remove(),250)}}},
   blob(){return new Promise(r=>this.cv.toBlob(r,'image/png'))},
-  fname(){return 'ColdLogic-receipt-'+this.k+'.png'},
+  fname(){return 'ColdLogic-day-'+this.k+'.png'},
   async share(){
     const b=await this.blob(),f=new File([b],this.fname(),{type:'image/png'});
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cold Logic receipt '+this.k});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Cold Logic day report '+this.k});return}}catch(e){if(e&&e.name==='AbortError')return}
     this.save();toast('Sharing is not available here. Saved instead');
   },
   async save(){
@@ -2698,8 +2726,8 @@ const Rcpt={cv:null,k:null,
 };
 function receiptCard(){
   const t=iso(new Date());
-  return `<section class="card"><div class="eyebrow">End-of-day receipt</div><p class="sm mu" style="margin:6px 0 12px">A black and white thermal-style printout of the day: completion times, volume lifted, macros, focus hours. Plain data only.</p>
-  <div class="row2" style="align-items:center;gap:10px"><input type="date" id="rcDate" value="${t}" max="${t}" min="${esc(S.first||t)}" style="flex:1;min-width:0" aria-label="Receipt date"><button class="btn" data-v24="rcpt">Generate</button></div></section>`;
+  return `<section class="card"><div class="eyebrow">Day report</div><p class="sm mu" style="margin:6px 0 12px">A clean card of the day: completion ring, training, fuel, focus, habits and a task timeline. Save or share it as an image.</p>
+  <div class="row2" style="align-items:center;gap:10px"><input type="date" id="rcDate" value="${t}" max="${t}" min="${esc(S.first||t)}" style="flex:1;min-width:0" aria-label="Report date"><button class="btn" data-v24="rcpt">Generate</button></div></section>`;
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-v24]');if(!t)return;const a=t.dataset.v24;
@@ -3721,7 +3749,7 @@ const Vector={
   /* auto-sync flag and cached readout live in app state, as before */
   state(){return S.vector||(S.vector={})},
   auto(){return this.state().auto!==false},
-  last(){const l=this.state().last;return l&&(l.provider==='local'||l.provider==='online')?l:null},
+  last(){const l=this.state().last;return l&&(l.provider==='local'||l.provider==='online')&&l.ts&&iso(new Date(l.ts))===iso(new Date())?l:null},
   /* ---- telemetry from live app state ---- */
   telemetry(){
     const now=new Date(),nm=now.getHours()*60+now.getMinutes(),today=sod(now),k=iso(today),dm=S.done[k]||{};
