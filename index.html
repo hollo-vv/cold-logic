@@ -1539,6 +1539,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .att-bar{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-bottom:5px}
 .att-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#34d399}.att-bar i.bad{background:#ff6b6b}
 .att-bar u{position:absolute;left:85%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.4);text-decoration:none}
+.ab-row{padding:10px 0;border-top:1px solid var(--line)}.ab-row.bad{outline:1px solid #ff6b6b;border-radius:10px}.ab-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ab-i{display:flex;gap:10px}.ab-i label{flex:1;font-size:12px;color:var(--mu)}.ab-i input{display:block;width:100%;margin-top:4px}.att-base{max-height:55vh;overflow:auto}
 .att-ok{color:#34d399}.att-bad{color:#ff6b6b}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
@@ -1694,7 +1695,7 @@ function defaults(){
   return {
     v:1,first:iso(new Date()),name:'',pic:null,xp:0,vol:.5,focusMin:25,
     water:{},waterGoal:3000,notes:{},mat:{items:[],iq:[]},bg:{},custom:{},pomo:{focus:25,short:5,long:15,every:4,tick:true,cycle:0,done:{},bar:'wave'},notify:false,haptic:{on:true,level:'medium'},sfx:{on:true,vol:.7},alert:{on:false,lead:5,habit:'chime',wk:'digital',vol:.8},ovr:{},restSec:90,classLead:30,musicLink:'',_u:0,
-    done:{},hist:{},extras:{},att:{},fuel:{},fuelGoal:{kcal:2500,protein:120},
+    done:{},hist:{},extras:{},att:{},attBase:{},fuel:{},fuelGoal:{kcal:2500,protein:120},
     courses:[
       {c:'26SC1203E',n:'Data Structures and Algorithms (DSA)'},
       {c:'26EC1101E',n:'Fundamentals of IOT and Sensors'},
@@ -1718,7 +1719,7 @@ const LOCAL_KEYS=[];   /* everything syncs; files travel separately (see Blobs) 
 function fixup(){
   const d=DEF;
   ['hours','tt','wk','courses','routine'].forEach(k=>{if(!S[k])S[k]=d[k]});
-  ['water','notes','bg','custom','fuel','extras','done','hist','att'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=d[k]||{}});
+  ['water','notes','bg','custom','fuel','extras','done','hist','att','attBase'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]=d[k]||{}});
   if(!S.mat||!Array.isArray(S.mat.items))S.mat={items:[],iq:[]};
   if(!Array.isArray(S.mat.iq))S.mat.iq=[];
   S.pomo=Object.assign({},d.pomo,S.pomo||{});if(!S.pomo.done)S.pomo.done={};
@@ -1975,12 +1976,20 @@ function addCard(title,label,tab,day){
 const hasClasses=()=>Object.keys(S.tt||{}).some(d=>Object.values(S.tt[d]||{}).some(c=>c&&c.c));
 
 const attKey=(d,g,c,t)=>iso(d)+'|'+g+'|'+c+'|'+(t||'');
-function attStats(){const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|'),c=pp[2];if(!c||(v!=='p'&&v!=='a'))return;const kk=c+'|'+(pp[3]||''),o=m[kk]||(m[kk]={p:0,t:0,c:c,ty:pp[3]||''});o.t++;if(v==='p')o.p++});return m}
+function attStats(){const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|'),c=pp[2];if(!c||(v!=='p'&&v!=='a'))return;const kk=c+'|'+(pp[3]||''),o=m[kk]||(m[kk]={p:0,t:0,c:c,ty:pp[3]||''});o.t++;if(v==='p')o.p++});Object.keys(S.attBase||{}).forEach(k=>{const b=S.attBase[k],pp=k.split('|');if(!b||!(b.t>0))return;const o=m[k]||(m[k]={p:0,t:0,c:pp[0],ty:pp[1]||''});o.t+=b.t;o.p+=Math.min(b.p,b.t)});return m}
 const ATT_MIN=85;
+function attCombos(){const seen={},out=[];for(let wd=1;wd<=6;wd++)Object.keys(GROUPS).forEach(g=>{entriesFor(wd,GROUPS[g]).forEach(x=>{const k=x.c+'|'+x.t;if(!seen[k]){seen[k]=1;out.push({k:k,c:x.c,t:x.t})}})});return out.sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:a.t<b.t?-1:1)}
+function attBaseOpen(){const L=attCombos();if(!L.length){toast('Add your classes first');return}
+ Modal.open('<h3>Classes before today</h3><p class="mu sm">For each subject, enter how many classes were held so far this semester and how many you attended. Leave 0 to skip.</p><div class="mform att-base">'+L.map(x=>{const b=(S.attBase||{})[x.k]||{t:0,p:0};return'<div class="ab-row" data-ab="'+esc(x.k)+'"><div class="ab-l"><span class="ty '+esc(x.t)+'" style="font-style:normal">'+esc(x.t)+'</span><b>'+esc(x.c)+'</b><span class="mu sm">'+esc(cname(x.c))+' · '+esc(TYPE_NAMES[x.t]||x.t)+'</span></div><div class="ab-i"><label>Held<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.t||0)+'" data-abt></label><label>Attended<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.p||0)+'" data-abp></label></div></div>'}).join('')+'</div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-attsave>Save</button></div>',{cls:'wide'})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-attbase],[data-attsave]');if(!t)return;
+ if(t.matches('[data-attbase]')){attBaseOpen();return}
+ const nb={};let bad=0;document.querySelectorAll('#modal [data-ab]').forEach(r=>{const tt=Math.max(0,Math.floor(+r.querySelector('[data-abt]').value||0)),pp=Math.max(0,Math.floor(+r.querySelector('[data-abp]').value||0));if(pp>tt){bad++;r.classList.add('bad')}else r.classList.remove('bad');if(tt>0)nb[r.dataset.ab]={t:tt,p:pp}});
+ if(bad){toast('Attended cannot be more than held');return}
+ S.attBase=nb;save();Modal.close();render(true);toast('Saved')});
 function attAdvice(p,t){if(!t)return'';const m=ATT_MIN/100,r=p/t;if(r>=m-1e-9){const n=Math.floor(p/m-t+1e-9);return n>0?'You can miss '+n+' more and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}return'Attend '+Math.ceil((m*t-p)/(1-m)-1e-9)+' in a row to reach '+ATT_MIN+'%'}
-function attCard(){const m=attStats(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Your percentage and the 85% rule show up here.</p></section>`;
+function attCard(){const m=attStats(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Your percentage and the 85% rule show up here.</p><button class="btn sm ghost" data-attbase style="margin-top:10px">Add classes before today</button></section>`;
  let P=0,T=0;ks.forEach(c=>{P+=m[c].p;T+=m[c].t});const pc=x=>Math.round(x*100);
- return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance</div><div class="h2">${pc(P/T)}%</div><p class="mu sm">${P} of ${T} classes · ${attAdvice(P,T)}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100;return`<div class="att-row"><div class="att-top">${o.ty?`<span class="ty ${esc(o.ty)}" style="font-style:normal">${esc(o.ty)}</span>`:''}<b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}${o.ty?' · '+esc(TYPE_NAMES[o.ty]||o.ty):''}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div></div>`}).join('')+`</section>`}
+ return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance</div><div class="h2">${pc(P/T)}%</div><p class="mu sm">${P} of ${T} classes · ${attAdvice(P,T)}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100;return`<div class="att-row"><div class="att-top">${o.ty?`<span class="ty ${esc(o.ty)}" style="font-style:normal">${esc(o.ty)}</span>`:''}<b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}${o.ty?' · '+esc(TYPE_NAMES[o.ty]||o.ty):''}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div></div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
 function attRow(g,c,t){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c,t),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
 function vAcad(){
   const wd=vd.getDay();let h=dateNav()+`<div class="stagger">`;h+=focusCard();
@@ -2293,7 +2302,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611300249',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611300256',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
