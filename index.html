@@ -1482,8 +1482,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .fr-chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
 .fr-b{align-self:flex-start;max-width:82%;padding:9px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.4;word-break:break-word}
 .fr-b.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:rgba(109,92,255,.35)}.fr-b small{display:block;margin-top:3px;font-size:10px;color:var(--mu)}
-.ring.dial .sh{position:absolute;left:50%;top:50%;width:1.6px;height:34%;border-radius:2px;background:linear-gradient(180deg,#ff5a4d 0 70%,#c9c9d4 70%);box-shadow:0 0 5px rgba(255,90,77,.65);transform-origin:50% 76%;transform:translate(-50%,-76%) rotate(var(--sh,0deg));transition:transform .26s cubic-bezier(.3,1.9,.45,.95);pointer-events:none;will-change:transform}
-.ring.dial .hc{z-index:2;box-shadow:0 0 0 2px #ff5a4d}
+.ring.dial .sh{position:absolute;left:50%;top:50%;width:1px;height:34%;border-radius:1px;background:rgba(255,255,255,.85);transform-origin:50% 76%;transform:translate(-50%,-76%) rotate(var(--sh,0deg));transition:transform .26s cubic-bezier(.3,1.9,.45,.95);pointer-events:none;will-change:transform}
 @media (prefers-reduced-motion:reduce){.ring.dial .sh{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
@@ -2250,7 +2249,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611301326',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611301329',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
