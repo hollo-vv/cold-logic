@@ -1482,6 +1482,9 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .fr-chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
 .fr-b{align-self:flex-start;max-width:82%;padding:9px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.4;word-break:break-word}
 .fr-b.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:rgba(109,92,255,.35)}.fr-b small{display:block;margin-top:3px;font-size:10px;color:var(--mu)}
+.ring.dial .sh{position:absolute;left:50%;top:50%;width:1.6px;height:34%;border-radius:2px;background:linear-gradient(180deg,#ff5a4d 0 70%,#c9c9d4 70%);box-shadow:0 0 5px rgba(255,90,77,.65);transform-origin:50% 76%;transform:translate(-50%,-76%) rotate(var(--sh,0deg));transition:transform .26s cubic-bezier(.3,1.9,.45,.95);pointer-events:none;will-change:transform}
+.ring.dial .hc{z-index:2;box-shadow:0 0 0 2px #ff5a4d}
+@media (prefers-reduced-motion:reduce){.ring.dial .sh{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2247,7 +2250,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611300907',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611301326',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7061,6 +7064,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.target;if(el&&el.id==='frTxt'){e.preventDefault();document.querySelector('[data-fr=send]').click()}else if(el&&el.id==='frCode'){e.preventDefault();document.querySelector('[data-fr=add]').click()}});
 
+
+/* mechanical seconds hand on the Day dial: one tick per second with a small spring overshoot */
+const SecHand={last:-1,
+  boot(){setInterval(()=>this.step(),200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.step(true)})},
+  step(snap){
+    const rg=document.querySelector('.ring.dial');if(!rg||document.hidden)return;
+    let h=rg.querySelector('.sh');
+    if(!h){h=document.createElement('i');h.className='sh';h.style.transition='none';const c=rg.querySelector('.hc');rg.insertBefore(h,c||null);if(c)rg.appendChild(c);snap=true;this.last=-1}
+    const sec=Math.floor(Date.now()/1000);if(sec===this.last&&!snap)return;this.last=sec;
+    if(snap){h.style.transition='none';h.style.setProperty('--sh',(sec*6)+'deg');void h.offsetWidth;h.style.transition=''}
+    else h.style.setProperty('--sh',(sec*6)+'deg')}
+};
+
 function vSync(){
   const hasCfg=!!Sync.conf;
   return `<div class="stagger">
@@ -7134,7 +7150,7 @@ load();
 vd=sod(new Date());
 const start=(location.hash||'').replace('#','');
 cur=VIEWS[start]?start:'day';
-Sync.init();Fr.boot();
+Sync.init();Fr.boot();SecHand.boot();
 shieldCheck();pushWidget();render();
 Snd.clink=function(){
     const c=AC,t0=c.currentTime+.02,out=this.out(Math.random()*1.8-.9,.3+Math.random()*.5),hits=1+(Math.random()*3|0);
