@@ -2249,7 +2249,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611301329',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611301333',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7065,15 +7065,18 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.tar
 
 
 /* mechanical seconds hand on the Day dial: one tick per second with a small spring overshoot */
-const SecHand={last:-1,
+const SecHand={last:-1,n:0,
   boot(){setInterval(()=>this.step(),200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.step(true)})},
+  put(h,snap){if(snap){h.style.transition='none';h.style.setProperty('--sh',(this.n*6)+'deg');void h.offsetWidth;h.style.transition=''}else h.style.setProperty('--sh',(this.n*6)+'deg')},
   step(snap){
     const rg=document.querySelector('.ring.dial');if(!rg||document.hidden)return;
     let h=rg.querySelector('.sh');
-    if(!h){h=document.createElement('i');h.className='sh';h.style.transition='none';const c=rg.querySelector('.hc');rg.insertBefore(h,c||null);if(c)rg.appendChild(c);snap=true;this.last=-1}
-    const sec=Math.floor(Date.now()/1000);if(sec===this.last&&!snap)return;this.last=sec;
-    if(snap){h.style.transition='none';h.style.setProperty('--sh',(sec*6)+'deg');void h.offsetWidth;h.style.transition=''}
-    else h.style.setProperty('--sh',(sec*6)+'deg')}
+    if(!h){h=document.createElement('i');h.className='sh';h.style.transition='none';const c=rg.querySelector('.hc');rg.insertBefore(h,c||null);if(c)rg.appendChild(c);snap=true}
+    const sec=Math.floor(Date.now()/1000);
+    if(snap||this.last<0||sec-this.last>3||sec<this.last){this.last=sec;this.n=sec%60;this.put(h,true);return}
+    if(sec===this.last)return;
+    this.n+=sec-this.last;this.last=sec;
+    if(this.n>=600){this.n=sec%60;this.put(h,true)}else this.put(h,false)}
 };
 
 function vSync(){
