@@ -1538,7 +1538,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .att-row{margin-top:14px}.att-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .att-bar{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-bottom:5px}
 .att-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#34d399}.att-bar i.bad{background:#ff6b6b}
-.att-bar u{position:absolute;left:75%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.4);text-decoration:none}
+.att-bar u{position:absolute;left:85%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.4);text-decoration:none}
 .att-ok{color:#34d399}.att-bad{color:#ff6b6b}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
@@ -1976,10 +1976,11 @@ const hasClasses=()=>Object.keys(S.tt||{}).some(d=>Object.values(S.tt[d]||{}).so
 
 const attKey=(d,g,c)=>iso(d)+'|'+g+'|'+c;
 function attStats(){const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],c=k.split('|')[2];if(!c||(v!=='p'&&v!=='a'))return;const o=m[c]||(m[c]={p:0,t:0});o.t++;if(v==='p')o.p++});return m}
-function attAdvice(p,t){if(!t)return'';const r=p/t;if(r>=.75){const n=Math.floor(p/.75-t+1e-9);return n>0?'You can miss '+n+' more and stay at 75%':'Right at 75%. Do not miss the next one'}return'Attend '+Math.ceil(3*t-4*p-1e-9)+' in a row to reach 75%'}
-function attCard(){const m=attStats(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Your percentage and the 75% rule show up here.</p></section>`;
+const ATT_MIN=85;
+function attAdvice(p,t){if(!t)return'';const m=ATT_MIN/100,r=p/t;if(r>=m-1e-9){const n=Math.floor(p/m-t+1e-9);return n>0?'You can miss '+n+' more and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}return'Attend '+Math.ceil((m*t-p)/(1-m)-1e-9)+' in a row to reach '+ATT_MIN+'%'}
+function attCard(){const m=attStats(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Your percentage and the 85% rule show up here.</p></section>`;
  let P=0,T=0;ks.forEach(c=>{P+=m[c].p;T+=m[c].t});const pc=x=>Math.round(x*100);
- return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance</div><div class="h2">${pc(P/T)}%</div><p class="mu sm">${P} of ${T} classes · ${attAdvice(P,T)}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<.75;return`<div class="att-row"><div class="att-top"><b>${esc(c)}</b><span class="mu sm">${esc(cname(c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div></div>`}).join('')+`</section>`}
+ return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance</div><div class="h2">${pc(P/T)}%</div><p class="mu sm">${P} of ${T} classes · ${attAdvice(P,T)}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100;return`<div class="att-row"><div class="att-top"><b>${esc(c)}</b><span class="mu sm">${esc(cname(c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div></div>`}).join('')+`</section>`}
 function attRow(g,c){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
 function vAcad(){
   const wd=vd.getDay();let h=dateNav()+`<div class="stagger">`;h+=focusCard();
@@ -2292,7 +2293,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611291802',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202611300249',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
