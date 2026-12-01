@@ -1482,8 +1482,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .fr-chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
 .fr-b{align-self:flex-start;max-width:82%;padding:9px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.4;word-break:break-word}
 .fr-b.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:rgba(109,92,255,.35)}.fr-b small{display:block;margin-top:3px;font-size:10px;color:var(--mu)}
-.ring.dial .sh{position:absolute;left:50%;top:50%;width:1px;height:34%;border-radius:1px;background:rgba(255,255,255,.85);transform-origin:50% 76%;transform:translate(-50%,-76%) rotate(var(--sh,0deg));transition:transform .26s cubic-bezier(.3,1.9,.45,.95);pointer-events:none;will-change:transform}
-@media (prefers-reduced-motion:reduce){.ring.dial .sh{transition:none}}
+.ring.dial .sh{position:absolute;left:50%;top:50%;width:1px;height:34%;border-radius:1px;background:rgba(255,255,255,.85);transform-origin:50% 76%;transform:translate(-50%,-76%);pointer-events:none;will-change:transform}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2249,7 +2248,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202611301333',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612010257',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7065,18 +7064,21 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.tar
 
 
 /* mechanical seconds hand on the Day dial: one tick per second with a small spring overshoot */
-const SecHand={last:-1,n:0,
+const SecHand={last:-1,ang:0,raf:0,
   boot(){setInterval(()=>this.step(),200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.step(true)})},
-  put(h,snap){if(snap){h.style.transition='none';h.style.setProperty('--sh',(this.n*6)+'deg');void h.offsetWidth;h.style.transition=''}else h.style.setProperty('--sh',(this.n*6)+'deg')},
+  draw(h,a){h.style.transform='translate(-50%,-76%) rotate('+(a%360).toFixed(2)+'deg)'},
+  ease(t){const c=1.9,k=c+1;return 1+k*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
   step(snap){
     const rg=document.querySelector('.ring.dial');if(!rg||document.hidden)return;
     let h=rg.querySelector('.sh');
-    if(!h){h=document.createElement('i');h.className='sh';h.style.transition='none';const c=rg.querySelector('.hc');rg.insertBefore(h,c||null);if(c)rg.appendChild(c);snap=true}
-    const sec=Math.floor(Date.now()/1000);
-    if(snap||this.last<0||sec-this.last>3||sec<this.last){this.last=sec;this.n=sec%60;this.put(h,true);return}
+    if(!h){h=document.createElement('i');h.className='sh';const c=rg.querySelector('.hc');rg.insertBefore(h,c||null);if(c)rg.appendChild(c);snap=true}
+    const sec=Math.floor(Date.now()/1000),tgt=(sec%60)*6;
+    if(snap||this.last<0||sec<this.last||sec-this.last>3){cancelAnimationFrame(this.raf);this.last=sec;this.ang=tgt;this.draw(h,tgt);return}
     if(sec===this.last)return;
-    this.n+=sec-this.last;this.last=sec;
-    if(this.n>=600){this.n=sec%60;this.put(h,true)}else this.put(h,false)}
+    const from=this.ang%360,to=from+6*(sec-this.last);this.last=sec;this.ang=to;
+    cancelAnimationFrame(this.raf);const t0=performance.now();
+    const run=now=>{const t=Math.min(1,(now-t0)/260);this.draw(h,from+(to-from)*this.ease(t));if(t<1)this.raf=requestAnimationFrame(run);else this.draw(h,to)};
+    this.raf=requestAnimationFrame(run)}
 };
 
 function vSync(){
