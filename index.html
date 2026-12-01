@@ -1474,6 +1474,58 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .fr-b{align-self:flex-start;max-width:82%;padding:9px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.4;word-break:break-word}
 .fr-b.me{align-self:flex-end;border-radius:16px 16px 4px 16px;background:rgba(109,92,255,.35)}.fr-b small{display:block;margin-top:3px;font-size:10px;color:var(--mu)}
 .ring.dial .sh{position:absolute;left:50%;top:50%;width:1px;height:34%;border-radius:1px;background:rgba(255,255,255,.85);transform-origin:50% 76%;transform:translate(-50%,-76%);pointer-events:none;will-change:transform}
+
+/* ===== Bento Glass look (patch13): gradient accents, glossy glass, floating dock. Wallpaper layer #bg is untouched. ===== */
+:root{--serif:'Space Grotesk',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--glass:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 62%);--glassb:rgba(255,255,255,.15)}
+#app{--acc:#c6ff3d;--acc2:#2ee6a6}
+#app[data-view=day]{--acc:#c6ff3d;--acc2:#2ee6a6}
+#app[data-view=habit]{--acc:#3dffb0;--acc2:#22d3ee}
+#app[data-view=todo]{--acc:#ffb020;--acc2:#ff6b6b}
+#app[data-view=calendar]{--acc:#4d7cff;--acc2:#a78bff}
+#app[data-view=academics]{--acc:#3dd8ff;--acc2:#4d7cff}
+#app[data-view=workout]{--acc:#ff5c6c;--acc2:#ff9a3d}
+#app[data-view=fuel]{--acc:#ff8a3d;--acc2:#ff4d8d}
+#app[data-view=exams]{--acc:#a78bff;--acc2:#5b8cff}
+#app[data-view=friends]{--acc:#ff6fb5;--acc2:#a78bff}
+#app[data-view=diary]{--acc:#c084fc;--acc2:#f472b6}
+#app[data-view=material]{--acc:#3dd8ff;--acc2:#34d399}
+#app[data-view=sync]{--acc:#3dffb0;--acc2:#4d7cff}
+#app[data-view=profile]{--acc:#3dd8ff;--acc2:#a78bff}
+#app[data-view=edit]{--acc:#c084fc;--acc2:#f472b6}
+#bg .d{background-image:radial-gradient(520px 320px at 94% -4%,color-mix(in srgb,var(--acc) 17%,transparent),transparent 70%),radial-gradient(560px 360px at -8% 104%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 70%)}
+#app[data-view] .card{background:var(--glass),rgba(12,12,18,.5);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);border:1px solid var(--glassb);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.25),0 18px 36px -22px rgba(0,0,0,.85)}
+#app .tile,#app .ent,#app .tt-row,#app .wk-item,#app .rt-item,#app .cr-item,#app .exam{background:var(--glass);border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+#top{background:linear-gradient(rgba(8,8,12,.72),rgba(8,8,12,.38));border-bottom:1px solid rgba(255,255,255,.07)}
+#title,#ttlBtn,#ttlTxt{font-family:'Space Grotesk',system-ui,sans-serif!important;font-size:24px;font-weight:600;letter-spacing:-.03em!important;text-transform:none!important}
+#app .chip,#app #burger,#app #gearBtn,#app .datenav .dn,#app .icon-btn{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+#app .eyebrow,#app .lab{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:.15em}
+#app .btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0a10;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 26px -10px var(--acc);font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:.01em}
+#app .btn.ghost{background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.06));color:var(--tx);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+#app .seg button{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16)}
+#app .seg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0a10;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px -8px var(--acc)}
+#app .pillx{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);color:#dcdce8}
+#app .tick{border-radius:13px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05)}
+#app .done>.tick,#app .done .tick,#app .tick.on{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#0a0a10;box-shadow:0 0 14px color-mix(in srgb,var(--acc) 65%,transparent)}
+#app .progbar,#app .meter,#app .xpbar,#app .fr-bar{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);border-radius:10px}
+#app .progbar i,#app .meter i,#app .xpbar i{background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc2) 55%,#fff));box-shadow:0 0 14px color-mix(in srgb,var(--acc) 60%,transparent);border-radius:10px}
+#app .ring .rt{stroke:rgba(255,255,255,.13)}
+#app .row.now{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 28%,transparent),color-mix(in srgb,var(--acc) 6%,transparent));border-radius:22px}
+#app:not([data-view=vector]) .vx-bar{border-radius:24px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 26%,rgba(255,255,255,.06)),rgba(255,255,255,.04));backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#app input,#app select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+#fab{bottom:calc(env(safe-area-inset-bottom) + 100px);height:54px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 34px -8px var(--acc);font-family:'Space Grotesk',system-ui,sans-serif}
+#pills{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+#toasts{bottom:calc(env(safe-area-inset-bottom) + 160px)}
+/* floating bottom dock */
+#dock{position:fixed;z-index:32;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:420px;margin:0 auto;height:70px;border-radius:35px;display:flex;align-items:center;justify-content:space-around;padding:0 10px;background:linear-gradient(150deg,rgba(60,60,90,.55),rgba(14,14,26,.74));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 24px 44px -12px rgba(0,0,0,.9)}
+#dock button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#8c8ca4;position:relative;transition:transform .2s var(--ease),background .25s,color .25s}
+#dock button svg{width:23px;height:23px;animation:none!important}
+#dock button svg path,#dock button svg circle,#dock button svg g{animation:none!important}
+#dock button:active{transform:scale(.9)}
+#dock button.on{color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 45%,transparent),color-mix(in srgb,var(--acc2) 20%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 20px -8px var(--acc)}
+#dock .dkv{width:64px;height:64px;margin-top:-30px;color:#0a0a10;background:linear-gradient(145deg,#e4ff7a,#c6ff3d 40%,#2ee6c9);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -6px 12px -4px rgba(0,0,0,.25),0 0 0 6px rgba(9,9,13,.88),0 12px 30px -6px #c6ff3d}
+#dock .dkv svg{width:30px;height:30px}
+#app.open #dock,#app.pop #dock,#app[data-view=vector] #dock,body:has(input:focus,select:focus,textarea:focus) #dock{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -1497,6 +1549,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <div id="scrim"></div>
   <nav id="drawer" aria-label="Main menu"></nav>
   <main><div id="view"></div></main>
+  <nav id="dock" aria-label="Main"></nav>
   <div id="toasts" aria-live="polite"></div>
   <div id="pills"></div>
   <div id="modal"></div>
@@ -2239,7 +2292,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612010311',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612010911',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5258,6 +5311,10 @@ const PILLARS=['day','academics','workout','fuel'];
 function popBuild(){
   $('#navpop').innerHTML=PILLARS.map(k=>`<button role="menuitem" class="${k===cur?'on':''}" data-go="${k}">${ic(VIEWS[k].i)}<span>${esc(VIEWS[k].h||VIEWS[k].t)}</span></button>`).join('');icon3d();
 }
+const DOCK=['day','habit','vector','todo','academics'];
+function dockBuild(){const d=document.getElementById('dock');if(!d)return;
+  const on=k=>k===cur||(k==='academics'&&cur==='exams');
+  d.innerHTML=DOCK.map(k=>`<button data-go="${k}" aria-label="${esc(VIEWS[k].h||VIEWS[k].t)}"${on(k)?' aria-current="page"':''} class="${k==='vector'?'dkv':''} ${on(k)&&k!=='vector'?'on':''}">${ic(VIEWS[k].i)}</button>`).join('')}
 function openPop(){$('#app').classList.add('pop');$('#ttlBtn').setAttribute('aria-expanded','true');popBuild()}
 function closePop(){$('#app').classList.remove('pop');$('#ttlBtn').setAttribute('aria-expanded','false')}
 function drawerMusic(){
@@ -5324,7 +5381,7 @@ function render(soft){
   const v=VIEWS[cur],view=$('#view');
   $('#app').dataset.view=cur;$('#app').classList.toggle('nomini',cur==='day');$('#ttlTxt').textContent=v.h||v.t;
   view.className=soft?'soft':'';view.innerHTML=(cur==='vector'?'':Vector.bar(cur)+Vector.brief(cur))+toolbar()+v.f();
-  drawer();popBuild();closePop();sndPill();pomoPill();applyBg();V19.after();
+  drawer();popBuild();dockBuild();closePop();sndPill();pomoPill();applyBg();V19.after();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{sync();$$('.meter').forEach(m=>m.style.setProperty('--p',m.dataset.p))}));
 }
 function go(name){
