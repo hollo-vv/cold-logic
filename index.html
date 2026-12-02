@@ -1574,6 +1574,47 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
 @keyframes mup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #app.open #more{display:none}
 
+/* ===== v34: closer to the reference: big titles, gradient hero tiles, stat tiles ===== */
+.phd{padding:10px 4px 14px}
+.phd small{display:block;font:500 11px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a4a4b6}
+.phd h1{font:600 46px/.95 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.045em;margin:6px 0 0;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--acc) 42%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+#app:not([data-view=vector]) #title{visibility:hidden}
+#app[data-view=vector] .phd{display:none}
+#app[data-view][data-view] .hz{position:relative;overflow:hidden;border-radius:30px;padding:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc) 38%,var(--acc2));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -10px 24px -12px rgba(0,0,0,.28),0 26px 50px -22px var(--acc);backdrop-filter:none;-webkit-backdrop-filter:none}
+#app .hz::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+#app .hz::after{content:"";position:absolute;right:-50px;bottom:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4),transparent 66%);pointer-events:none}
+#app .hz>*{position:relative;z-index:1}
+#app .hz,#app .hz *{color:#0a0a10!important;text-shadow:none}
+#app .hz .mu,#app .hz .sm,#app .hz small,#app .hz .eyebrow,#app .hz p{color:rgba(10,10,16,.68)!important}
+#app .hz .chip{background:rgba(0,0,0,.14);border-color:transparent;box-shadow:none}
+#app .hz .btn{background:linear-gradient(180deg,#26262e,#0a0a10);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#app .hz .btn,#app .hz .btn *{color:#fff!important}
+#app .hz .btn.ghost{background:rgba(255,255,255,.32);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#app .hz .btn.ghost,#app .hz .btn.ghost *{color:#0a0a10!important}
+#app .hz .ring .rt{stroke:rgba(0,0,0,.2)}
+#app .hz .ring .rp{stroke:#0a0a10;filter:none}
+#app .hz .ring.dial::before{background:#0a0a10}
+#app .hz .ring.dial .hh,#app .hz .ring.dial .hc,#app .hz .ring.dial .sh{background:#0a0a10;box-shadow:none}
+#app .hz .ring.dial::after{border-color:rgba(0,0,0,.25);background:radial-gradient(circle,rgba(0,0,0,.05),transparent 70%),repeating-conic-gradient(rgba(0,0,0,.4) 0 1deg,transparent 1deg 30deg)}
+#app .hz .fr-code{letter-spacing:.06em}
+#app .hz input[type=checkbox]{accent-color:#0a0a10}
+#app .dh-pct b{font-size:62px;letter-spacing:-.05em}
+#app .dh-chips{display:none}
+#app .hz{aspect-ratio:auto!important;min-height:0!important;height:auto!important}
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#app .bt{padding:16px}
+#app .bt small{display:block;font:500 11px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#a4a4b6}
+#app .bt b{display:block;font:600 44px/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.04em;margin-top:12px}
+#app .bt span{display:block;font-size:12.5px;color:#a4a4b6;margin-top:2px}
+#app[data-view] .bt.tn{background:linear-gradient(150deg,color-mix(in srgb,var(--a) 36%,rgba(255,255,255,.04)),color-mix(in srgb,var(--a) 8%,rgba(255,255,255,.02))),rgba(12,12,18,.5);border-color:color-mix(in srgb,var(--a) 50%,transparent)}
+.exn{display:flex;align-items:flex-end;gap:10px;margin:6px 0 10px}
+.exn b{font:600 96px/.8 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.06em}
+.exn span{font:600 17px 'Space Grotesk',system-ui,sans-serif;padding-bottom:4px}
+.exh h3{font:600 22px 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+#app .wg-p b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:64px;letter-spacing:-.05em}
+#app .att-sum .h2{font:600 56px/.9 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.05em;background:linear-gradient(135deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+#app .fr-code{font-family:'Space Grotesk',system-ui,sans-serif;font-size:34px;font-weight:600}
+
 /* Day hero: gradient tile like the reference */
 #app[data-view=day] .dh{position:relative;overflow:hidden;border-radius:30px;padding:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 50%,#10101a),color-mix(in srgb,var(--acc2) 18%,#0b0b14));border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 26px 50px -26px var(--acc)}
 #app[data-view=day] .dh::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
@@ -2059,7 +2100,7 @@ function vAcad(){
 function vWork(){
   const wd=vd.getDay(),w=workoutFor(wd);let h=dateNav()+`<div class="stagger">`;
   const rest=!w.x.length;
-  h+=`<section class="card"><div class="row2"><div class="grow"><div class="eyebrow">${DAYS[wd]}</div><div class="h2">${esc(w.t||'Rest')}</div><p class="mu sm" style="margin-top:4px">${rest?'Recovery day':'<span data-wprog>0/'+w.x.length+'</span> complete'}</p></div>${ringHtml(84,'')}</div>${rest?'':'<div class="progbar" data-wbar><i></i></div>'}</section>`;
+  h+=`<section class="card hz"><div class="row2"><div class="grow"><div class="eyebrow">${DAYS[wd]}</div><div class="h2">${esc(w.t||'Rest')}</div><p class="mu sm" style="margin-top:4px">${rest?'Recovery day':'<span data-wprog>0/'+w.x.length+'</span> complete'}</p></div>${ringHtml(84,'')}</div>${rest?'':'<div class="progbar" data-wbar><i></i></div>'}</section>`;
   if(rest&&!WEEK.some(d=>workoutFor(d).x.length)){h+=addCard('No work-out plan yet','Add Workout','wk',wd)}
   else if(rest){
     h+=`<article class="card ex" data-task="wrest"><div class="xh"><span class="lab">Rest</span><span class="tg">Recover</span></div><div class="mv"><i>R</i><b>Stretch, walk, hydrate, sleep well</b></div><div class="xf"><span class="mu sm">Muscle grows while you rest.</span>${tickBtn('wrest')}</div></article>`;
@@ -2112,10 +2153,13 @@ function pomoBar(){
    <div class="pb pb-pulse">${Array.from({length:30},(_,i)=>`<i style="animation-delay:${(i*0.09).toFixed(2)}s"></i>`).join('')}</div></div>`;
 }
 let examEdit=null;
+function examHero(){const n=nextExam();if(!n)return'';const e=n.e,d=Math.max(0,Math.ceil((n.t-Date.now())/864e5));
+  return `<section class="card hz exh"><div class="eyebrow">Next exam · in</div><div class="exn"><b>${d}</b><span>day${d===1?'':'s'}</span></div><h3>${esc(e.name)}</h3><p class="sm">${esc(e.subject||'')}${e.time?' · '+esc(e.time):''}</p></section>`}
 function vExams(){
   const ex=S.exams.slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const cur=examEdit?S.exams.find(e=>e.id===examEdit):null;
   let h=`<div class="stagger">`;
+  h+=examHero();
   h+=`<section class="card"><div class="eyebrow" style="margin-bottom:10px">${cur?'Edit exam':'Add an exam'}</div>
    <form class="form" data-form="exam"><div class="fld"><label>Exam name</label><input name="name" required maxlength="60" placeholder="Mid-term 1" value="${esc(cur?cur.name:'')}"></div>
    <div class="fld"><label>Subject</label><input name="subject" list="subjects" maxlength="80" placeholder="Subject" value="${esc(cur?cur.subject:'')}"><datalist id="subjects">${S.courses.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist></div>
@@ -2348,7 +2392,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612020247',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612020808',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -3043,8 +3087,9 @@ function vDay(){
   const wd=vd.getDay(),k=iso(vd),ne=nextExam();
   let h=dateNav();
   h+=`<div class="stagger">`;
-  h+=`<section class="dh">${ringHtml(104,'dial')}<div class="dh-r"><div class="dh-pct"><b data-v28="pct">0</b><small>%</small></div><div class="dh-l" data-v28="cnt"></div><div class="dh-l" data-v28="st"></div>
+  h+=`<section class="dh hz">${ringHtml(104,'dial')}<div class="dh-r"><div class="dh-pct"><b data-v28="pct">0</b><small>%</small></div><div class="dh-l" data-v28="cnt"></div><div class="dh-l" data-v28="st"></div>
    <div class="dh-chips"><span class="chip streak">${ic('flame')}<span data-streak>0</span> day streak</span><span class="chip" style="color:var(--am)">${ic('bolt')}<span data-xp>0</span> XP</span></div></div></section>`;
+  h+=`<div class="bt2"><section class="card bt tn" style="--a:#ff8a3d"><small>Streak</small><b data-streak>0</b><span>days in a row</span></section><section class="card bt tn" style="--a:#a78bff"><small>Level ${level()}</small><b data-xp>0</b><span>XP</span></section></div>`;
   h+=Sleep.banner();h+=sundayBanner();
   if(ne){const c=countdown(ne.e);h+=`<section class="card banner" data-go="exams" style="cursor:pointer">${ic('exam')}<div class="grow"><b>${esc(ne.e.name)}</b><p class="mu sm">${esc(ne.e.subject||'')}${ne.e.subject?' · ':''}${esc(ne.e.date)} ${ne.e.time?fmtT(ne.e.time):''}</p></div><span class="cd ${c.c}">${c.t}</span></section>`}
   h+=habitsToday();
@@ -4928,7 +4973,7 @@ const vdToday=()=>new Date();
 function vHabit(){
   const w=hWeek();
   let h=`<div class="stagger">`;
-  h+=`<section class="card wg">${ringSvg(w.pct,118)}<div class="wg-t"><div class="eyebrow">Weekly growth</div><div class="wg-p"><b>${w.pct}</b>%</div><p class="mu sm">${w.on} of ${w.total} habit${w.total===1?'':'s'} on track</p><span class="chip" style="color:var(--am);margin-top:8px">${ic('bolt')}+${w.xp} XP this week</span></div></section>`;
+  h+=`<section class="card wg hz">${ringSvg(w.pct,118)}<div class="wg-t"><div class="eyebrow">Weekly growth</div><div class="wg-p"><b>${w.pct}</b>%</div><p class="mu sm">${w.on} of ${w.total} habit${w.total===1?'':'s'} on track</p><span class="chip" style="color:var(--am);margin-top:8px">${ic('bolt')}+${w.xp} XP this week</span></div></section>`;
   const ins=hInsights();
   h+=`<section class="card ai"><div class="eyebrow">${ic('star')} Reflection</div>${ins.map(t=>`<p>${esc(t)}</p>`).join('')}</section>`;
   if(!S.habits.length)h+=`<section class="card empty"><b>No habits yet</b>Tap “Add Habit” to create your first recurring habit.</section>`;
@@ -5488,12 +5533,18 @@ const Voice={rec:null,on:false,
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vx-mic]');if(!t)return;
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
+const PH_T={day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
+const PH_E={habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+function phd(){if(cur==='vector'||!PH_T[cur])return'';
+  let e=PH_E[cur]||'';
+  if(cur==='day'){const d=new Date(vd);e=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,' ·').toUpperCase()}
+  return `<div class="phd"><small>${esc(e)}</small><h1>${PH_T[cur]}</h1></div>`}
 function render(soft){
   setTimeout(()=>Viz.draw(),0);
   OD=['day','academics','workout'].includes(cur)?iso(vd):null;
   const v=VIEWS[cur],view=$('#view');
   $('#app').dataset.view=cur;$('#app').classList.toggle('nomini',cur==='day');$('#ttlTxt').textContent=v.h||v.t;
-  view.className=soft?'soft':'';view.innerHTML=(cur==='vector'?'':Vector.bar(cur)+Vector.brief(cur))+toolbar()+v.f();
+  view.className=soft?'soft':'';view.innerHTML=phd()+(cur==='vector'?'':Vector.bar(cur)+Vector.brief(cur))+toolbar()+v.f();
   drawer();popBuild();dockBuild();closePop();sndPill();pomoPill();applyBg();V19.after();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{sync();$$('.meter').forEach(m=>m.style.setProperty('--p',m.dataset.p))}));
 }
@@ -7134,7 +7185,7 @@ function vFriends(){
   const L=Fr.L(),d=Fr.d,code=L.code?frFmt(L.code):'';
   let h='<div class="stagger">';
   if(Fr.err)h+=`<section class="card"><div class="eyebrow">Problem</div><p class="sm" style="margin-top:8px;color:#ff9a9a">${esc(Fr.err)}</p><button class="btn sm ghost" style="margin-top:10px" data-fr="retry">Try again</button></section>`;
-  h+=`<section class="card"><div class="eyebrow">Your friend code</div><div class="fr-code">${code||'<span class="mu sm">getting your code…</span>'}</div>
+  h+=`<section class="card hz"><div class="eyebrow">Your friend code</div><div class="fr-code">${code||'<span class="mu sm">getting your code…</span>'}</div>
    <div class="row2" style="gap:8px;margin-top:10px"><button class="btn sm" data-fr="sharecode" ${code?'':'disabled'}>Share code</button><button class="btn sm ghost" data-fr="copycode" ${code?'':'disabled'}>Copy</button></div>
    <label class="fr-sw"><input type="checkbox" data-fr="showpct" ${L.share!==false?'checked':''}><span>Let friends see my progress and streak</span></label></section>`;
   h+=`<section class="card"><div class="eyebrow">Add a friend</div><div class="fr-in" style="margin-top:10px"><input id="frCode" maxlength="9" placeholder="Their code, e.g. K7Q2-M9XP" autocomplete="off" autocapitalize="characters"><button class="btn" data-fr="add">Send</button></div></section>`;
