@@ -1623,6 +1623,12 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
 .dh-pct b{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:-.05em}
 .dh-l{font-family:'Space Grotesk',system-ui,sans-serif;color:rgba(255,255,255,.72)}
 
+
+/* ===== v35: Sakkal Majalla for everything except titles and big numerals ===== */
+:root{--serif:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif;--sans:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif;--mono:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif}
+body,#app *,#dock *,#more *,#toasts *,#pills *,#fab{font-family:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif!important;font-size-adjust:.5}
+#app h1,#app h2,#app h3,#app #title,#app #ttlBtn,#app #ttlTxt,#app .phd h1,#app .exn b,#app .exn span,#app .bt b,#app .dh-pct b,#app .wg-p b,#app .att-sum .h2,#app .fr-code,#app .mtt,#app .dnm{font-family:'Space Grotesk',system-ui,sans-serif!important;font-size-adjust:none}
+#dock button span{font-size:12px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2392,7 +2398,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612020808',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612020835',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5455,13 +5461,13 @@ const PILLARS=['day','academics','workout','fuel'];
 function popBuild(){
   $('#navpop').innerHTML=PILLARS.map(k=>`<button role="menuitem" class="${k===cur?'on':''}" data-go="${k}">${ic(VIEWS[k].i)}<span>${esc(VIEWS[k].h||VIEWS[k].t)}</span></button>`).join('');icon3d();
 }
-const DOCK_ITEMS=['day','habit','vector','todo'];
+const DOCK_ITEMS=['day','academics','vector','workout','fuel'];
 function dockBuild(){const d=document.getElementById('dock');if(!d)return;
-  const app=document.getElementById('app'),inDock=DOCK_ITEMS.includes(cur),lbl=k=>({day:'Day',habit:'Habits',todo:'To-do'}[k]||'');
+  const app=document.getElementById('app'),inDock=DOCK_ITEMS.includes(cur),lbl=k=>({day:'Day',academics:'Study',workout:'Work-out',fuel:'Fuel'}[k]||'');
   d.innerHTML=DOCK_ITEMS.map(k=>k==='vector'
     ?`<button data-go="vector" aria-label="VECTOR" class="dkv"><canvas class="vx-mini" width="104" height="104" aria-hidden="true"></canvas></button>`
     :`<button data-go="${k}" aria-label="${esc(VIEWS[k].t)}" class="${k===cur?'on':''}">${ic(VIEWS[k].i)}<span>${lbl(k)}</span></button>`).join('').replace('</button><button data-go="todo"','</button><button data-go="todo"')
-    +`<button data-more="1" aria-label="All sections" class="${!inDock?'on':''}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span>More</span></button>`;
+;
   let m=document.getElementById('more');if(!m){m=document.createElement('div');m.id='more';app.appendChild(m)}
   m.innerHTML=`<div class="mscrim" data-more="0"></div><div class="mpanel" role="dialog" aria-label="All sections"><div class="mgrab"></div><div class="mtt">All sections</div>${secGrid()}</div>`}
 document.addEventListener('click',e=>{const a=document.getElementById('app');if(!a||!e.target.closest)return;
