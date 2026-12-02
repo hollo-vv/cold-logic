@@ -1665,6 +1665,31 @@ body,#app *,#dock *,#more *,#toasts *,#pills *,#fab{font-family:'Sakkal Majalla'
 .accrow label{display:flex;align-items:center;gap:8px;font-size:14px;color:#c8c8d6}
 .accrow input[type=color]{width:38px;height:30px;padding:0;border:0;background:none;border-radius:8px}
 .accrow .btn{padding:8px 14px;min-height:0}
+
+/* ===== v38: Progress ===== */
+#app[data-view=progress]{--acc:#3dffb0;--acc2:#4d7cff}
+.nav.npg{display:flex;align-items:center;gap:12px;text-align:left;margin-top:8px;padding:12px 14px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 26%,rgba(255,255,255,.05)),color-mix(in srgb,var(--c2) 12%,rgba(255,255,255,.03)));border:1px solid color-mix(in srgb,var(--c1) 40%,transparent);width:100%}
+.nav.npg .nti{flex:none}
+.nav.npg b{display:block;font-size:16px}.nav.npg small{display:block;color:#a4a4b6;font-size:12px}
+.nav.npg .nvc{margin-left:auto;opacity:.6}
+.hold3{position:relative;overflow:hidden;width:100%;height:58px;margin-top:14px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-weight:600;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold3 i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+.hold3.go i{width:100%;transition:width 3s linear}
+.hold3 span{position:relative;z-index:1;mix-blend-mode:normal}
+.hold3.go span{color:#0a0a10}
+.hold3:disabled{opacity:.45}
+.pgg{display:grid;gap:12px}
+.pgs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.pgs div{text-align:center;padding:8px 2px;border-radius:14px;background:rgba(0,0,0,.14)}
+#app .pgs b{display:block;font:600 22px/1 'Space Grotesk',system-ui,sans-serif!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#app .pgs small{display:block;font-size:10px;margin-top:4px;letter-spacing:.04em}
+.pgsc{margin-top:6px;text-align:center}
+.pgc{width:100%;height:auto;margin-top:8px}
+.pgr{display:flex;justify-content:space-between;font-size:12px;color:#a4a4b6}
+.pgb{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:12px}
+.pgbc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.pgbc i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,var(--acc),var(--acc2));min-height:3px}
+.pgbc small{font-size:10px;color:#a4a4b6}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -1728,6 +1753,7 @@ let uid=0;const newId=p=>p+Date.now().toString(36)+(uid++);
 
 /* ---------- icons ---------- */
 const P={
+ trend:'<path d="M3 17l5.5-5.5 4 4L20 7"/><path d="M15 7h5v5"/>',
  vec:'<path d="M5.5 5.5L12 19l6.5-13.5"/>',
  shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M12 8v7M9 11.5l3-2 3 2"/>',
  brown:'<path d="M3 15c2.5 0 2.5-7 5-7s2.5 9 5 9 2.5-6 5-6h3"/>',
@@ -2419,6 +2445,100 @@ function notifCard(){
   else{txt='Get a reminder before each class showing the subject, class type, room and any open submissions or notes for that subject.';btns=`<button class="btn sm" data-act="notif">${ic('bell')}Turn on</button>`}
   return `<section class="card"><div class="eyebrow" style="margin-bottom:8px">Class &amp; submission reminders</div><p class="sm mu">${txt}</p>${btns?`<div class="row2" style="margin-top:12px;flex-wrap:wrap">${btns}</div>`:''}${diag}</section>`;
 }
+/* ================= Progress ================= */
+const PG_OK=(w,h)=>w>=20&&w<=400&&h>=80&&h<=260;
+const PG_COL=[['#3dffb0','#4d7cff'],['#ff8a3d','#ff4d8d'],['#a78bff','#5b8cff'],['#ffb020','#ff6b6b'],['#3dd8ff','#34d399'],['#ff6fb5','#a78bff']];
+function pgState(){const p=S.prog=S.prog||{};p.goals=p.goals||[];return p}
+function pgDraft(){const p=pgState();return p.draft||(p.draft={type:'body'})}
+const pgBmi=(w,h)=>h?w/((h/100)*(h/100)):0;
+const pgNum=v=>v!==''&&v!=null&&isFinite(+v);
+function pgOk(d){
+  if(d.type==='custom'){const n=(d.name||'').trim().length>0,a=pgNum(d.sv),b=pgNum(d.tv);return n&&((!a&&!b)||(a&&b&&+d.sv!==+d.tv))}
+  return PG_OK(+d.cw,+d.ch)&&PG_OK(+d.tw,+d.th)}
+function pgCur(g){const l=g.log.slice().sort((a,b)=>a.d<b.d?-1:1);return l.length?l[l.length-1].v:(g.type==='body'?g.sw:g.sv)}
+function pgSince(t){let s=Math.max(0,Math.floor((Date.now()-t)/1000));const w=Math.floor(s/604800);s%=604800;const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;return [w,d,h,Math.floor(s/60),s%60]}
+function pgSinceHtml(t){const v=pgSince(t),L=['weeks','days','hours','minutes','seconds'];
+  return `<div class="pgs" data-since="${t}">${v.map((x,i)=>`<div><b>${x}</b><small>${L[i]}</small></div>`).join('')}</div><p class="sm pgsc">since you committed</p>`}
+function pgTick(){if(document.hidden)return;document.querySelectorAll('[data-since]').forEach(e=>{const v=pgSince(+e.dataset.since),b=e.querySelectorAll('b');v.forEach((x,i)=>{if(b[i]&&b[i].textContent!==String(x))b[i].textContent=x})})}
+setInterval(pgTick,1000);
+function pgChart(g){
+  const pts=g.log.slice().sort((a,b)=>a.d<b.d?-1:1),tg=g.type==='body'?g.tw:g.tv;
+  if(pts.length<2)return `<p class="sm mu" style="margin-top:8px">Log on two different days to see the line.</p>`;
+  const W=320,H=130,P2=14,all=pts.map(x=>x.v).concat([tg]),mn=Math.min(...all),mx=Math.max(...all),pad=(mx-mn)*.12||1,lo=mn-pad,hi=mx+pad;
+  const t0=fromIso(pts[0].d).getTime(),t1=Math.max(fromIso(pts[pts.length-1].d).getTime(),t0+864e5);
+  const X=d=>P2+(fromIso(d).getTime()-t0)/(t1-t0)*(W-P2*2),Y=w=>H-P2-(w-lo)/(hi-lo)*(H-P2*2);
+  const line=pts.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" class="pgc" role="img" aria-label="Progress over time"><defs><linearGradient id="pgl${g.id}" x1="0" x2="1"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs>
+   <line x1="${P2}" x2="${W-P2}" y1="${Y(tg).toFixed(1)}" y2="${Y(tg).toFixed(1)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 5"/><text x="${W-P2}" y="${(Y(tg)-5).toFixed(1)}" text-anchor="end" fill="#a4a4b6" font-size="10">target ${tg}</text>
+   <path d="${line}" fill="none" stroke="url(#pgl${g.id})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(x=>`<circle cx="${X(x.d).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="3.5" fill="#fff"/>`).join('')}</svg>
+   <div class="pgr"><span>${pts[0].v}</span><span>${pts[pts.length-1].v} now</span></div>`}
+function pgGoalCard(g,i){
+  const c=PG_COL[i%PG_COL.length],sty=`--acc:${c[0]};--acc2:${c[1]}`,cur=pgCur(g),u=g.type==='body'?' kg':(g.unit?' '+esc(g.unit):'');
+  const act=`<div class="row2" style="margin-top:14px;justify-content:flex-end;gap:8px"><button class="btn sm ghost" data-pg-a="edit" data-id="${g.id}">Change</button><button class="btn sm ghost" data-pg-a="rm" data-id="${g.id}">Remove</button></div>`;
+  if(g.type==='body'){
+    const tot=g.tw-g.sw,pct=tot===0?100:Math.max(0,Math.min(100,(cur-g.sw)/tot*100)),left=Math.abs(g.tw-cur);
+    return `<div class="pgg" style="${sty}"><section class="card hz"><div class="eyebrow">Body goal · ${g.tw<g.sw?'losing':g.tw>g.sw?'gaining':'maintaining'}</div>
+      <div class="exn"><b>${left.toFixed(1)}</b><span>kg to go</span></div>
+      <div class="progbar" style="margin:6px 0 8px;height:12px"><i style="width:${pct.toFixed(0)}%"></i></div>
+      <p class="sm">${g.sw} kg → <b>${cur} kg</b> → ${g.tw} kg · ${pct.toFixed(0)}% there</p>${pgSinceHtml(g.t)}</section>
+     <section class="card"><div class="grid2"><div class="tile"><small>BMI now</small><div class="big">${pgBmi(cur,g.sh).toFixed(1)}</div><small>${g.sh} cm</small></div><div class="tile"><small>BMI target</small><div class="big">${pgBmi(g.tw,g.th).toFixed(1)}</div><small>${g.th} cm</small></div></div>
+      <div class="eyebrow" style="margin-top:16px">Log today's weight</div><div class="row2" style="gap:10px;margin-top:8px"><input type="number" inputmode="decimal" step="0.1" id="pgv${g.id}" placeholder="kg" value="${cur}" style="flex:1;min-width:0"><button class="btn" data-pg-a="log" data-id="${g.id}">Log</button></div>
+      <div class="eyebrow" style="margin-top:16px">Weight trend</div>${pgChart(g)}${act}</section></div>`}
+  const num=pgNum(g.sv)&&pgNum(g.tv);let body='';
+  if(num){const tot=g.tv-g.sv,pct=Math.max(0,Math.min(100,(cur-g.sv)/tot*100));
+    body=`<div class="exn"><b>${Math.abs(g.tv-cur).toFixed(1).replace(/\.0$/,'')}</b><span>${esc(g.unit||'')} to go</span></div><div class="progbar" style="margin:6px 0 8px;height:12px"><i style="width:${pct.toFixed(0)}%"></i></div><p class="sm">${g.sv} → <b>${cur}</b> → ${g.tv}${u} · ${pct.toFixed(0)}% there</p>`}
+  return `<div class="pgg" style="${sty}"><section class="card hz"><div class="eyebrow">Goal</div><h3 style="font-size:24px;margin:2px 0 6px">${esc(g.name)}</h3>${body}${pgSinceHtml(g.t)}</section>
+   ${num?`<section class="card"><div class="eyebrow">Log your number</div><div class="row2" style="gap:10px;margin-top:8px"><input type="number" inputmode="decimal" step="any" id="pgv${g.id}" placeholder="${esc(g.unit||'value')}" value="${cur}" style="flex:1;min-width:0"><button class="btn" data-pg-a="log" data-id="${g.id}">Log</button></div><div class="eyebrow" style="margin-top:16px">Trend</div>${pgChart(g)}${act}</section>`:`<section class="card">${act.replace('margin-top:14px','margin-top:0')}</section>`}</div>`}
+function pgForm(d,hasGoals){
+  const v=k=>d[k]!=null&&d[k]!==''?esc(d[k]):'',cu=d.type==='custom';
+  return `<section class="card"><div class="eyebrow">${d.edit?'Change goal':'New goal'}</div>
+   <div class="seg" style="margin:12px 0"><button type="button" class="${cu?'':'on'}" data-pg-a="type" data-v="body">Weight &amp; height</button><button type="button" class="${cu?'on':''}" data-pg-a="type" data-v="custom">Custom</button></div>
+   ${cu?`<div class="fld"><label>Goal</label><input data-pg="name" maxlength="50" value="${v('name')}" placeholder="e.g. Read 20 books"></div>
+     <div class="grid2" style="margin-top:10px"><div class="fld"><label>Unit (optional)</label><input data-pg="unit" maxlength="12" value="${v('unit')}" placeholder="books"></div><div></div><div class="fld"><label>Start number</label><input type="number" inputmode="decimal" step="any" data-pg="sv" value="${v('sv')}" placeholder="0"></div><div class="fld"><label>Target number</label><input type="number" inputmode="decimal" step="any" data-pg="tv" value="${v('tv')}" placeholder="20"></div></div><p class="sm mu" style="margin-top:8px">Numbers are optional. Without them you still get the timer.</p>`
+   :`<div class="grid2"><div class="fld"><label>Current weight (kg)</label><input type="number" inputmode="decimal" step="0.1" data-pg="cw" value="${v('cw')}" placeholder="e.g. 72"></div><div class="fld"><label>Current height (cm)</label><input type="number" inputmode="decimal" step="0.5" data-pg="ch" value="${v('ch')}" placeholder="e.g. 175"></div>
+     <div class="fld"><label>Target weight (kg)</label><input type="number" inputmode="decimal" step="0.1" data-pg="tw" value="${v('tw')}" placeholder="e.g. 68"></div><div class="fld"><label>Target height (cm)</label><input type="number" inputmode="decimal" step="0.5" data-pg="th" value="${v('th')}" placeholder="e.g. 175"></div></div><p class="sm mu" id="pgBmi" style="margin-top:12px"></p>`}
+   <button type="button" class="hold3" data-hold3 disabled><i></i><span>Hold to commit</span></button>
+   ${hasGoals?`<div class="row2" style="margin-top:10px;justify-content:center"><button class="btn sm ghost" data-pg-a="cancel">Cancel</button></div>`:''}</section>`}
+function vProgress(){
+  const p=pgState();let h='<div class="stagger">';
+  p.goals.forEach((g,i)=>{h+=pgGoalCard(g,i)});
+  const d=p.draft||(!p.goals.length?{type:'body'}:null);
+  if(d)h+=pgForm(d,p.goals.length>0);else h+=`<button class="btn" data-pg-a="new" style="width:100%;height:54px">+ Add goal</button>`;
+  const wk=pgWeeks(),st=streakInfo();
+  h+=`<section class="card"><div class="eyebrow">Consistency · last 8 weeks</div><div class="pgb">${wk.map(x=>`<div class="pgbc"><i style="height:${x.v==null?3:Math.max(4,x.v)}%"></i><small>${x.v==null?'–':x.v+'%'}</small></div>`).join('')}</div>
+    <div class="grid2" style="margin-top:12px"><div class="tile"><small>Level</small><div class="big">${level()}</div></div><div class="tile"><small>Streak</small><div class="big">${st.cur}</div></div></div></section>`;
+  h+=`${reportCard()}${receiptCard()}${heatCard()}</div>`;
+  return h;
+}
+function pgWeeks(){const t=sod(new Date()),out=[];for(let o=7;o>=0;o--){const ws=addDays(weekStart(t),-7*o),v=[];for(let i=0;i<7;i++){const k=iso(addDays(ws,i)),x=S.hist[k];if(x!==undefined)v.push(x)}out.push({ws,v:v.length?Math.round(avg(v)):null})}return out}
+function pgDraftUpd(){
+  const p=pgState(),d=p.draft||(!p.goals.length?{type:'body'}:null);if(!d)return;const ok=pgOk(d);
+  const b=document.querySelector('[data-hold3]');if(b)b.disabled=!ok;
+  const e=document.getElementById('pgBmi');if(e)e.textContent=ok?`BMI ${pgBmi(+d.cw,+d.ch).toFixed(1)} now → ${pgBmi(+d.tw,+d.th).toFixed(1)} at target`:'Enter all four numbers to unlock the button.'}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.pg)return;const d=pgDraft();d[t.dataset.pg]=t.type==='number'?(t.value===''?'':+t.value):t.value;save();pgDraftUpd()});
+let pgT=0;
+function pgStop(){clearTimeout(pgT);pgT=0;const b=document.querySelector('[data-hold3].go');if(b)b.classList.remove('go');try{Hold.hushHum(false)}catch(_){}}
+function pgCommit(){
+  const p=pgState(),d=pgDraft();if(!pgOk(d))return;const today=iso(new Date());let g;
+  if(d.type==='custom'){g={id:'',type:'custom',t:Date.now(),name:d.name.trim(),unit:(d.unit||'').trim(),sv:pgNum(d.sv)?+d.sv:null,tv:pgNum(d.tv)?+d.tv:null,log:[]}}
+  else g={id:'',type:'body',t:Date.now(),sw:+d.cw,sh:+d.ch,tw:+d.tw,th:+d.th,log:[{d:today,v:+d.cw}]};
+  const old=d.edit&&p.goals.find(x=>x.id===d.edit);
+  if(old){g.id=old.id;if(old.type===g.type&&g.type==='body'){g.log=old.log.filter(x=>x.d!==today).concat(g.log)}else if(old.type===g.type)g.log=old.log;p.goals[p.goals.indexOf(old)]=g}
+  else{g.id=Date.now().toString(36);p.goals.push(g)}
+  p.draft=null;Sfx.play('lock');buzz('strong');save();sync();render(true)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-hold3]');if(!b||b.disabled||pgT)return;
+  b.classList.add('go');try{Hold.hum()}catch(_){}pgT=setTimeout(()=>{pgT=0;pgCommit()},3000)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,e=>{if(pgT)pgStop()},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-hold3]'))e.preventDefault()});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pg-a]');if(!b)return;const a=b.dataset.pgA,p=pgState(),g=p.goals.find(x=>x.id===b.dataset.id);
+  if(a==='new'){p.draft={type:'body'};render(true)}
+  else if(a==='cancel'){p.draft=null;save();render(true)}
+  else if(a==='type'){const d=pgDraft();d.type=b.dataset.v;render(true)}
+  else if(a==='log'&&g){const el=document.getElementById('pgv'+g.id),v=parseFloat(el&&el.value);
+    if(!isFinite(v)||(g.type==='body'&&!(v>=20&&v<=400)))return;
+    const k=iso(new Date());g.log=g.log.filter(x=>x.d!==k);g.log.push({d:k,v:Math.round(v*100)/100});Sfx.play('done');save();sync();render(true)}
+  else if(a==='edit'&&g){p.draft=g.type==='body'?{type:'body',edit:g.id,cw:pgCur(g),ch:g.sh,tw:g.tw,th:g.th}:{type:'custom',edit:g.id,name:g.name,unit:g.unit,sv:g.sv==null?'':g.sv,tv:g.tv==null?'':g.tv};save();render(true)}
+  else if(a==='rm'&&g){const r=await confirmBox({title:'Remove this goal?',body:'The goal, its timer and its log are deleted.',ok:'Remove',danger:true});if(r){p.goals=p.goals.filter(x=>x!==g);save();sync();render(true)}}});
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -2426,15 +2546,12 @@ function vProfile(){
    <div class="fld" style="margin-top:18px;text-align:left"><label>Your name</label><input data-f="name" value="${esc(S.name)}" maxlength="30" placeholder="Type your name" autocomplete="name"></div></section>
    <section class="card"><div class="grid2"><div class="tile"><small>Level</small><div class="big" data-lv>1</div></div><div class="tile"><small>Total XP</small><div class="big" data-xp>0</div></div><div class="tile"><small>Current streak</small><div class="big"><span data-streak>0</span> days</div></div><div class="tile"><small>Best streak</small><div class="big"><span data-best>0</span> days</div></div></div>
    <div class="xpbar" data-xpbar style="margin-top:14px"><i></i></div><p class="sm mu" style="margin-top:8px">${done} day${done===1?'':'s'} finished at ${STREAK_PCT}% or more.</p></section>
-   ${reportCard()}
-   ${heatCard()}
    ${sleepCard()}
-   ${receiptCard()}
    ${installEvt?`<section class="card row2"><div class="grow"><b>Install the app</b><p class="sm mu">Adds 𝙲𝙾𝙻𝙳 𝙻𝙾𝙶𝙸𝙲 to your home screen or desktop.</p></div><button class="btn" data-act="install">Install</button></section>`:''}</div>`;
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612021030',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612021323',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -2545,7 +2662,7 @@ function dayXp(k){
 function heatCard(){
   const today=sod(new Date()),N=90,start=addDays(today,-(N-1)),lead=start.getDay();
   let cells='',hit=0,sum=0,cnt=0,months='';
-  for(let i=0;i<lead;i++)cells+='<i class="hz"></i>';
+  for(let i=0;i<lead;i++)cells+='<i class="hlead"></i>';
   const cols=Math.ceil((lead+N)/7);
   const mcol={};
   for(let i=0;i<N;i++){
@@ -5462,7 +5579,7 @@ window.addEventListener('pagehide',()=>Diary.lock());
   document.addEventListener('pointerup',end,{passive:true});document.addEventListener('pointercancel',end,{passive:true});
 })();
 
-const VIEWS={vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
+const VIEWS={progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
 let cur='day';
 
 const QUOTES=[
@@ -5529,6 +5646,7 @@ function drawerMusic(){
 }
 const SEC={day:['#c6ff3d','#2ee6a6'],habit:['#3dffb0','#22d3ee'],todo:['#ffb020','#ff6b6b'],calendar:['#4d7cff','#a78bff'],academics:['#3dd8ff','#4d7cff'],workout:['#ff5c6c','#ff9a3d'],fuel:['#ff8a3d','#ff4d8d'],exams:['#a78bff','#5b8cff'],material:['#3dd8ff','#34d399'],diary:['#c084fc','#f472b6'],friends:['#ff6fb5','#a78bff'],sync:['#3dffb0','#4d7cff'],profile:['#3dd8ff','#a78bff']};
 const SEC_GROUPS=[['Plan',['day','habit','todo','calendar']],['Body',['workout','fuel']],['Study',['academics','exams','material','diary']],['Connect',['friends','sync','profile']]];
+SEC.progress=['#3dffb0','#4d7cff'];
 function secTile(k){const c=SEC[k]||['#8b5cf6','#22d3ee'],bd=k==='exams'&&(Snd.cur||Pomo.running)?'<em class="nbd">playing</em>':k==='sync'&&Sync.status==='ok'?'<em class="nbd">on</em>':'';
   return `<button class="nav nt ${k===cur?'on':''}" data-go="${k}" style="--c1:${c[0]};--c2:${c[1]}"><span class="nti">${ic(VIEWS[k].i)}</span><span class="ntl">${esc(VIEWS[k].t)}</span>${bd}</button>`}
 function secGrid(){return SEC_GROUPS.map(([n,ks])=>`<div class="ngl">${n}</div><div class="ngr">${ks.filter(k=>VIEWS[k]).map(secTile).join('')}</div>`).join('')}
@@ -5536,6 +5654,7 @@ function drawer(){
   const keep=$('#drawer').scrollTop;
   $('#drawer').innerHTML=`<div class="hdr"><canvas id="viz" width="176" height="176" aria-hidden="true"></canvas><img class="brand" src="${IMG.logo}" alt="${BRAND}"></div><div class="hsp"></div><div class="dprof" data-go="profile"><img alt=""><div class="dpt"><b></b><small></small><div class="dxp"><i></i></div></div></div>`+
    `<button class="nav nvx ${cur==='vector'?'on':''}" data-go="vector"><canvas class="vx-mini" width="104" height="104" aria-hidden="true"></canvas><div><b>VECTOR</b><small>Ask, plan, tick, edit. Your AI.</small></div><span class="nvc">›</span></button>`+
+   `<button class="nav nt npg ${cur==='progress'?'on':''}" data-go="progress" style="--c1:#3dffb0;--c2:#4d7cff"><span class="nti">${ic('trend')}</span><div><b>Progress</b><small>Body goal, trends, reports</small></div><span class="nvc">›</span></button>`+
    secGrid()+
    (installEvt?`<button class="nav nt nti-w" data-act="install"><span class="nti" style="--c1:#c6ff3d;--c2:#2ee6a6">${ic('plus')}</span><span class="ntl">Install app</span></button>`:'')+
    drawerMusic()+
@@ -5580,8 +5699,8 @@ const Voice={rec:null,on:false,
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vx-mic]');if(!t)return;
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
-const PH_T={day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
-const PH_E={habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+const PH_T={progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
+const PH_E={progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
 const ACC_SW=['#c6ff3d','#3dffb0','#3dd8ff','#4d7cff','#a78bff','#ff6fb5','#ff5c6c','#ff8a3d','#ffb020','#f5f5f7'];
 function hue2(h){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return h;let r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4),16)/255;
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,Sa=0;
@@ -5602,6 +5721,7 @@ function phd(){if(cur==='vector'||!PH_T[cur])return'';
   if(cur==='day'){const d=new Date(vd);e=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,' ·').toUpperCase()}
   return `<div class="phd"><small>${esc(e)}</small><h1>${PH_T[cur]}</h1><button type="button" class="phc" aria-label="Change section colour"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button></div>`}
 function render(soft){
+  if(cur==='progress')setTimeout(pgDraftUpd,0);
   setTimeout(()=>Viz.draw(),0);
   OD=['day','academics','workout'].includes(cur)?iso(vd):null;
   const v=VIEWS[cur],view=$('#view');
