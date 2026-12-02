@@ -1646,6 +1646,25 @@ body,#app *,#dock *,#more *,#toasts *,#pills *,#fab{font-family:'Sakkal Majalla'
 #more .mpanel{background:rgb(16,16,26)}
 #app .hz{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -10px 24px -12px rgba(0,0,0,.28),0 12px 24px -16px var(--acc)!important}
 #dock{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 20px -10px rgba(0,0,0,.9)}
+
+/* ===== v37: dock icons are still (hover = glow only); per-section accent picker ===== */
+#dock button,#dock button *{animation:none!important}
+#dock button{transition:color .2s,filter .2s,box-shadow .2s,background .2s!important;transform:none!important}
+#dock button:active{transform:none!important}
+#dock button svg{transform:none!important}
+@media (hover:hover){#dock button:not(.dkv):hover{color:#fff;filter:drop-shadow(0 0 7px var(--acc)) drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 55%,transparent))}
+#dock .dkv:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 6px rgba(9,9,13,.88),0 0 26px 4px color-mix(in srgb,var(--acc) 70%,transparent)}}
+#dock button:focus-visible{outline:none;color:#fff;filter:drop-shadow(0 0 8px var(--acc))}
+.phd{position:relative}
+.phc{position:absolute;right:2px;top:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.accpop{position:absolute;right:0;top:60px;z-index:20;width:min(300px,100%);padding:14px;border-radius:22px;background:rgb(18,18,28);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 40px -12px rgba(0,0,0,.9)}
+.accsw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.accsw button{aspect-ratio:1;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.accsw button.on{border-color:#fff}
+.accrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.accrow label{display:flex;align-items:center;gap:8px;font-size:14px;color:#c8c8d6}
+.accrow input[type=color]{width:38px;height:30px;padding:0;border:0;background:none;border-radius:8px}
+.accrow .btn{padding:8px 14px;min-height:0}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2415,7 +2434,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612020844',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612020852',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -3984,7 +4003,11 @@ const Vector={
       routineSorted().forEach(it=>{
         if(GROUPS[it.kind])return;let s,e;try{[s,e]=itemTimes(it)}catch(_){return}
         const sm=mins(s),em=e?mins(e):sm+30,o={task:it.n,scheduled:s+(e?'-'+e:'')};
-        if(dm[it.id])o.status='completed';
+        const sk0=S.skip[k]||{},isW=it.kind==='workout',wts=isW?tasksFor(today).filter(t=>t.kind==='w'):[];
+        const dn=isW?(wts.length?wts.every(t=>dm[t.id]):!!(dm[it.id]||dm.wrest)):!!dm[it.id];
+        const skp=!dn&&(isW?(wts.length?wts.every(t=>dm[t.id]||sk0[t.id]):!!(sk0[it.id]||sk0.wrest)):!!sk0[it.id]);
+        if(dn)o.status='completed';
+        else if(skp)o.status='skipped';
         else if(em<=nm){o.status='missed';o.overdueMin=nm-em}
         else if(sm<=nm){o.status='active';o.elapsedMin=nm-sm}
         else{o.status='pending';if(nextIn===null){nextIn=sm-nm;nextName=it.n;nextAt=s}}
@@ -5558,17 +5581,32 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
 const PH_T={day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
 const PH_E={habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+const ACC_SW=['#c6ff3d','#3dffb0','#3dd8ff','#4d7cff','#a78bff','#ff6fb5','#ff5c6c','#ff8a3d','#ffb020','#f5f5f7'];
+function hue2(h){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return h;let r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,Sa=0;
+  if(d){Sa=d/(1-Math.abs(2*l-1));H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}
+  return 'hsl('+Math.round((H+42)%360)+' '+Math.round(Math.min(100,Sa*100))+'% '+Math.round(Math.min(72,Math.max(45,l*100)))+'%)'}
+function applyAcc(){const a=document.getElementById('app');if(!a)return;const c=S.acc&&S.acc[cur];
+  if(c&&cur!=='vector'){a.style.setProperty('--acc',c);a.style.setProperty('--acc2',hue2(c))}else{a.style.removeProperty('--acc');a.style.removeProperty('--acc2')}}
+function accPop(){return `<div class="accpop" role="dialog" aria-label="Section colour"><div class="accsw">${ACC_SW.map(c=>`<button type="button" class="${S.acc&&S.acc[cur]===c?'on':''}" data-acc="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><div class="accrow"><label>Custom <input type="color" data-acc-in value="${(S.acc&&S.acc[cur])||'#c6ff3d'}"></label><button type="button" class="btn ghost" data-acc="">Default</button></div></div>`}
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-acc-in]');if(!i)return;(S.acc=S.acc||{})[cur]=i.value;save();applyAcc()});
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  const t=e.target.closest('.phc');
+  if(t){const h=t.closest('.phd'),o=h.querySelector('.accpop');if(o){o.remove();return}h.insertAdjacentHTML('beforeend',accPop());return}
+  const b=e.target.closest('[data-acc]');
+  if(b){const c=b.dataset.acc;S.acc=S.acc||{};if(c)S.acc[cur]=c;else delete S.acc[cur];save();applyAcc();const o=b.closest('.accpop');if(o)o.outerHTML=accPop();return}
+  if(!e.target.closest('.accpop')){const o=document.querySelector('.accpop');if(o)o.remove()}});
 function phd(){if(cur==='vector'||!PH_T[cur])return'';
   let e=PH_E[cur]||'';
   if(cur==='day'){const d=new Date(vd);e=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(/,/g,' ·').toUpperCase()}
-  return `<div class="phd"><small>${esc(e)}</small><h1>${PH_T[cur]}</h1></div>`}
+  return `<div class="phd"><small>${esc(e)}</small><h1>${PH_T[cur]}</h1><button type="button" class="phc" aria-label="Change section colour"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg></button></div>`}
 function render(soft){
   setTimeout(()=>Viz.draw(),0);
   OD=['day','academics','workout'].includes(cur)?iso(vd):null;
   const v=VIEWS[cur],view=$('#view');
   $('#app').dataset.view=cur;$('#app').classList.toggle('nomini',cur==='day');$('#ttlTxt').textContent=v.h||v.t;
   view.className=soft?'soft':'';view.innerHTML=phd()+(cur==='vector'?'':Vector.bar(cur)+Vector.brief(cur))+toolbar()+v.f();
-  drawer();popBuild();dockBuild();closePop();sndPill();pomoPill();applyBg();V19.after();
+  applyAcc();drawer();popBuild();dockBuild();closePop();sndPill();pomoPill();applyBg();V19.after();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{sync();$$('.meter').forEach(m=>m.style.setProperty('--p',m.dataset.p))}));
 }
 function go(name){
@@ -6645,7 +6683,7 @@ const Notif={
   kindOf(tag){tag=String(tag||'');if(tag.indexOf('d-')===0||tag.indexOf('att-')===0)return'alert';if(tag.indexOf('fr-')===0)return'general';if(tag==='test')return'general';if(tag==='pomo')return'system';if(tag.indexOf('ai')===0)return'ai';if(tag.indexOf('sec')===0)return'security';return'reminder'},
   async show(title,body,tag,at,url){
     const nk=this.kindOf(tag),ni=this.NT[nk];
-    const opt={body,tag,renotify:true,icon:ni.icon,badge:ni.badge,vibrate:[80,40,80],data:{url:url||'./#academics'}};
+    const opt={body,tag,renotify:true,icon:new URL('icons/icon-192.png',location.href).href,badge:new URL('icons/icon-192.png',location.href).href,vibrate:[80,40,80],data:{url:url||'./#academics'}};
     if(this.native()){
       try{await this.LN().schedule({notifications:[{id:this.hash(tag+Date.now()),title,body,schedule:{at:new Date(Date.now()+700)},smallIcon:'ic_stat_'+nk,largeIcon:'ic_large_'+nk,iconColor:this.NC[nk],extra:{url:opt.data.url}}]});return true}catch(e){return false}
     }
