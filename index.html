@@ -1704,6 +1704,28 @@ body,#app *,#dock *,#more *,#toasts *,#pills *,#fab{font-family:'Sakkal Majalla'
 .mlf[data-rep=date] .mld{display:none}
 .mlf button[type=submit]:disabled{opacity:.45}
 .mlwk{display:grid;gap:6px}.mlw{display:flex;gap:10px;font-size:13px;color:#c8c8d6}.mlw b{flex:none;width:34px;color:var(--acc)}.mlw span{min-width:0;overflow-wrap:anywhere}
+
+/* ===== v40: smoother scrolling and screen transitions ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,a,[data-go],[data-x],.card,select,input,summary{touch-action:manipulation}
+body{overscroll-behavior-y:none}
+#dock,#top,#fab,#pills{will-change:transform;transform:translateZ(0)}
+/* one transition at a time: the screen crossfade, not crossfade + staggered cards */
+::view-transition-old(view){animation:vtout .12s ease-out both}
+::view-transition-new(view){animation:vtin .26s cubic-bezier(.22,.8,.3,1) both}
+html.vt .stagger>*{animation:none!important}
+@keyframes vtout{to{opacity:0}}
+@keyframes vtin{from{opacity:0;transform:translateY(8px)}}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stagger>*{animation-duration:.3s!important}
+.stagger>*:nth-child(1){animation-delay:0s!important}.stagger>*:nth-child(2){animation-delay:.03s!important}.stagger>*:nth-child(3){animation-delay:.06s!important}.stagger>*:nth-child(4){animation-delay:.09s!important}.stagger>*:nth-child(5){animation-delay:.12s!important}
+.stagger>*:nth-child(n+6){animation:none!important}
+/* cards far below the screen are not drawn until they scroll near */
+.stagger>*:nth-child(n+6){content-visibility:auto;contain-intrinsic-size:auto 240px}
+/* quick, light press feedback */
+button:not(.hold3):active,.btn:active{transition:transform .08s}
+#drawer{will-change:transform}
+.sheet,#sheet{will-change:transform}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2605,7 +2627,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612021818',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612031038',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
