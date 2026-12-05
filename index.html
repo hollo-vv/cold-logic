@@ -1748,6 +1748,18 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 .mnrb{flex:1;min-width:0}.mnrb b{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mnrb small{color:#8c8ca4;font-size:12px}
 .mnr>span{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}.mnr>span.mnin{color:#3dffb0}
 .mnr .icon-btn{width:32px;height:32px;flex:none}
+
+/* ===== v42: Money lock, auto entries ===== */
+.mlk{padding:20px 12px 24px}
+.mneye{display:grid;place-items:center;width:40px!important;height:40px;padding:0!important;color:#0a0a10!important;background:rgba(255,255,255,.35)!important;border:0!important}
+.mneye svg{width:20px;height:20px}
+.mnsec{display:grid;gap:10px;margin-top:8px}
+.mnchips{display:flex;flex-wrap:wrap;gap:8px}
+.mnchip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;font-size:14px;background:color-mix(in srgb,var(--c) 22%,rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.mnchip button{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);line-height:1;font-size:15px}
+.mnauto{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.14);color:#c8c8d6;vertical-align:middle}
+.mnsms summary{cursor:pointer;font-size:14px;color:var(--acc);margin-bottom:10px;list-style:none}
+.mnsms textarea{width:100%;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:inherit;padding:10px;font:inherit}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -2280,7 +2292,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(a==='cancel'){MLD.id=null;MLD.days=null;render(true);return}
   if(a==='del'){const m=(S.meals||[]).find(x=>x.id===b.dataset.id);if(!m)return;
     const r=await confirmBox({title:'Delete this meal?',body:m.date?'It is removed from this date.':'It is removed from every day it repeats.',ok:'Delete',danger:true});
-    if(r){S.meals=S.meals.filter(x=>x!==m);save();sync();Notif.later();render(true)}}});
+    if(r&&r.ok){S.meals=S.meals.filter(x=>x!==m);save();sync();Notif.later();render(true)}}});
 function vFuel(){
   const k=iso(vd),log=S.fuel[k]||[],g=S.fuelGoal;
   const kc=log.reduce((a,x)=>a+(+x.kcal||0),0),pr=log.reduce((a,x)=>a+(+x.p||0),0);
@@ -2637,11 +2649,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
     if(!isFinite(v)||(g.type==='body'&&!(v>=20&&v<=400)))return;
     const k=iso(new Date());g.log=g.log.filter(x=>x.d!==k);g.log.push({d:k,v:Math.round(v*100)/100});Sfx.play('done');save();sync();render(true)}
   else if(a==='edit'&&g){p.draft=g.type==='body'?{type:'body',edit:g.id,cw:pgCur(g),ch:g.sh,tw:g.tw,th:g.th}:{type:'custom',edit:g.id,name:g.name,unit:g.unit,sv:g.sv==null?'':g.sv,tv:g.tv==null?'':g.tv};save();render(true)}
-  else if(a==='rm'&&g){const r=await confirmBox({title:'Remove this goal?',body:'The goal, its timer and its log are deleted.',ok:'Remove',danger:true});if(r){p.goals=p.goals.filter(x=>x!==g);save();sync();render(true)}}});
+  else if(a==='rm'&&g){const r=await confirmBox({title:'Remove this goal?',body:'The goal, its timer and its log are deleted.',ok:'Remove',danger:true});if(r&&r.ok){p.goals=p.goals.filter(x=>x!==g);save();sync();render(true)}}});
 /* ================= Money ================= */
 const MN_OUT=['Food','Transport','Study','Shopping','Bills','Health','Fun','Other'],MN_IN=['Pocket money','Salary','Gift','Refund','Other'];
 const MN_COL={Food:'#ff8a3d',Transport:'#3dd8ff',Study:'#a78bff',Shopping:'#ff6fb5',Bills:'#ffb020',Health:'#3dffb0',Fun:'#ff5c6c',Other:'#8c8ca4','Pocket money':'#3dffb0',Salary:'#34d399',Gift:'#ff6fb5',Refund:'#3dd8ff'};
-const MN_TYPES=['Bank','Cash','UPI / wallet','Card','Savings'];
+const MN_TYPES=['Bank','Cash','UPI / wallet','Credit card','Savings','Investment','Other'];
+const MN_PAL=['#ffd23d','#3dd8ff','#a78bff','#ff6fb5','#3dffb0','#ff8a3d','#4d7cff','#ff5c6c'];
+function mnColor(c){if(MN_COL[c])return MN_COL[c];let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))|0;return MN_PAL[Math.abs(h)%MN_PAL.length]}
+function mnCats(k){const m=mny();return k==='in'?(m.inc||(m.inc=MN_IN.slice())):(m.exp||(m.exp=MN_OUT.slice()))}
 function mny(){const m=S.money=S.money||{};m.accts=m.accts||[];m.tx=m.tx||[];m.cur=m.cur||'₹';return m}
 const MNY={k:'out',a:'',to:'',cat:'',amt:'',note:'',d:'',ea:null,addA:false,m:null};
 function mnMonth(){return MNY.m||iso(new Date()).slice(0,7)}
@@ -2654,27 +2669,29 @@ function mnAcctForm(){const e=MNY.ea&&mny().accts.find(a=>a.id===MNY.ea);
   return `<section class="card"><div class="eyebrow">${e?'Edit account':'Add an account'}</div><form data-acctform style="margin-top:10px"><div class="fld"><label>Name</label><input name="n" maxlength="24" required placeholder="e.g. SBI Savings" value="${e?esc(e.n):''}"></div>
    <div class="grid2" style="margin-top:10px"><div class="fld"><label>Type</label><select name="type">${MN_TYPES.map(t=>`<option${e&&e.type===t?' selected':''}>${t}</option>`).join('')}</select></div><div class="fld"><label>${e?'Opening balance':'Balance now'}</label><input name="b" type="number" inputmode="decimal" step="any" required placeholder="0" value="${e?e.bal0:''}"></div></div>
    <div class="row2" style="gap:8px;margin-top:12px"><button class="btn grow" type="submit">${ic('plus')}${e?'Save':'Add account'}</button><button type="button" class="btn ghost" data-mn-a="cancelacct">Cancel</button>${e?`<button type="button" class="btn ghost" data-mn-a="delacct" data-id="${e.id}">Delete</button>`:''}</div></form></section>`}
-function mnTxForm(){const m=mny(),k=MNY.k,cats=k==='in'?MN_IN:MN_OUT,a=MNY.a&&m.accts.find(x=>x.id===MNY.a)?MNY.a:m.accts[0].id,opts=(v,ex)=>m.accts.filter(x=>x.id!==ex).map(x=>`<option value="${x.id}"${x.id===v?' selected':''}>${esc(x.n)}</option>`).join('');
-  return `<section class="card"><div class="seg" style="margin-bottom:12px">${[['out','Expense'],['in','Income'],['xfer','Transfer']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-mn-a="kind" data-v="${v}"${v==='xfer'&&m.accts.length<2?' disabled':''}>${l}</button>`).join('')}</div>
+function mnTxForm(){const m=mny(),k=MNY.k,cats=mnCats(k),a=MNY.a&&m.accts.find(x=>x.id===MNY.a)?MNY.a:m.accts[0].id,opts=(v,ex)=>m.accts.filter(x=>x.id!==ex).map(x=>`<option value="${x.id}"${x.id===v?' selected':''}>${esc(x.n)}</option>`).join('');
+  return `<section class="card">${mnSms()}<div class="seg" style="margin-bottom:12px">${[['out','Expense'],['in','Income'],['xfer','Transfer']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-mn-a="kind" data-v="${v}"${v==='xfer'&&m.accts.length<2?' disabled':''}>${l}</button>`).join('')}</div>
    <form data-mnyform><div class="fld"><label>Amount (${esc(m.cur)})</label><input name="amt" type="number" inputmode="decimal" step="any" min="0" required placeholder="0" value="${MNY.amt}" class="mnamt"></div>
    <div class="grid2" style="margin-top:10px"><div class="fld"><label>${k==='xfer'?'From':'Account'}</label><select name="a">${opts(a)}</select></div>${k==='xfer'?`<div class="fld"><label>To</label><select name="to">${opts(MNY.to,a)}</select></div>`:`<div class="fld"><label>Category</label><select name="cat">${cats.map(c=>`<option${(MNY.cat||cats[0])===c?' selected':''}>${c}</option>`).join('')}</select></div>`}</div>
    <div class="grid2" style="margin-top:10px"><div class="fld"><label>Note (optional)</label><input name="note" maxlength="60" placeholder="e.g. Lunch with friends" value="${esc(MNY.note)}"></div><div class="fld"><label>Date</label><input name="d" type="date" required value="${MNY.d||iso(new Date())}"></div></div>
    <button class="btn" type="submit" style="width:100%;margin-top:12px">${ic('plus')}Add ${k==='out'?'expense':k==='in'?'income':'transfer'}</button></form></section>`}
-function vMoney(){
+function vMoneyMain(){
   const m=mny(),ym=mnMonth(),st=mnStats(ym),tot=m.accts.reduce((x,a)=>x+mnBal(a),0);
   const [yy,mm]=ym.split('-').map(Number),lab=new Date(yy,mm-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   let h='<div class="stagger">';
-  h+=`<section class="card hz" style="--acc:#ffd23d;--acc2:#34d399"><div class="row2"><div class="eyebrow grow">Total balance</div><button type="button" class="icon-btn mneye" data-mn-a="eye" aria-label="${m.hide?'Show':'Hide'} balances">${m.hide?'Show':'Hide'}</button></div><div class="exn"><b style="font-size:54px;line-height:1">${mnFmt(tot)}</b></div><p class="sm">${m.accts.length} account${m.accts.length===1?'':'s'} · ${esc(lab)}: spent <b>${mnFmt(st.sp)}</b>, earned <b>${mnFmt(st.er)}</b></p></section>`;
+  h+=`<section class="card hz" style="--acc:#ffd23d;--acc2:#34d399"><div class="row2"><div class="eyebrow grow">Total balance</div><button type="button" class="icon-btn mneye" data-mn-a="eye" aria-label="${m.hide?'Show':'Hide'} balances">${m.hide?`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.5 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`}</button></div><div class="exn"><b style="font-size:54px;line-height:1">${mnFmt(tot)}</b></div><p class="sm">${m.accts.length} account${m.accts.length===1?'':'s'} · ${esc(lab)}: spent <b>${mnFmt(st.sp)}</b>, earned <b>${mnFmt(st.er)}</b></p></section>`;
   if(m.accts.length)h+=`<div class="mnag">${m.accts.map(mnAcctCard).join('')}</div>`;
   if(MNY.addA||MNY.ea||!m.accts.length)h+=mnAcctForm();else h+=`<button class="btn ghost" data-mn-a="newacct" style="width:100%">${ic('plus')}Add account</button>`;
   if(m.accts.length){
     h+=mnTxForm();
     const cats=Object.entries(st.cat).sort((a,b)=>b[1]-a[1]),mx=cats.length?cats[0][1]:1;
     h+=`<section class="card"><div class="row2" style="align-items:center"><button type="button" class="icon-btn" data-mn-a="mprev" aria-label="Previous month">‹</button><div class="grow" style="text-align:center"><div class="eyebrow">${esc(lab)}</div></div><button type="button" class="icon-btn" data-mn-a="mnext" aria-label="Next month">›</button></div>
-     <div class="mncat">${cats.length?cats.map(([c,v])=>`<div class="mnc"><div class="mnct"><span>${esc(c)}</span><b>${mnFmt(v)}</b></div><div class="mnbar"><i style="width:${Math.max(3,v/mx*100).toFixed(0)}%;--c:${MN_COL[c]||'#8c8ca4'}"></i></div></div>`).join(''):'<p class="sm mu" style="margin-top:12px">No spending recorded this month.</p>'}</div></section>`;
+     <div class="mncat">${cats.length?cats.map(([c,v])=>`<div class="mnc"><div class="mnct"><span>${esc(c)}</span><b>${mnFmt(v)}</b></div><div class="mnbar"><i style="width:${Math.max(3,v/mx*100).toFixed(0)}%;--c:${mnColor(c)}"></i></div></div>`).join(''):'<p class="sm mu" style="margin-top:12px">No spending recorded this month.</p>'}</div></section>`;
     const tx=m.tx.filter(t=>t.d.slice(0,7)===ym).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(a.id<b.id?1:-1)),nm=id=>(m.accts.find(a=>a.id===id)||{n:'?'}).n;let last='';
     h+=`<section class="card"><div class="eyebrow">Transactions</div><div class="mntx">${tx.length?tx.slice(0,80).map(t=>{let hd='';if(t.d!==last){last=t.d;hd=`<div class="mnd">${esc(fromIso(t.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</div>`}
-      const sg=t.k==='in'?1:t.k==='out'?-1:0;return hd+`<div class="mnr"><i style="background:${t.k==='xfer'?'#8c8ca4':(MN_COL[t.cat]||'#8c8ca4')}"></i><div class="mnrb"><b>${esc(t.note||(t.k==='xfer'?'Transfer':t.cat))}</b><small>${t.k==='xfer'?esc(nm(t.a))+' → '+esc(nm(t.to)):esc(t.cat)+' · '+esc(nm(t.a))}</small></div><span class="${sg>0?'mnin':''}">${sg?mnFmt(sg*t.amt,true):mnFmt(t.amt)}</span><button type="button" class="icon-btn" data-mn-a="deltx" data-id="${t.id}" aria-label="Delete">${ic('trash')}</button></div>`}).join(''):'<p class="sm mu" style="margin-top:10px">Nothing yet this month.</p>'}</div></section>`}
+      const sg=t.k==='in'?1:t.k==='out'?-1:0;return hd+`<div class="mnr"><i style="background:${t.k==='xfer'?'#8c8ca4':mnColor(t.cat)}"></i><div class="mnrb"><b>${esc(t.note||(t.k==='xfer'?'Transfer':t.cat))}${t.auto?' <em class="mnauto">auto</em>':''}</b><small>${t.k==='xfer'?esc(nm(t.a))+' → '+esc(nm(t.to)):esc(t.cat)+' · '+esc(nm(t.a))}</small></div><span class="${sg>0?'mnin':''}">${sg?mnFmt(sg*t.amt,true):mnFmt(t.amt)}</span><button type="button" class="icon-btn" data-mn-a="deltx" data-id="${t.id}" aria-label="Delete">${ic('trash')}</button></div>`}).join(''):'<p class="sm mu" style="margin-top:10px">Nothing yet this month.</p>'}</div></section>`}
+  if(m.accts.length)h+=mnRec();
+  h+=mnCatsCard()+mnSec();
   return h+'</div>'}
 function mnGrab(){const f=document.querySelector('[data-mnyform]');if(!f)return;const g=n=>f.elements[n]&&f.elements[n].value;MNY.amt=g('amt')||'';MNY.a=g('a')||MNY.a;MNY.to=g('to')||MNY.to;MNY.cat=g('cat')||MNY.cat;MNY.note=g('note')||'';MNY.d=g('d')||''}
 document.addEventListener('submit',e=>{
@@ -2693,9 +2710,110 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(a==='cancelacct'){MNY.addA=false;MNY.ea=null;render(true)}
   else if(a==='editacct'){MNY.ea=b.dataset.id;MNY.addA=false;render(true);const f=document.querySelector('[data-acctform]');if(f)f.scrollIntoView({block:'center'})}
   else if(a==='delacct'){const ac=m.accts.find(x=>x.id===b.dataset.id);if(!ac)return;const r=await confirmBox({title:'Delete '+ac.n+'?',body:'The account and all its transactions are deleted. Transfers to or from it are deleted too.',ok:'Delete',danger:true});
-    if(r){m.accts=m.accts.filter(x=>x!==ac);m.tx=m.tx.filter(t=>t.a!==ac.id&&t.to!==ac.id);MNY.ea=null;save();sync();render(true)}}
+    if(r&&r.ok){m.accts=m.accts.filter(x=>x!==ac);m.tx=m.tx.filter(t=>t.a!==ac.id&&t.to!==ac.id);MNY.ea=null;save();sync();render(true)}}
   else if(a==='deltx'){m.tx=m.tx.filter(t=>t.id!==b.dataset.id);save();sync();render(true)}
   else if(a==='mprev'||a==='mnext'){const [y,mo]=mnMonth().split('-').map(Number),d=new Date(y,mo-1+(a==='mnext'?1:-1),1);MNY.m=d.getFullYear()+'-'+pad(d.getMonth()+1);render(true)}});
+/* ===== Money: lock, biometrics, auto entries, categories, SMS paste ===== */
+const MLK={unlocked:false,mode:'',buf:'',first:'',fails:0,until:0,msg:'',busy:false,hidT:0};
+const mlock=()=>{const m=mny();return m.lock=m.lock||{pin:'',salt:'',bio:'',cid:''}};
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const MBIO={
+  nat(){const P=window.Capacitor&&Capacitor.Plugins;return P&&(P.BiometricAuthNative||P.BiometricAuth)||null},
+  async avail(){
+    try{const n=this.nat();if(n&&n.checkBiometry){const r=await n.checkBiometry();if(r&&r.isAvailable)return 'native'}}catch(e){}
+    try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())return 'webauthn'}catch(e){}
+    return ''},
+  async native(){const n=this.nat(),o={reason:'Unlock Money',cancelTitle:'Use passcode',allowDeviceCredential:false,androidTitle:'Unlock Money',androidSubtitle:'COLD LOGIC'};
+    if(n.internalAuthenticate)await n.internalAuthenticate(o);else await n.authenticate(o)},
+  async enroll(){const t=await this.avail();if(!t)return null;
+    if(t==='native'){await this.native();return {bio:'native',cid:''}}
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'COLD LOGIC'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'money',displayName:'Money'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    return {bio:'webauthn',cid:b64(c.rawId)}},
+  async verify(){const L=mlock();
+    if(L.bio==='native'){await this.native();return true}
+    if(L.bio==='webauthn'&&L.cid){await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(L.cid)}],userVerification:'required',timeout:60000}});return true}
+    return false}
+};
+function mlkMode(){const L=mlock();return MLK.mode||(!L.pin?'set1':!MLK.unlocked?'verify':'')}
+function mlkTitle(md){return {verify:'Money is locked',set1:mlock().pin?'Choose a new passcode':'Create a 4-digit passcode',set2:'Confirm passcode',cverify:'Enter current passcode'}[md]||''}
+function mlkSub(){const w=Math.ceil((MLK.until-Date.now())/1000);if(w>0)return 'Too many tries. Wait '+w+'s.';return MLK.msg||{verify:'Enter your passcode to continue.',set1:'It protects your balances. There is no way to recover it.',set2:'Type it once more.',cverify:'Then choose a new one.'}[mlkMode()]||''}
+function mlkHtml(){const md=mlkMode(),L=mlock(),bio=md==='verify'&&L.bio;
+  return `<section class="card mlk"><div class="pin" id="mlkHost"><div class="pin-lock">${ic('lock')}</div><h3>${mlkTitle(md)}</h3><p class="pin-sub" id="mlkSub">${esc(mlkSub())}</p>
+   <div class="pin-dots" id="mlkDots">${[0,1,2,3].map(i=>`<i class="${i<MLK.buf.length?'on':''}"></i>`).join('')}</div>
+   <div class="pin-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-mk="k" data-d="${n}">${n}</button>`).join('')}${bio?`<button type="button" data-mk="bio" aria-label="Use fingerprint or face">${FPI}</button>`:'<span></span>'}<button type="button" data-mk="k" data-d="0">0</button><button type="button" data-mk="k" data-d="back" aria-label="Delete digit">${ic('back')}</button></div>
+   ${md==='verify'?`<button type="button" class="pin-forgot" data-mk="forgot">Forgot passcode?</button>`:''}${MLK.mode&&L.pin?`<button type="button" class="pin-forgot" data-mk="cancel">Cancel</button>`:''}</div></section>`}
+const FPI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v3.5c0 2-.6 3.8-1.6 5.5"/><path d="M8.5 15c0-1 .1-2 .1-3a3.4 3.4 0 0 1 6.8 0c0 3 0 5.2-1.1 7.6"/><path d="M5.4 17.6A12 12 0 0 0 5.6 12a6.4 6.4 0 0 1 12.8 0c0 1.6-.1 3-.4 4.2"/><path d="M3.2 9.5A9.6 9.6 0 0 1 12 3a9.6 9.6 0 0 1 8.8 6.5"/></svg>';
+function mlkPaint(){const d=document.getElementById('mlkDots');if(d)[...d.children].forEach((e,i)=>e.classList.toggle('on',i<MLK.buf.length));const t=document.getElementById('mlkSub');if(t)t.textContent=mlkSub()}
+function mlkShake(msg){const d=document.getElementById('mlkDots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}Sfx.play('lock');buzz('error');MLK.msg=msg||'';MLK.buf='';setTimeout(()=>{MLK.msg='';mlkPaint()},900);mlkPaint()}
+async function mlkSubmit(){
+  const md=mlkMode(),b=MLK.buf,L=mlock();
+  if(md==='verify'||md==='cverify'){
+    const h=await Diary.hash(b,L.salt);
+    if(h===L.pin){MLK.fails=0;MLK.buf='';if(md==='verify'){MLK.unlocked=true;Sfx.play('on');render(true)}else{MLK.mode='set1';render(true)}}
+    else{MLK.fails++;if(MLK.fails>=5){MLK.until=Date.now()+30000;MLK.fails=0;const t=setInterval(()=>{mlkPaint();if(Date.now()>=MLK.until)clearInterval(t)},1000)}mlkShake('Wrong passcode')}
+  }else if(md==='set1'){MLK.first=b;MLK.buf='';MLK.mode='set2';render(true)}
+  else if(md==='set2'){
+    if(b!==MLK.first){MLK.first='';MLK.mode='set1';MLK.buf='';render(true);mlkShake('Passcodes did not match');return}
+    const salt=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(x=>x.toString(16).padStart(2,'0')).join('');
+    L.salt=salt;L.pin=await Diary.hash(b,salt);MLK.buf='';MLK.first='';MLK.mode='';MLK.unlocked=true;save();sync();Sfx.play('done');render(true)}}
+async function mlkBio(){if(MLK.busy)return;MLK.busy=true;try{if(await MBIO.verify()){MLK.unlocked=true;Sfx.play('on');render(true)}}catch(e){}MLK.busy=false}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;const a=b.dataset.mk;
+  if(a==='k'){if(Date.now()<MLK.until){buzz('error');mlkPaint();return}const k=b.dataset.d;if(k==='back')MLK.buf=MLK.buf.slice(0,-1);else if(MLK.buf.length<4)MLK.buf+=k;mlkPaint();if(MLK.buf.length===4)setTimeout(mlkSubmit,110)}
+  else if(a==='bio')mlkBio();
+  else if(a==='cancel'){MLK.mode='';MLK.buf='';MLK.first='';render(true)}
+  else if(a==='forgot'){const r=await confirmBox({title:'Reset Money?',body:'A forgotten passcode cannot be recovered. Resetting deletes all accounts, transactions and auto entries in Money so you can set a new passcode.',ok:'Delete and reset',danger:true});
+    if(r&&r.ok){S.money={accts:[],tx:[],cur:'₹'};MLK.unlocked=false;MLK.mode='';MLK.buf='';save();sync();render(true)}}
+  else if(a==='change'){MLK.mode='cverify';MLK.buf='';render(true)}
+  else if(a==='lock'){MLK.unlocked=false;MLK.mode='';MLK.buf='';render(true)}
+  else if(a==='bioon'){MLK.msg2='';try{const r=await MBIO.enroll();if(!r)MLK.msg2="Fingerprint or face unlock isn't available here. The passcode still protects Money.";else{const L=mlock();L.bio=r.bio;L.cid=r.cid;save();sync();MLK.msg2=''}}catch(x){MLK.msg2='Biometric setup was cancelled.'}render(true)}
+  else if(a==='biooff'){const L=mlock();L.bio='';L.cid='';save();sync();render(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)MLK.hidT=Date.now();else if(MLK.unlocked&&MLK.hidT&&Date.now()-MLK.hidT>60000){MLK.unlocked=false;MLK.hidT=0;if(cur==='money')render(true)}else if(cur==='money'&&mlock().bio&&!MLK.unlocked&&!MLK.mode)setTimeout(mlkBio,300)});
+function vMoney(){
+  const md=mlkMode();
+  if(md){if(md==='verify'&&mlock().bio&&!MLK.auto){MLK.auto=true;setTimeout(mlkBio,450)}if(md!=='verify')MLK.auto=false;return mlkHtml()}
+  MLK.auto=false;mnAuto();return vMoneyMain()}
+function mnSec(){const L=mlock();
+  return `<section class="card"><div class="eyebrow">Security</div><div class="mnsec"><p class="sm mu">${L.bio?'Fingerprint / face unlock is on.':'Unlock with your fingerprint or face instead of typing the passcode.'}</p>${MLK.msg2?`<p class="sm" style="color:#ffb020">${esc(MLK.msg2)}</p>`:''}
+   <div class="row2" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-mk="${L.bio?'biooff':'bioon'}">${L.bio?'Turn off biometrics':'Turn on biometrics'}</button><button type="button" class="btn ghost" data-mk="change">Change passcode</button><button type="button" class="btn ghost" data-mk="lock">Lock now</button></div>
+   <p class="sm mu">Money locks when you leave it and after a minute in the background. The passcode is a screen lock; your data is not encrypted on the device.</p></div></section>`}
+/* income sources / categories */
+function mnCatsCard(){const m=mny(),grp=(k,t)=>`<div class="eyebrow" style="margin:12px 0 8px">${t}</div><div class="mnchips">${mnCats(k).map(c=>`<span class="mnchip" style="--c:${mnColor(c)}">${esc(c)}<button type="button" data-mn-a="rmcat" data-k="${k}" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">×</button></span>`).join('')}</div><div class="row2" style="gap:8px;margin-top:8px"><input id="mnc_${k}" maxlength="24" placeholder="${k==='in'?'e.g. Freelance, Tuition':'e.g. Rent, Gym'}" style="flex:1;min-width:0"><button type="button" class="btn ghost" data-mn-a="addcat" data-k="${k}">Add</button></div>`;
+  return `<section class="card"><div class="eyebrow">Ways of income and categories</div>${grp('in','Income sources')}${grp('out','Expense categories')}</section>`}
+/* auto entries */
+function mnRecDue(r,d){if(r.f==='d')return true;if(r.f==='w')return d.getDay()===+r.day;const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(+r.day,dim)}
+function mnAuto(){const m=mny();if(!m.rec||!m.rec.length)return;let add=0,ch=0;const today=sod(new Date()),floor=addDays(today,-400);
+  m.rec.forEach(r=>{if(!m.accts.find(a=>a.id===r.a))return;let st=fromIso(r.start);if(st<floor)st=floor;let from=r.last?addDays(fromIso(r.last),1):st;if(from<st)from=st;
+    for(let d=from,n=0;d<=today&&n<420;d=addDays(d,1),n++){if(!mnRecDue(r,d))continue;const k=iso(d);
+      if(m.tx.some(t=>t.rid===r.id&&t.d===k))continue;m.tx.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:k,a:r.a,amt:r.amt,k:r.k,cat:r.cat,note:r.note||'',rid:r.id,auto:1});add++}
+    if(r.last!==iso(today)){r.last=iso(today);ch=1}});
+  if(ch||add){save();if(add)sync()}}
+function mnRecLabel(r){const o=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));return r.f==='d'?'every day':r.f==='w'?'every '+DAYS[r.day]:'monthly on the '+o(+r.day)}
+function mnRec(){const m=mny(),nm=id=>(m.accts.find(a=>a.id===id)||{n:'?'}).n;
+  const list=(m.rec||[]).map(r=>`<div class="mnr"><i style="background:${mnColor(r.cat)}"></i><div class="mnrb"><b>${esc(r.note||r.cat)}</b><small>${esc(r.cat)} · ${mnRecLabel(r)} · ${esc(nm(r.a))}</small></div><span class="${r.k==='in'?'mnin':''}">${mnFmt(r.k==='in'?r.amt:-r.amt,true)}</span><button type="button" class="icon-btn" data-mn-a="delrec" data-id="${r.id}" aria-label="Delete">${ic('trash')}</button></div>`).join('');
+  const rk=MNY.rk||'in',cats=mnCats(rk),rf=MNY.rf||'m';
+  return `<section class="card"><div class="eyebrow">Auto entries</div><p class="sm mu" style="margin:6px 0 4px">Salary, pocket money, rent, subscriptions. They are added by themselves on their day, even for days the app was closed, and never twice.</p>${list||''}
+   <form data-recform style="margin-top:12px"><div class="grid2"><div class="fld"><label>Type</label><select name="k" data-mn-a="rk"><option value="in"${rk==='in'?' selected':''}>Income</option><option value="out"${rk==='out'?' selected':''}>Expense</option></select></div><div class="fld"><label>Amount (${esc(m.cur)})</label><input name="amt" type="number" inputmode="decimal" step="any" min="0" required placeholder="0"></div>
+   <div class="fld"><label>Account</label><select name="a">${m.accts.map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join('')}</select></div><div class="fld"><label>${rk==='in'?'Income source':'Category'}</label><select name="cat">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
+   <div class="fld"><label>Name (optional)</label><input name="note" maxlength="40" placeholder="${rk==='in'?'Monthly salary':'Rent'}"></div><div class="fld"><label>Repeats</label><select name="f" data-mn-a="rf"><option value="m"${rf==='m'?' selected':''}>Every month</option><option value="w"${rf==='w'?' selected':''}>Every week</option><option value="d"${rf==='d'?' selected':''}>Every day</option></select></div>
+   ${rf==='m'?`<div class="fld"><label>On day</label><select name="day">${Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('')}</select></div>`:rf==='w'?`<div class="fld"><label>On</label><select name="day">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></div>`:'<div></div>'}
+   <div class="fld"><label>Starts on</label><input name="start" type="date" required value="${iso(new Date())}"></div></div>
+   <button class="btn ghost" type="submit" style="width:100%;margin-top:12px">${ic('plus')}Add auto entry</button></form></section>`}
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-recform]');if(!f)return;e.preventDefault();const m=mny(),amt=Math.round(parseFloat(f.elements.amt.value)*100)/100;if(!(amt>0))return;
+  const fr=f.elements.f.value;m.rec=m.rec||[];m.rec.push({id:Date.now().toString(36),k:f.elements.k.value,a:f.elements.a.value,amt,cat:f.elements.cat.value,note:f.elements.note.value.trim(),f:fr,day:fr==='d'?0:+f.elements.day.value,start:f.elements.start.value||iso(new Date()),last:''});
+  MNY.rk='in';MNY.rf='m';mnAuto();save();sync();render(true)});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('[data-recform]'))return;const a=t.dataset.mnA;if(a==='rk'){MNY.rk=t.value;MNY.rf=t.form.elements.f.value;render(true)}else if(a==='rf'){MNY.rf=t.value;MNY.rk=t.form.elements.k.value;render(true)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mn-a]');if(!b)return;const a=b.dataset.mnA,m=mny();
+  if(a==='delrec'){m.rec=(m.rec||[]).filter(r=>r.id!==b.dataset.id);save();sync();render(true)}
+  else if(a==='addcat'){const k=b.dataset.k,el=document.getElementById('mnc_'+k),v=(el&&el.value||'').trim();if(!v)return;const l=mnCats(k);if(!l.some(x=>x.toLowerCase()===v.toLowerCase()))l.push(v);save();sync();render(true)}
+  else if(a==='rmcat'){const l=mnCats(b.dataset.k);if(l.length<=1)return;const i=l.indexOf(b.dataset.v);if(i>=0)l.splice(i,1);save();sync();render(true)}
+  else if(a==='sms'){const ta=document.getElementById('mnSms');MNY.sms=ta?ta.value:'';const r=mnParse(MNY.sms);if(!r){MNY.smsMsg="Couldn't find an amount in that message.";render(true);return}MNY.smsMsg='Filled in. Check it and tap Add.';MNY.k=r.k;MNY.amt=String(r.amt);MNY.note=r.note;MNY.cat='';MNY.sms='';MNY.smsOpen=false;render(true)}});
+/* paste a bank SMS */
+function mnParse(t){const x=String(t||'').replace(/\s+/g,' ');const am=/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d{1,2})?)/i.exec(x)||/\b([\d,]*\d\.\d{2})\b/.exec(x);if(!am)return null;const amt=parseFloat(am[1].replace(/,/g,''));if(!(amt>0))return null;
+  const oi=x.search(/debited|spent|paid|withdrawn|purchase|sent|deducted|payment of/i),ii=x.search(/credited|received|deposited|refund/i);let k='out';if(ii>=0&&(oi<0||ii<oi))k='in';
+  const mm=/(?:\bto\b|\bat\b|\bfrom\b|\bvpa\b|\binfo:?)\s+([A-Za-z0-9@._& -]{2,28}?)(?=\s+(?:on|ref|upi|via|using|bal|avl|a\/c|ac|\.|,)|[.,;]|$)/i.exec(x);
+  return {amt,k,note:mm?mm[1].trim():''}}
+function mnSms(){return `<details class="mnsms"${MNY.smsOpen?' open':''}><summary>Paste a bank SMS to fill this in</summary><textarea id="mnSms" rows="3" placeholder="Paste the debit or credit message here">${esc(MNY.sms||'')}</textarea><button type="button" class="btn ghost" data-mn-a="sms" style="margin-top:8px">Fill from SMS</button></details>${MNY.smsMsg?`<p class="sm mu" style="margin:6px 0 10px">${esc(MNY.smsMsg)}</p>`:''}`}
+setTimeout(()=>{try{mnAuto()}catch(e){}},1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mnAuto()}catch(e){}});
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -2708,7 +2826,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612051411',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612051422',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5892,7 +6010,7 @@ function go(name){
   if(!VIEWS[name])name='day';
   closeDrawer();closePop();
   if(name===cur){render(true);return}
-  const swap=soft=>{if(cur==='diary'&&name!=='diary'){Diary.unlocked=false;Diary.draft=null}cur=name;window.scrollTo(0,0);render(soft);try{history.replaceState(null,'','#'+name)}catch(e){}};
+  const swap=soft=>{if(cur==='money'&&name!=='money'){MLK.unlocked=false;MLK.mode='';MLK.buf=''}if(cur==='diary'&&name!=='diary'){Diary.unlocked=false;Diary.draft=null}cur=name;window.scrollTo(0,0);render(soft);try{history.replaceState(null,'','#'+name)}catch(e){}};
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(document.startViewTransition&&!calm){
     const root=document.documentElement;root.classList.add('vt');
