@@ -2668,6 +2668,7 @@ function mnAcctCard(a,i){const c=PG_COL[i%PG_COL.length];
 function mnAcctForm(){const e=MNY.ea&&mny().accts.find(a=>a.id===MNY.ea);
   return `<section class="card"><div class="eyebrow">${e?'Edit account':'Add an account'}</div><form data-acctform style="margin-top:10px"><div class="fld"><label>Name</label><input name="n" maxlength="24" required placeholder="e.g. SBI Savings" value="${e?esc(e.n):''}"></div>
    <div class="grid2" style="margin-top:10px"><div class="fld"><label>Type</label><select name="type">${MN_TYPES.map(t=>`<option${e&&e.type===t?' selected':''}>${t}</option>`).join('')}</select></div><div class="fld"><label>${e?'Opening balance':'Balance now'}</label><input name="b" type="number" inputmode="decimal" step="any" required placeholder="0" value="${e?e.bal0:''}"></div></div>
+   <div class="fld" style="margin-top:10px"><label>Last 4 digits of the account or card (matches bank SMS, optional)</label><input name="l4" inputmode="numeric" maxlength="4" placeholder="1234" value="${e?esc(e.l4||''):''}"></div>
    <div class="row2" style="gap:8px;margin-top:12px"><button class="btn grow" type="submit">${ic('plus')}${e?'Save':'Add account'}</button><button type="button" class="btn ghost" data-mn-a="cancelacct">Cancel</button>${e?`<button type="button" class="btn ghost" data-mn-a="delacct" data-id="${e.id}">Delete</button>`:''}</div></form></section>`}
 function mnTxForm(){const m=mny(),k=MNY.k,cats=mnCats(k),a=MNY.a&&m.accts.find(x=>x.id===MNY.a)?MNY.a:m.accts[0].id,opts=(v,ex)=>m.accts.filter(x=>x.id!==ex).map(x=>`<option value="${x.id}"${x.id===v?' selected':''}>${esc(x.n)}</option>`).join('');
   return `<section class="card">${mnSms()}<div class="seg" style="margin-bottom:12px">${[['out','Expense'],['in','Income'],['xfer','Transfer']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-mn-a="kind" data-v="${v}"${v==='xfer'&&m.accts.length<2?' disabled':''}>${l}</button>`).join('')}</div>
@@ -2691,12 +2692,13 @@ function vMoneyMain(){
     h+=`<section class="card"><div class="eyebrow">Transactions</div><div class="mntx">${tx.length?tx.slice(0,80).map(t=>{let hd='';if(t.d!==last){last=t.d;hd=`<div class="mnd">${esc(fromIso(t.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</div>`}
       const sg=t.k==='in'?1:t.k==='out'?-1:0;return hd+`<div class="mnr"><i style="background:${t.k==='xfer'?'#8c8ca4':mnColor(t.cat)}"></i><div class="mnrb"><b>${esc(t.note||(t.k==='xfer'?'Transfer':t.cat))}${t.auto?' <em class="mnauto">auto</em>':''}</b><small>${t.k==='xfer'?esc(nm(t.a))+' → '+esc(nm(t.to)):esc(t.cat)+' · '+esc(nm(t.a))}</small></div><span class="${sg>0?'mnin':''}">${sg?mnFmt(sg*t.amt,true):mnFmt(t.amt)}</span><button type="button" class="icon-btn" data-mn-a="deltx" data-id="${t.id}" aria-label="Delete">${ic('trash')}</button></div>`}).join(''):'<p class="sm mu" style="margin-top:10px">Nothing yet this month.</p>'}</div></section>`}
   if(m.accts.length)h+=mnRec();
+  if(m.accts.length)h+=mnSmsCard();
   h+=mnCatsCard()+mnSec();
   return h+'</div>'}
 function mnGrab(){const f=document.querySelector('[data-mnyform]');if(!f)return;const g=n=>f.elements[n]&&f.elements[n].value;MNY.amt=g('amt')||'';MNY.a=g('a')||MNY.a;MNY.to=g('to')||MNY.to;MNY.cat=g('cat')||MNY.cat;MNY.note=g('note')||'';MNY.d=g('d')||''}
 document.addEventListener('submit',e=>{
   const f=e.target.closest&&e.target.closest('[data-mnyform],[data-acctform]');if(!f)return;e.preventDefault();const m=mny();
-  if(f.hasAttribute('data-acctform')){const o={n:f.elements.n.value.trim(),type:f.elements.type.value,bal0:Math.round(parseFloat(f.elements.b.value)*100)/100};if(!o.n||!isFinite(o.bal0))return;
+  if(f.hasAttribute('data-acctform')){const o={n:f.elements.n.value.trim(),l4:(f.elements.l4&&f.elements.l4.value||'').replace(/\D/g,'').slice(-4),type:f.elements.type.value,bal0:Math.round(parseFloat(f.elements.b.value)*100)/100};if(!o.n||!isFinite(o.bal0))return;
     if(MNY.ea){const a=m.accts.find(x=>x.id===MNY.ea);if(a)Object.assign(a,o)}else m.accts.push(Object.assign({id:Date.now().toString(36)},o));
     MNY.ea=null;MNY.addA=false;save();sync();render(true);return}
   const amt=Math.round(parseFloat(f.elements.amt.value)*100)/100;if(!(amt>0))return;
@@ -2814,6 +2816,43 @@ function mnParse(t){const x=String(t||'').replace(/\s+/g,' ');const am=/(?:rs\.?
   return {amt,k,note:mm?mm[1].trim():''}}
 function mnSms(){return `<details class="mnsms"${MNY.smsOpen?' open':''}><summary>Paste a bank SMS to fill this in</summary><textarea id="mnSms" rows="3" placeholder="Paste the debit or credit message here">${esc(MNY.sms||'')}</textarea><button type="button" class="btn ghost" data-mn-a="sms" style="margin-top:8px">Fill from SMS</button></details>${MNY.smsMsg?`<p class="sm mu" style="margin:6px 0 10px">${esc(MNY.smsMsg)}</p>`:''}`}
 setTimeout(()=>{try{mnAuto()}catch(e){}},1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mnAuto()}catch(e){}});
+/* ===== Money: read bank SMS on the phone (Android app only) ===== */
+const SMSN=()=>{const C=window.Capacitor;try{return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SmsReader||null}catch(e){return null}};
+const SMS_CAT=[[/swiggy|zomato|dominos|pizza|cafe|restaurant|food|kfc|mcdonald|starbucks|blinkit|zepto|bigbasket|instamart/i,'Food'],[/uber|ola\b|rapido|irctc|redbus|metro|fuel|petrol|indian ?oil|hpcl|bpcl|fastag|railway/i,'Transport'],[/amazon|flipkart|myntra|ajio|meesho|nykaa|shop/i,'Shopping'],[/jio|airtel|vodafone|\bvi\b|bsnl|electric|broadband|recharge|bill|insurance|rent/i,'Bills'],[/pharm|apollo|medic|hospital|clinic|1mg|health/i,'Health'],[/netflix|spotify|hotstar|prime|bookmyshow|youtube|game|movie|pvr|inox/i,'Fun'],[/college|school|tuition|exam|book|udemy|course|library|fees?/i,'Study']];
+function mnSmsOk(body,addr){const x=String(body||'');
+  if(/\b(otp|one[- ]time|pre-?approved|offer|apply now|click|http|loan|emi due|due date|statement|will be debited|failed|declined|unsuccessful|not processed|request(?:ed)?)\b/i.test(x))return false;
+  if(!/(debited|credited|spent|paid|received|withdrawn|deposited|sent|purchase|payment of|upi)/i.test(x))return false;
+  return /^[A-Za-z0-9]{2}-[A-Za-z0-9]{3,9}$|^[A-Za-z][A-Za-z0-9]{4,10}$|^\d{5,6}$/.test(String(addr||'').trim())}
+function mnSmsAcct(body){const m=mny(),x=String(body||''),d=/(?:a\/c|acct?|account|card|ending|xx+|x{2,}|\*{2,})\D{0,8}(\d{3,4})\b/i.exec(x);
+  if(d){const a=m.accts.find(a=>a.l4&&a.l4.slice(-d[1].length)===d[1]);if(a)return a.id}
+  const df=m.sms&&m.sms.acct;if(df&&m.accts.find(a=>a.id===df))return df;return m.accts.length?m.accts[0].id:null}
+async function mnSmsRun(days){
+  const P=SMSN(),m=mny(),c=m.sms;if(!P||!c||(!c.on&&!days)||!m.accts.length)return -1;if(mnSmsRun.busy)return -1;mnSmsRun.busy=true;
+  try{const st=await P.check();if(!st.granted)return -1;
+    const since=days?Date.now()-days*864e5:(c.last||Date.now()),r=await P.read({since,limit:400}),list=(r.messages||[]).slice().sort((a,b)=>a.date-b.date),have=new Set(m.tx.filter(t=>t.sms).map(t=>t.sms));let n=0;
+    for(const x of list){const id=x.id+'-'+x.date;if(have.has(id)||!mnSmsOk(x.body,x.address))continue;const p=mnParse(x.body);if(!p)continue;const a=mnSmsAcct(x.body);if(!a)continue;
+      let cat=p.k==='in'?(/salary/i.test(x.body)?'Salary':'Other'):'Other';if(p.k==='out'){const h=SMS_CAT.find(z=>z[0].test(p.note+' '+x.body));if(h)cat=h[1]}
+      if(!mnCats(p.k).includes(cat))cat='Other';
+      m.tx.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:iso(new Date(+x.date)),a,amt:p.amt,k:p.k,cat,note:p.note||'Bank SMS',auto:1,sms:id});have.add(id);n++}
+    c.last=Date.now()-60000;c.n=(c.n||0)+n;c.at=Date.now();save();if(n){sync();if(cur==='money'&&MLK.unlocked)render(true)}return n
+  }catch(e){return -1}finally{mnSmsRun.busy=false}}
+function mnSmsCard(){const m=mny(),c=m.sms||{},P=SMSN();
+  if(!P)return `<section class="card"><div class="eyebrow">Bank SMS import</div><p class="sm mu" style="margin-top:8px">The Android app can read your bank's debit and credit messages and add them here by itself. Install the Android app to use it. Until then, use Paste a bank SMS above.</p></section>`;
+  return `<section class="card"><div class="eyebrow">Bank SMS import</div><p class="sm mu" style="margin:8px 0">Reads bank debit and credit messages on this phone and adds them here when you open the app. Nothing leaves your phone. One-time passwords and offers are skipped.</p>
+   ${c.on?`<p class="sm">On${c.n?' · '+c.n+' added so far':''}</p>`:''}${MNY.smsRes?`<p class="sm" style="color:#ffd23d">${esc(MNY.smsRes)}</p>`:''}
+   <div class="fld" style="margin:10px 0"><label>Messages that do not name your account go to</label><select data-smsacct>${m.accts.map(a=>`<option value="${a.id}"${c.acct===a.id?' selected':''}>${esc(a.n)}</option>`).join('')}</select></div>
+   <div class="row2" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-mn-a="${c.on?'smsoff':'smson'}">${c.on?'Turn off':'Turn on'}</button><button type="button" class="btn ghost" data-mn-a="sms30">Import last 30 days</button></div></section>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-smsacct]'))return;const m=mny();m.sms=m.sms||{};m.sms.acct=t.value;save();sync()});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mn-a]');if(!b)return;const a=b.dataset.mnA;if(a!=='smson'&&a!=='smsoff'&&a!=='sms30')return;
+  const m=mny(),P=SMSN();m.sms=m.sms||{};MNY.smsRes='';
+  if(a==='smsoff'){m.sms.on=false;save();sync();render(true);return}
+  if(!P){render(true);return}
+  try{const r=await P.request();if(!r.granted){MNY.smsRes='Permission was not given. Allow "SMS" for this app in your phone settings.';render(true);return}}catch(x){MNY.smsRes='Could not ask for SMS permission.';render(true);return}
+  if(!m.sms.acct&&m.accts.length)m.sms.acct=m.accts[0].id;
+  if(a==='smson'){m.sms.on=true;m.sms.last=Date.now();save();sync();MNY.smsRes='On. New bank messages will be added when you open the app.'}
+  else{const n=await mnSmsRun(30);MNY.smsRes=n<0?'Could not read messages.':n+' transaction'+(n===1?'':'s')+' added from the last 30 days.'}
+  render(true)});
+setTimeout(()=>mnSmsRun(0),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mnSmsRun(0)});
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -2826,7 +2865,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612051422',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612051431',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
