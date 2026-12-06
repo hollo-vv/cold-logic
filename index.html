@@ -2357,7 +2357,7 @@ function vExams(){
    <div class="seg" id="pBarSeg" style="margin-top:12px" role="group" aria-label="Progress style">${[['wave','Wave'],['line','Line'],['seg','Blocks'],['ring','Ring'],['dots','Dots'],['pulse','Pulse']].map(([k,n])=>`<button class="${(S.pomo.bar||'wave')===k?'on':''}" data-act="pbar" data-k="${k}">${n}</button>`).join('')}</div>
    <div class="row2" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn" data-act="ptoggle" id="ftBtn">${Pomo.running?ic('pause')+'Pause':ic('play','f')+(Pomo.left!=null?'Resume':'Start')}</button><button class="btn ghost" data-act="preset">Reset</button><button class="btn ghost" data-act="pskip">Skip</button></div>
    <div class="grid3" style="margin-top:18px"><div class="fld"><label>Focus (min)</label><input type="number" min="1" max="180" inputmode="numeric" data-f="pomo" data-k="focus" value="${S.pomo.focus}"></div><div class="fld"><label>Short (min)</label><input type="number" min="1" max="60" inputmode="numeric" data-f="pomo" data-k="short" value="${S.pomo.short}"></div><div class="fld"><label>Long (min)</label><input type="number" min="1" max="90" inputmode="numeric" data-f="pomo" data-k="long" value="${S.pomo.long}"></div></div>
-   <div class="row2" style="margin-top:16px;justify-content:space-between"><div><b>Clock ticking sound</b><div class="sm mu">A soft tick-tock while you focus</div></div><button class="sw ${tk?'on':''}" role="switch" aria-checked="${tk}" aria-label="Ticking sound" data-act="ptick"><i></i></button></div>
+   <div class="row2" style="margin-top:16px;justify-content:space-between"><div><b>Clock ticking sound</b><div class="sm mu">A soft tick-tock while you focus</div></div><button class="sw ${tk?'on':''}" role="switch" aria-checked="${tk}" aria-label="Ticking sound" data-act="ptick"><i></i></button></div><div class="fld" style="margin-top:14px"><label>Ticking style</label><select data-xc="ptks">${TICKS.map(([k,n])=>`<option value="${k}" ${(S.pomo.tks||'clock')===k?'selected':''}>${n}</option>`).join('')}</select></div><div class="row2" style="margin-top:14px;justify-content:space-between"><div><b>Final countdown beeps</b><div class="sm mu">A small beep each second for the last 5 seconds</div></div><button class="sw ${S.pomo.cd!==false?'on':''}" role="switch" aria-checked="${S.pomo.cd!==false}" aria-label="Countdown beeps" data-act="pcd"><i></i></button></div>
    <div class="fld" style="margin-top:14px"><label>Ambient sound with focus</label><select data-xc="pamb"><option value="">Off</option>${AMB.map(([k,n])=>`<option value="${k}" ${S.pomo.amb===k?'selected':''}>${n}</option>`).join('')}</select></div><div class="row2" style="margin-top:12px;justify-content:space-between"><div><b>Auto-switch sessions</b><div class="sm mu">Focus rolls into the break by itself</div></div><button class="sw ${S.pomo.auto!==false?'on':''}" role="switch" aria-checked="${S.pomo.auto!==false}" aria-label="Auto-switch sessions" data-act="pauto"><i></i></button></div><div class="row2" style="margin-top:14px"><button class="btn" data-x="flock">${ic('lock')}Focus Lock</button></div>
    <p class="sm mu" style="margin-top:12px"><span id="pSess">${today} focus session${today===1?'':'s'} today</span> · +30 XP each · long break after ${S.pomo.every}</p></section></div>`;
   return h;
@@ -2866,7 +2866,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612060313',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612060326',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6263,9 +6263,9 @@ const SoundLab={
   },
   forest(sr){
     const N=1<<18,out=[];
-    const wind=f=>this.hp(f,35,2)*this.lp(f,420,2)*(1+.5*this.lp(f,90,1)),leaf=f=>this.hp(f,1800,2)*this.lp(f,7500,2);
+    const wind=f=>this.hp(f,120,2)*this.lp(f,1100,2)*(1+.4*this.lp(f,300,1)),leaf=f=>this.hp(f,1800,2)*this.lp(f,7500,2);
     for(let c=0;c<2;c++){
-      const w=this.norm(this.noise(N,sr,wind),.17),r=this.norm(this.noise(N,sr,leaf),.07),
+      const w=this.norm(this.noise(N,sr,wind),.085),r=this.norm(this.noise(N,sr,leaf),.1),
         e=this.norm(this.noise(N,sr,f=>this.lp(f,22,3)*(f>.3?1:0)),1),
         p1=Math.random()*6.28,p2=Math.random()*6.28,p3=Math.random()*6.28,x=new Float64Array(N);
       for(let i=0;i<N;i++){
@@ -6336,23 +6336,23 @@ const Snd={cur:null,nodes:[],timers:[],master:null,cache:{},
       if(this.master!==m)return;
       const s=c.createBufferSource();s.buffer=b;s.loop=true;
       const g=this.gain({white:.55,brown:.9,gray:.6,rain:.9,forest:1.5,cafe:1}[kind]||.6);s.connect(g).connect(m);s.start(0,Math.random()*b.duration);this.nodes.push(s);
-      if(kind==='forest')this.every(2000,7000,()=>this.bird());
+      if(kind==='forest')this.every(1500,5500,()=>this.bird());
       if(kind==='cafe'){this.every(1500,5500,()=>this.clink());this.every(22000,45000,()=>this.steam())}
     });
   },
   every(a,b,fn){const go=()=>{this.timers.push(setTimeout(()=>{if(this.master){fn();go()}},a+Math.random()*(b-a)))};go()},
   out(pan,gain){const g=this.gain(gain);g.connect(this.pan(pan)).connect(this.master);return g},
   bird(){
-    const c=AC,t=c.currentTime+.05,r=Math.random(),out=this.out(Math.random()*1.6-.8,.5+Math.random()*.5);
+    const c=AC,t=c.currentTime+.05,r=Math.random(),out=this.out(Math.random()*1.6-.8,2.2+Math.random()*1.2);
     const tone=(f0,f1,st,d,amp,vib)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';
       o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(f1,st+d);
       if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg).connect(o.frequency);l.start(st);l.stop(st+d+.05)}
       g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(amp,st+d*.2);g.gain.exponentialRampToValueAtTime(.0001,st+d);
       o.connect(g).connect(out);o.start(st);o.stop(st+d+.05)};
-    if(r<.35){const n=3+(Math.random()*4|0),b=2400+Math.random()*1800;for(let i=0;i<n;i++)tone(b,b*(1.25+Math.random()*.4),t+i*.14,.1,.07)}                    /* tweet run */
-    else if(r<.55){tone(760,610,t,.3,.09);tone(610,500,t+.42,.34,.09)}                                                                                           /* two-note call */
-    else if(r<.8){const n=14+(Math.random()*8|0),b=3000+Math.random()*1200;for(let i=0;i<n;i++)tone(b,b*.93,t+i*.045,.035,.045)}                              /* trill */
-    else{tone(2600,3400,t,.9,.05,[9,320])}                                                                                                                        /* warble */
+    if(r<.35){const n=3+(Math.random()*4|0),b=2400+Math.random()*1800;for(let i=0;i<n;i++)tone(b,b*(1.25+Math.random()*.4),t+i*.14,.1,.16)}                    /* tweet run */
+    else if(r<.55){tone(760,610,t,.3,.2);tone(610,500,t+.42,.34,.2)}                                                                                           /* two-note call */
+    else if(r<.8){const n=14+(Math.random()*8|0),b=3000+Math.random()*1200;for(let i=0;i<n;i++)tone(b,b*.93,t+i*.045,.035,.11)}                              /* trill */
+    else{tone(2600,3400,t,.9,.12,[9,320])}                                                                                                                        /* warble */
   },
   clink(){
     const c=AC,t=c.currentTime+.02,out=this.out(Math.random()*1.8-.9,.25+Math.random()*.5),f=2200+Math.random()*1100;
@@ -6391,7 +6391,7 @@ const Pomo={lock:false,ambOn:false,mode:'focus',running:false,end:0,left:null,iv
   skip(){this.finish(true)},
   tick(){
     const r=this.remaining();
-    if(r!==this.last){this.last=r;if(S.pomo.tick&&this.mode==='focus'&&r>0&&this.running)clock(r%2)}
+    if(r!==this.last){this.last=r;if(this.running&&r>0&&r<=5&&S.pomo.cd!==false)cdBeep(r);else if(S.pomo.tick&&this.mode==='focus'&&r>0&&this.running)clock(r%2)}
     this.draw();if(r<=0)this.finish(false);
   },
   finish(skipped){
@@ -6572,7 +6572,7 @@ function act(t){
     case 'ptoggle':Pomo.toggle();drawer();sync();break;
     case 'preset':Pomo.reset();break;
     case 'pskip':Pomo.skip();break;
-    case 'ptick':{S.pomo.tick=!S.pomo.tick;t.classList.toggle('on',S.pomo.tick);t.setAttribute('aria-checked',String(S.pomo.tick));Sfx.play(S.pomo.tick?'on':'off');if(S.pomo.tick){setTimeout(()=>clock(0),180)}save();break}
+    case 'pcd':{S.pomo.cd=S.pomo.cd===false;t.classList.toggle('on',S.pomo.cd!==false);t.setAttribute('aria-checked',String(S.pomo.cd!==false));if(S.pomo.cd!==false)cdBeep(3);save();break}case 'ptick':{S.pomo.tick=!S.pomo.tick;t.classList.toggle('on',S.pomo.tick);t.setAttribute('aria-checked',String(S.pomo.tick));Sfx.play(S.pomo.tick?'on':'off');if(S.pomo.tick){setTimeout(()=>clock(0),180)}save();break}
     case 'resetall':if(t.dataset.armed){try{localStorage.removeItem(KEY)}catch(e){}S=null;load();Snd.stop();sndPill();render(true);toast('Reset done')}else{t.dataset.armed='1';t.textContent='Tap again to erase everything';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='Reset everything'}},4000)}break;
   }
 }
@@ -6972,7 +6972,7 @@ function drawWater(){
 }
 
 /* ---------- ticking clock sound ---------- */
-function clock(alt){
+function clock0(alt){
   const c=ac();if(!c)return;
   const t=c.currentTime,o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
   o.type='square';o.frequency.value=alt?1500:1100;
@@ -6980,6 +6980,44 @@ function clock(alt){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.045);
   o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+.06);
 }
+
+let _tnb=null;
+function _tickNoise(c){if(!_tnb||_tnb.sampleRate!==c.sampleRate){const n=Math.floor(c.sampleRate*.05),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;_tnb=b}return _tnb}
+function _tk(c,t,o){            /* one tick: optional noise click + decaying body tone */
+  const out=c.createGain();out.gain.value=o.g||.3;out.connect(c.destination);
+  if(o.n){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=_tickNoise(c);f.type='bandpass';f.frequency.value=o.n;f.Q.value=o.q||1.5;
+    g.gain.setValueAtTime(o.ng||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+(o.nd||.012));s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.05)}
+  (o.b||[]).forEach(([f0,f1,d,a,ty])=>{const x=c.createOscillator(),g=c.createGain();x.type=ty||'sine';x.frequency.setValueAtTime(f0,t);
+    if(f1!==f0)x.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    x.connect(g).connect(out);x.start(t);x.stop(t+d+.02)});
+}
+const TICKS=[['clock','Digital clock'],['wall','Wall clock (real)'],['wood','Wooden clock'],['watch','Pocket watch'],['metro','Metronome'],['soft','Soft tap'],['drip','Water drop'],['beat','Heartbeat']];
+function clock(alt){
+  const st=(S.pomo&&S.pomo.tks)||'clock';if(st==='clock')return clock0(alt);
+  const c=ac();if(!c)return;const t=c.currentTime+.002;
+  switch(st){
+    case 'wall':_tk(c,t,alt?{g:.5,n:2400,q:2,ng:1.2,nd:.01,b:[[1250,1180,.07,.5],[2650,2600,.03,.25],[210,190,.09,.3]]}:{g:.5,n:3200,q:2,ng:1.2,nd:.01,b:[[1650,1560,.07,.5],[3400,3300,.03,.25],[260,240,.09,.3]]});break;
+    case 'wood':_tk(c,t,alt?{g:.55,n:1200,q:3,ng:.5,nd:.015,b:[[620,500,.09,.6,'triangle']]}:{g:.55,n:1600,q:3,ng:.5,nd:.015,b:[[840,680,.08,.6,'triangle']]});break;
+    case 'watch':_tk(c,t,{g:.3,n:alt?5200:6200,q:2.5,ng:1,nd:.007,b:[[alt?3900:4600,alt?3800:4500,.018,.2]]});break;
+    case 'metro':_tk(c,t,{g:.5,n:1800,q:4,ng:.4,nd:.01,b:[[alt?1000:1500,alt?950:1400,.1,.7]]});break;
+    case 'soft':_tk(c,t,{g:.4,b:[[alt?420:520,alt?380:470,.06,.5]]});break;
+    case 'drip':_tk(c,t,{g:.4,b:[[alt?1500:1900,alt?700:900,.1,.5]]});break;
+    case 'beat':if(alt){_tk(c,t,{g:.7,b:[[70,45,.14,.8]]})}else{_tk(c,t,{g:.9,b:[[60,38,.16,.9]]});_tk(c,t+.16,{g:.6,b:[[75,48,.12,.7]]})}break;
+    default:clock0(alt)}
+}
+function cdBeep(r){            /* small beep each second of the last five; the last one is higher */
+  const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.value=r===1?1320:880;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.setValueAtTime(.16,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.33);
+}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.xc==='ptks'){S.pomo.tks=t.value;save();clock(0);setTimeout(()=>clock(1),500);setTimeout(()=>clock(0),1000);setTimeout(()=>clock(1),1500)}});
+/* a light buzz on every tap */
+document.addEventListener('click',e=>{try{
+  if(!navigator.vibrate||!S||(S.haptic&&S.haptic.on===false)||!e.target.closest)return;
+  if(!e.target.closest('button,[data-act],[data-x],[data-go],[data-m],[data-sc],a,.btn,.sw,.nav,summary,label,select,.dk'))return;
+  navigator.vibrate({light:6,medium:12,strong:22}[(S.haptic&&S.haptic.level)||'medium']||12);
+}catch(_){}},true);
 function pomoPill(){
   let p=$('#pomoPill');
   if((Pomo.running||Pomo.left!=null)&&cur!=='exams'){
