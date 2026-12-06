@@ -2062,7 +2062,8 @@ function stats(d){
   return {total:t.length,done,pct:t.length?Math.round(done/t.length*100):null,tasks:t,m};
 }
 function updateHist(d){
-  const k=iso(d),s=stats(d);
+  const k=iso(d);if(S.fz&&k<iso(new Date())&&(k in S.fz))return;
+  const s=stats(d);
   if(d>sod(new Date())||!s.pct){if(k in S.hist)delete S.hist[k];return}
   if(S.hist[k]!==s.pct)S.hist[k]=s.pct;
 }
@@ -2071,7 +2072,7 @@ function streakInfo(upTo){
   let cur=0,best=0,d=sod(new Date(S.first+'T00:00:00'));
   if(isNaN(d))d=today;
   for(let i=0;i<800&&d<=end;i++,d=addDays(d,1)){
-    const k=iso(d),p=S.hist[k],sun=d.getDay()===0;
+    const k=iso(d),p=(S.fz&&(k in S.fz))?S.fz[k]:S.hist[k],sun=d.getDay()===0;
     if(p!==undefined&&p>=STREAK_PCT){cur++;best=Math.max(best,cur)}
     else if(sun||k===tk||(S.shield&&S.shield.used.includes(k))){/* free day / today in progress: neither breaks nor adds */}
     else cur=0;
@@ -2865,7 +2866,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612051431',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612060313',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5103,11 +5104,16 @@ function shieldCheck(){
   if(S.xpOpen[tk]==null)S.xpOpen[tk]=S.xp;
   const c=S.shield.chk?fromIso(S.shield.chk):today;
   S.shield.chk=tk;
-  if(isNaN(c)||c>=today)return;
-  let ch=false;
+  S.fz=S.fz||{};let ch=false;
+  if(!S.fzInit){
+    (S.alerts||[]).forEach(a=>{if((a.t==='lost'||a.t==='shield')&&a.d&&a.d<tk){const h=S.hist[a.d];if(h!==undefined&&h>=STREAK_PCT)S.hist[a.d]=STREAK_PCT-1;S.fz[a.d]=S.hist[a.d]===undefined?0:S.hist[a.d]}});
+    Object.keys(S.hist).forEach(k=>{if(k<tk&&!(k in S.fz))S.fz[k]=S.hist[k]});
+    S.fzInit=1;ch=true}
+  if(isNaN(c)||c>=today){if(ch)save();return}
   for(let d=c;d<today;d=addDays(d,1)){
+    const k0=iso(d);if(!(k0 in S.fz)){S.fz[k0]=S.hist[k0]===undefined?0:S.hist[k0];ch=true}
     if(d.getDay()===0)continue;
-    const k=iso(d),p=S.hist[k];
+    const k=iso(d),p=S.fz[k];
     if(S.shield.used.includes(k)||(p!==undefined&&p>=STREAK_PCT))continue;
     const before=streakAt(d);if(before<=0)continue;
     if(S.shield.n>0){S.shield.n--;S.shield.used.push(k);S.alerts.push({t:'shield',d:k,s:before});toast('Cryo-Shield used: streak protected')}
