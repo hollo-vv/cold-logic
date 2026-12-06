@@ -1760,6 +1760,20 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 .mnauto{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.14);color:#c8c8d6;vertical-align:middle}
 .mnsms summary{cursor:pointer;font-size:14px;color:var(--acc);margin-bottom:10px;list-style:none}
 .mnsms textarea{width:100%;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:inherit;padding:10px;font:inherit}
+
+/* ===== Occasions ===== */
+#app[data-view=occ]{--acc:#ff6fb5;--acc2:#ffb020}
+.occ .ocn{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.occ .ocw{flex:none;text-align:right}.occ .ocb{color:var(--acc);font-size:15px;white-space:nowrap}
+.och{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.och span{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:14px;min-width:0}
+.och span i{font-style:normal;font-size:20px;line-height:1.1}.och span i.tel{font-size:18px}
+.och span small{color:#a4a4b6;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.och.te span{background:color-mix(in srgb,var(--acc2) 10%,rgba(255,255,255,.04))}
+.octk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;text-align:center}
+.octk div{padding:10px 2px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.octk b{display:block;font:600 24px/1.1 'Space Grotesk',system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+.octk small{color:#a4a4b6;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -1823,6 +1837,7 @@ let uid=0;const newId=p=>p+Date.now().toString(36)+(uid++);
 
 /* ---------- icons ---------- */
 const P={
+ occ:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
  money:'<path d="M3 7a2 2 0 0 1 2-2h12v3"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="13.5" r="1.2"/>',
  trend:'<path d="M3 17l5.5-5.5 4 4L20 7"/><path d="M15 7h5v5"/>',
  vec:'<path d="M5.5 5.5L12 19l6.5-13.5"/>',
@@ -2062,7 +2077,7 @@ function stats(d){
   return {total:t.length,done,pct:t.length?Math.round(done/t.length*100):null,tasks:t,m};
 }
 function updateHist(d){
-  const k=iso(d);if(S.fz&&k<iso(new Date())&&(k in S.fz))return;
+  const k=iso(d);if(k<iso(new Date())&&((S.fz&&(k in S.fz))||(k in S.hist)))return;
   const s=stats(d);
   if(d>sod(new Date())||!s.pct){if(k in S.hist)delete S.hist[k];return}
   if(S.hist[k]!==s.pct)S.hist[k]=s.pct;
@@ -2854,6 +2869,95 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else{const n=await mnSmsRun(30);MNY.smsRes=n<0?'Could not read messages.':n+' transaction'+(n===1?'':'s')+' added from the last 30 days.'}
   render(true)});
 setTimeout(()=>mnSmsRun(0),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mnSmsRun(0)});
+
+/* ===== Occasions: birthdays (with zodiacs) and countdowns / count-ups ===== */
+const OC_CNY='ati8qe4nc1k9sg5oe2lbui7qf3nc2k9rg5oe3lati6pf4nc1k8rg6od3masi7pf4nc0j9rg6pd2lash7qf4ncuj8rg6pe2kath7qf3mb1j8sh5od2kati7qf4mb1k8rg5nd2lati7pe3mb1k9rg5oc2lbti7pe3mc0j8rf5od2lath6pf3mc1j8rg5od3k9sh6pf4mb0j';
+const OC={tab:'bd',add:false,eb:null,ec:null,ck:'down'};
+function oc(){const o=S.occ=S.occ||{};o.bd=o.bd||[];o.cd=o.cd||[];return o}
+const OC_RASHI=[['Mesha','మేషం'],['Vrushabha','వృషభం'],['Mithuna','మిథునం'],['Karkataka','కర్కాటకం'],['Simha','సింహం'],['Kanya','కన్య'],['Tula','తుల'],['Vrischika','వృశ్చికం'],['Dhanus','ధనుస్సు'],['Makara','మకరం'],['Kumbha','కుంభం'],['Meena','మీనం']];
+const OC_NAK=['Ashwini','Bharani','Krittika','Rohini','Mrigasira','Aarudra','Punarvasu','Pushyami','Ashlesha','Makha','Pubba','Uttara','Hasta','Chitta','Swathi','Vishakha','Anuradha','Jyeshta','Moola','Purvashadha','Uttarashadha','Sravanam','Dhanishta','Satabhisham','Purvabhadra','Uttarabhadra','Revathi'];
+const OC_SAM=['Prabhava','Vibhava','Shukla','Pramodoota','Prajotpatti','Angirasa','Srimukha','Bhava','Yuva','Dhatu','Eeswara','Bahudhanya','Pramadhi','Vikrama','Vrusha','Chitrabhanu','Subhanu','Tarana','Parthiva','Vyaya','Sarvajittu','Sarvadhari','Virodhi','Vikruti','Khara','Nandana','Vijaya','Jaya','Manmatha','Durmukhi','Hevilambi','Vilambi','Vikari','Sharvari','Plava','Shubhakrutu','Shobhakrutu','Krodhi','Vishvavasu','Parabhava','Plavanga','Keelaka','Saumya','Sadharana','Virodhikrutu','Paridhavi','Pramadicha','Ananda','Rakshasa','Nala','Pingala','Kalayukti','Siddharthi','Raudri','Durmati','Dundubhi','Rudhirodgari','Raktakshi','Krodhana','Akshaya'];
+const OC_W=[[120,'Aquarius','♒'],[219,'Pisces','♓'],[321,'Aries','♈'],[420,'Taurus','♉'],[521,'Gemini','♊'],[621,'Cancer','♋'],[723,'Leo','♌'],[823,'Virgo','♍'],[923,'Libra','♎'],[1023,'Scorpio','♏'],[1122,'Sagittarius','♐'],[1222,'Capricorn','♑']];
+const OC_CA=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'],OC_CE=['🐀','🐂','🐅','🐇','🐉','🐍','🐎','🐐','🐒','🐓','🐕','🐖'],OC_EL=['Wood','Fire','Earth','Metal','Water'];
+function ocWest(m,d){const v=m*100+d;let r=[1222,'Capricorn','♑'];OC_W.forEach(x=>{if(v>=x[0])r=x});if(v<120)r=[1222,'Capricorn','♑'];return {n:r[1],g:r[2]}}
+function ocChinese(y,m,d){let cy=y;if(y>=1900&&y<=2100){const c=new Date(y,0,21+parseInt(OC_CNY[y-1900],31));if(new Date(y,m-1,d)<c)cy=y-1}else if(m===1||(m===2&&d<5))cy=y-1;
+  const i=((cy-4)%12+12)%12;return {a:OC_CA[i],e:OC_CE[i],el:OC_EL[Math.floor((((cy-4)%10)+10)%10/2)]}}
+function ocJD(y,m,d,h){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+h/24+B-1524.5}
+const OC_ML=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689]];
+function ocAyan(jd){return 23.853+(jd-2451545)/365.25*0.013969}
+function ocMoon(jd){const T=(jd-2451545)/36525,r=Math.PI/180,Lp=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,E=1-.002516*T-.0000074*T*T;
+  let sum=0;OC_ML.forEach(([d,m,mp,f,c])=>{const am=Math.abs(m);sum+=c*(am===1?E:am===2?E*E:1)*Math.sin(r*(d*D+m*M+mp*Mp+f*F))});
+  sum+=3958*Math.sin(r*(119.75+131.849*T))+1962*Math.sin(r*(Lp-F))+318*Math.sin(r*(53.09+479264.29*T));
+  return (((Lp+sum/1e6)%360)+360)%360}
+function ocSun(jd){const T=(jd-2451545)/36525,r=Math.PI/180,L0=280.46646+36000.76983*T,M=(357.52911+35999.05029*T)*r;
+  return (((L0+(1.914602-.004817*T)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M))%360)+360)%360}
+function ocNewMoon(k){const T=k/1236.85,r=Math.PI/180,E=1-.002516*T-.0000074*T*T,
+  M=(2.5534+29.1053567*k-.0000014*T*T)*r,Mp=(201.5643+385.81693528*k+.0107582*T*T)*r,F=(160.7108+390.67050284*k-.0016118*T*T)*r,Om=(124.7746-1.56375588*k+.0020672*T*T)*r;
+  return 2451550.09766+29.530588861*k+.00015437*T*T-.00000015*T*T*T+.00000000073*T*T*T*T+(-.4072*Math.sin(Mp)+.17241*E*Math.sin(M)+.01608*Math.sin(2*Mp)+.01039*Math.sin(2*F)+.00739*E*Math.sin(Mp-M)-.00514*E*Math.sin(Mp+M)+.00208*E*E*Math.sin(2*M)-.00111*Math.sin(Mp-2*F)-.00057*Math.sin(Mp+2*F)+.00056*E*Math.sin(2*Mp+M)-.00042*Math.sin(3*Mp)+.00042*E*Math.sin(M+2*F)+.00038*E*Math.sin(M-2*F)-.00024*E*Math.sin(2*Mp-M)-.00017*Math.sin(Om))}
+function ocUgadi(y){          /* first day of the Telugu year: the day after the new moon that falls while the Sun is in sidereal Pisces */
+  const k0=Math.floor((y-2000)*12.3685)+1;let best=null;
+  for(let k=k0;k<=k0+3;k++){const jd=ocNewMoon(k),sl=((ocSun(jd)-ocAyan(jd))%360+360)%360;
+    if(sl>=330){const ist=jd+5.5/24+.5,z=Math.floor(ist),h=(ist-z)*24;best={z,h}}}
+  if(!best)return null;const z=best.z+(best.h<6?0:1),t=new Date(Date.UTC(2000,0,1,12)+(z-2451545)*864e5);return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate())}
+function ocTelugu(y,m,d,tm){
+  const hh=tm&&/^\d\d:\d\d$/.test(tm)?(+tm.slice(0,2)+ +tm.slice(3)/60):12,jd=ocJD(y,m,d,hh-5.5),sid=(((ocMoon(jd)-ocAyan(jd))%360)+360)%360,
+    ri=Math.floor(sid/30),ni=Math.floor(sid/(360/27)),pada=Math.floor((sid%(360/27))/(360/108))+1;
+  let uy=y;const u=ocUgadi(y);if(u&&new Date(y,m-1,d)<u)uy=y-1;
+  return {r:OC_RASHI[ri],n:OC_NAK[ni],p:pada,s:OC_SAM[(((uy-2024)+37)%60+60)%60],exact:!!(tm&&/^\d\d:\d\d$/.test(tm))}}
+function ocNext(b){const t=sod(new Date()),[y,m,d]=b.d.split('-').map(Number);let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);return {date:n,days:Math.round((n-t)/864e5),age:n.getFullYear()-y}}
+function ocDur(sec){sec=Math.abs(Math.floor(sec));const w=Math.floor(sec/604800),d=Math.floor(sec%604800/86400),h=Math.floor(sec%86400/3600),mi=Math.floor(sec%3600/60),se=sec%60;return [w,d,h,mi,se]}
+function ocTs(c){return new Date(c.d+'T'+(c.t||'00:00')+':00').getTime()}
+function ocBdCard(b){
+  const [y,m,d]=b.d.split('-').map(Number),nx=ocNext(b),w=ocWest(m,d),c=ocChinese(y,m,d),te=ocTelugu(y,m,d,b.tm);
+  const when=nx.days===0?'<b class="ocb">Today 🎉</b>':nx.days===1?'<b class="ocb">Tomorrow</b>':`<b class="ocb">in ${nx.days} days</b>`;
+  return `<section class="card occ"><div class="row2" style="align-items:flex-start"><div class="grow"><div class="ocn">🎂 ${esc(b.n)}</div><div class="sm mu">${fromIso(b.d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}${b.tm?' · '+esc(b.tm):''} · turns ${nx.age}</div></div><div class="ocw">${when}</div><button type="button" class="icon-btn" data-oc-a="editbd" data-id="${b.id}" aria-label="Edit">${ic('edit')}</button></div>
+   <div class="och"><span><i>${w.g}</i>${w.n}<small>English</small></span><span><i>${c.e}</i>${c.el} ${c.a}<small>Chinese</small></span></div>
+   <div class="och te"><span><i class="tel">${te.r[1]}</i>${te.r[0]} rashi<small>Telugu · Moon sign</small></span><span><i>★</i>${te.n}, pada ${te.p}<small>Nakshatra</small></span><span><i>◌</i>${te.s}<small>Telugu year</small></span></div>${te.exact?'':'<p class="sm mu" style="margin-top:8px">Telugu rashi and nakshatra are worked out for noon IST. Add the birth time to make them exact.</p>'}</section>`}
+function ocCdCard(c){
+  const now=Date.now(),ts=ocTs(c),fut=ts>now,v=ocDur((ts-now)/1000),L=['weeks','days','hrs','min','sec'];
+  return `<section class="card occ"><div class="row2" style="align-items:flex-start"><div class="grow"><div class="ocn">${c.k==='up'?'⏱':'⏳'} ${esc(c.n)}</div><div class="sm mu">${fromIso(c.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${c.t?' · '+esc(c.t):''} · ${c.k==='up'?'count-up':'countdown'}</div></div><button type="button" class="icon-btn" data-oc-a="editcd" data-id="${c.id}" aria-label="Edit">${ic('edit')}</button></div>
+   <div class="octk" data-oct="${ts}">${v.map((x,i)=>`<div><b>${x}</b><small>${L[i]}</small></div>`).join('')}</div><p class="sm mu ocl" style="margin-top:8px">${fut?'to go':'since then'}</p></section>`}
+function ocForm(kind){
+  const o=oc(),e=kind==='bd'?(OC.eb&&o.bd.find(x=>x.id===OC.eb)):(OC.ec&&o.cd.find(x=>x.id===OC.ec));
+  if(kind==='bd')return `<section class="card"><div class="eyebrow">${e?'Edit birthday':'Add a birthday'}</div><form data-ocform="bd" style="margin-top:10px"><div class="fld"><label>Name</label><input name="n" maxlength="30" required placeholder="e.g. Amma" value="${e?esc(e.n):''}"></div>
+   <div class="grid2" style="margin-top:10px"><div class="fld"><label>Date of birth</label><input name="d" type="date" required max="${iso(new Date())}" value="${e?e.d:''}"></div><div class="fld"><label>Birth time (optional)</label><input name="tm" type="time" value="${e&&e.tm?e.tm:''}"></div></div>
+   <p class="sm mu" style="margin-top:6px">English, Chinese and Telugu zodiac signs appear automatically.</p>
+   <div class="row2" style="gap:8px;margin-top:12px"><button class="btn grow" type="submit">${ic('plus')}${e?'Save':'Add birthday'}</button><button type="button" class="btn ghost" data-oc-a="cancel">Cancel</button>${e?`<button type="button" class="btn ghost" data-oc-a="delbd" data-id="${e.id}">Delete</button>`:''}</div></form></section>`;
+  const k=e?e.k:OC.ck;
+  return `<section class="card"><div class="eyebrow">${e?'Edit':'Add a countdown or count-up'}</div><form data-ocform="cd" style="margin-top:10px"><div class="seg" style="margin-bottom:10px">${[['down','Countdown'],['up','Count-up']].map(([v,l])=>`<button type="button" class="${k===v?'on':''}" data-oc-a="ck" data-v="${v}">${l}</button>`).join('')}</div><input type="hidden" name="k" value="${k}">
+   <div class="fld"><label>Title</label><input name="n" maxlength="40" required placeholder="${k==='up'?'e.g. Since I joined college':'e.g. Final exams'}" value="${e?esc(e.n):''}"></div>
+   <div class="grid2" style="margin-top:10px"><div class="fld"><label>Date</label><input name="d" type="date" required value="${e?e.d:''}"></div><div class="fld"><label>Time (optional)</label><input name="t" type="time" value="${e&&e.t?e.t:''}"></div></div>
+   <div class="row2" style="gap:8px;margin-top:12px"><button class="btn grow" type="submit">${ic('plus')}${e?'Save':'Add'}</button><button type="button" class="btn ghost" data-oc-a="cancel">Cancel</button>${e?`<button type="button" class="btn ghost" data-oc-a="delcd" data-id="${e.id}">Delete</button>`:''}</div></form></section>`}
+function vOcc(){
+  const o=oc();let h='<div class="stagger">';
+  h+=`<div class="seg">${[['bd','Birthdays'],['cd','Countdowns']].map(([v,l])=>`<button type="button" class="${OC.tab===v?'on':''}" data-oc-a="tab" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const list=OC.tab==='bd'?o.bd:o.cd,edit=OC.tab==='bd'?OC.eb:OC.ec;
+  if(OC.add||edit)h+=ocForm(OC.tab);else h+=`<button class="btn ghost" data-oc-a="new" style="width:100%">${ic('plus')}Add ${OC.tab==='bd'?'a birthday':'a countdown or count-up'}</button>`;
+  if(OC.tab==='bd'){
+    const L=o.bd.slice().sort((a,b)=>ocNext(a).days-ocNext(b).days);
+    h+=L.length?L.map(ocBdCard).join(''):'<p class="sm mu" style="text-align:center;margin-top:14px">No birthdays yet.</p>';
+  }else{
+    const L=o.cd.slice().sort((a,b)=>{const x=ocTs(a),y=ocTs(b),n=Date.now();return (x>n?0:1)-(y>n?0:1)||(x>n?x-y:y-x)});
+    h+=L.length?L.map(ocCdCard).join(''):'<p class="sm mu" style="text-align:center;margin-top:14px">Nothing here yet. Add an exam, a trip, or the day something began.</p>';
+  }
+  return h+'</div>'}
+function ocTick(){if(document.hidden)return;document.querySelectorAll('[data-oct]').forEach(e=>{const ts=+e.dataset.oct,v=ocDur((ts-Date.now())/1000),b=e.querySelectorAll('b');v.forEach((x,i)=>{if(b[i]&&b[i].textContent!==String(x))b[i].textContent=x});const l=e.parentNode.querySelector('.ocl');if(l){const t=ts>Date.now()?'to go':'since then';if(l.textContent!==t)l.textContent=t}})}
+setInterval(ocTick,1000);
+document.addEventListener('submit',e=>{
+  const f=e.target.closest&&e.target.closest('[data-ocform]');if(!f)return;e.preventDefault();const o=oc(),k=f.dataset.ocform,g=n=>f.elements[n]?f.elements[n].value.trim():'';
+  if(!g('n')||!g('d'))return;
+  if(k==='bd'){const r={n:g('n'),d:g('d'),tm:g('tm')};if(OC.eb){const x=o.bd.find(z=>z.id===OC.eb);if(x)Object.assign(x,r)}else o.bd.push(Object.assign({id:Date.now().toString(36)},r));OC.eb=null}
+  else{const r={n:g('n'),d:g('d'),t:g('t'),k:g('k')==='up'?'up':'down'};if(OC.ec){const x=o.cd.find(z=>z.id===OC.ec);if(x)Object.assign(x,r)}else o.cd.push(Object.assign({id:Date.now().toString(36)},r));OC.ec=null}
+  OC.add=false;save();render(true)});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc-a]');if(!b)return;const a=b.dataset.ocA,o=oc();
+  if(a==='tab'){OC.tab=b.dataset.v;OC.add=false;OC.eb=OC.ec=null;render(true)}
+  else if(a==='new'){OC.add=true;render(true)}
+  else if(a==='cancel'){OC.add=false;OC.eb=OC.ec=null;render(true)}
+  else if(a==='ck'){OC.ck=b.dataset.v;const f=document.querySelector('[data-ocform=cd]');if(f){f.elements.k.value=b.dataset.v;f.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v))}}
+  else if(a==='editbd'){OC.eb=b.dataset.id;render(true)}
+  else if(a==='editcd'){OC.ec=b.dataset.id;render(true)}
+  else if(a==='delbd'||a==='delcd'){const r=await confirmBox({title:'Delete this?',body:'It will be removed from your list.',ok:'Delete',danger:true});if(r&&r.ok){if(a==='delbd'){o.bd=o.bd.filter(x=>x.id!==b.dataset.id);OC.eb=null}else{o.cd=o.cd.filter(x=>x.id!==b.dataset.id);OC.ec=null}save();render(true)}}});
+setTimeout(()=>{try{const o=oc(),tk=iso(new Date());if(o.seen===tk)return;const t=o.bd.filter(b=>ocNext(b).days===0);if(t.length){o.seen=tk;save();toast('Birthday today: '+t.map(x=>x.n).join(', ')+' 🎂')}}catch(_){}},3500);
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -2866,7 +2970,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612060326',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612060403',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5086,8 +5190,9 @@ function shieldCard(){
   const n=S.shield.n,al=S.alerts.filter(a=>!a.x).slice(-2).reverse();
   let h=al.map((a,i)=>{const d=fromIso(a.d);const ds=DAYS[d.getDay()]+' '+d.getDate()+' '+M3[d.getMonth()];
     return a.t==='lost'
-     ?`<section class="card alert-lost"><div class="grow"><b>STREAK LOST</b><p class="sm">${ds} finished under ${STREAK_PCT}% with no Cryo-Shield stored. ${a.s}-day streak reset to 0.</p></div><button class="icon-btn" data-x="aldis" data-i="${S.alerts.indexOf(a)}" aria-label="Dismiss">${ic('close')}</button></section>`
+     ?`<section class="card alert-lost"><div class="grow"><b>STREAK LOST</b><p class="sm">${ds} finished under ${STREAK_PCT}% with no Cryo-Shield stored. ${a.s}-day streak reset to 0.</p><button class="btn sm" style="margin-top:8px" data-x="alrest">Restore my ${a.s}-day streak</button></div><button class="icon-btn" data-x="aldis" data-i="${S.alerts.indexOf(a)}" aria-label="Dismiss">${ic('close')}</button></section>`
      :`<section class="card alert-shield"><div class="grow"><b>Cryo-Shield used</b><p class="sm">${ds} finished under ${STREAK_PCT}%. Your ${a.s}-day streak was protected.</p></div><button class="icon-btn" data-x="aldis" data-i="${S.alerts.indexOf(a)}" aria-label="Dismiss">${ic('close')}</button></section>`}).join('');
+  if(!al.some(a=>a.t==='lost')&&S.alerts.some(a=>a.t==='lost'))h+=`<section class="card alert-lost"><div class="grow"><b>STREAK LOST</b><p class="sm">Added something that changed old days? You can bring the streak back.</p><button class="btn sm" style="margin-top:8px" data-x="alrest">Restore my streak</button></div></section>`;
   h+=`<section class="card shield"><div class="shield-i">${ic('shield')}</div><div class="grow"><b>Cryo-Shield <span class="mu">${n}/${SHIELD_MAX}</span></b><p class="sm mu">Protects your streak once if a day ends under ${STREAK_PCT}%.</p></div><button class="btn sm" data-x="shbuy" ${n>=SHIELD_MAX?'disabled':''}>${n>=SHIELD_MAX?'Full':'Buy · '+SHIELD_COST+' XP'}</button></section>`;
   return h;
 }
@@ -5333,6 +5438,15 @@ function xact21(t,e){
   const a=t.dataset.x,id=t.dataset.id,v=t.dataset.v;
   switch(a){
     case 'updchk':Updater.check(true);break;
+    case 'alrest':{
+      const L=S.alerts.filter(a=>a.t==='lost');if(!L.length)break;const a=L[L.length-1],tk=iso(new Date());
+      S.fz=S.fz||{};let n=0,d=fromIso(a.d);
+      while(n<(a.s||0)&&n<400){d=addDays(d,-1);if(d.getDay()===0)continue;n++;const k=iso(d);if(!(S.hist[k]>=STREAK_PCT)){S.hist[k]=STREAK_PCT}S.fz[k]=S.hist[k]}
+      for(let x=fromIso(a.d);iso(x)<tk;x=addDays(x,1)){const k=iso(x);if(x.getDay()===0)continue;if(!(S.hist[k]>=STREAK_PCT))S.hist[k]=STREAK_PCT;S.fz[k]=S.hist[k]}
+      const un=S.shield.used.filter(k=>k>=iso(d)&&k<tk);un.forEach(k=>{S.shield.used.splice(S.shield.used.indexOf(k),1);S.shield.n=Math.min(SHIELD_MAX,S.shield.n+1)});
+      S.alerts=S.alerts.filter(z=>!(z.t==='lost'||(z.t==='shield'&&z.d>=iso(d))));
+      S.first=S.first&&S.first<iso(d)?S.first:iso(d);
+      save();sync();render(true);toast('Streak restored: '+streakInfo().cur+' days');break}
     case 'aldis':{const al=S.alerts[+t.dataset.i];if(al){al.x=1;save();render(true)}break}
     case 'shbuy':buyShield();break;
     case 'llog':logLift(t);break;
@@ -5352,7 +5466,7 @@ function xact21(t,e){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-x]');if(!t)return;
-  if(!['updchk','aldis','shbuy','llog','lfill','flock','flgo','flexit','flamb','report','rpprev','stlog','stdel','stadd'].includes(t.dataset.x))return;
+  if(!['updchk','aldis','alrest','shbuy','llog','lfill','flock','flgo','flexit','flamb','report','rpprev','stlog','stdel','stadd'].includes(t.dataset.x))return;
   e.stopImmediatePropagation();Sfx.play('tap');xact21(t,e);
 },false);
 document.addEventListener('input',e=>{
@@ -5899,7 +6013,7 @@ window.addEventListener('pagehide',()=>Diary.lock());
   document.addEventListener('pointerup',end,{passive:true});document.addEventListener('pointercancel',end,{passive:true});
 })();
 
-const VIEWS={money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
+const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
 let cur='day';
 
 const QUOTES=[
@@ -5965,8 +6079,8 @@ function drawerMusic(){
    <div class="dm-row" style="margin:0"><input data-f="musiclink" value="${esc(S.musicLink||'')}" placeholder="Your music app link" autocomplete="off" inputmode="url" style="flex:1"><button class="dm-b" data-act="mopen">Open</button></div></div>`;
 }
 const SEC={day:['#c6ff3d','#2ee6a6'],habit:['#3dffb0','#22d3ee'],todo:['#ffb020','#ff6b6b'],calendar:['#4d7cff','#a78bff'],academics:['#3dd8ff','#4d7cff'],workout:['#ff5c6c','#ff9a3d'],fuel:['#ff8a3d','#ff4d8d'],exams:['#a78bff','#5b8cff'],material:['#3dd8ff','#34d399'],diary:['#c084fc','#f472b6'],friends:['#ff6fb5','#a78bff'],sync:['#3dffb0','#4d7cff'],profile:['#3dd8ff','#a78bff']};
-const SEC_GROUPS=[['Plan',['day','habit','todo','calendar','money']],['Body',['workout','fuel']],['Study',['academics','exams','material','diary']],['Connect',['friends','sync','profile']]];
-SEC.progress=['#3dffb0','#4d7cff'];SEC.money=['#ffd23d','#34d399'];
+const SEC_GROUPS=[['Plan',['day','habit','todo','calendar','money','occ']],['Body',['workout','fuel']],['Study',['academics','exams','material','diary']],['Connect',['friends','sync','profile']]];
+SEC.progress=['#3dffb0','#4d7cff'];SEC.money=['#ffd23d','#34d399'];SEC.occ=['#ff6fb5','#ffb020'];
 function secTile(k){const c=SEC[k]||['#8b5cf6','#22d3ee'],bd=k==='exams'&&(Snd.cur||Pomo.running)?'<em class="nbd">playing</em>':k==='sync'&&Sync.status==='ok'?'<em class="nbd">on</em>':'';
   return `<button class="nav nt ${k===cur?'on':''}" data-go="${k}" style="--c1:${c[0]};--c2:${c[1]}"><span class="nti">${ic(VIEWS[k].i)}</span><span class="ntl">${esc(VIEWS[k].t)}</span>${bd}</button>`}
 function secGrid(){return SEC_GROUPS.map(([n,ks])=>`<div class="ngl">${n}</div><div class="ngr">${ks.filter(k=>VIEWS[k]).map(secTile).join('')}</div>`).join('')}
@@ -6019,8 +6133,8 @@ const Voice={rec:null,on:false,
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vx-mic]');if(!t)return;
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
-const PH_T={money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
-const PH_E={money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+const PH_T={occ:'Occasions',money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Edit'};
+const PH_E={occ:'Birthdays and countdowns',money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
 const ACC_SW=['#c6ff3d','#3dffb0','#3dd8ff','#4d7cff','#a78bff','#ff6fb5','#ff5c6c','#ff8a3d','#ffb020','#f5f5f7'];
 function hue2(h){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return h;let r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4),16)/255;
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,Sa=0;
