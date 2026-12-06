@@ -2970,7 +2970,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612060403',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612061154',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -5332,7 +5332,8 @@ function weekData(off){
     if(d.getDay()===0||iso(d)===iso(today))return;
     const k=iso(d),m=S.done[k]||{},sk=S.skip[k]||{};
     const seen={};
-    tasksFor(d).forEach(t=>{const n=taskName(t.id);const o=miss[n]||(miss[n]={n,days:0,miss:0,skip:0});if(!seen[n]){seen[n]=1;o.days++}if(!m[t.id]){o.miss++;if(sk[t.id])o.skip++}});
+    tasksFor(d).forEach(t=>{const n=taskName(t.id),q=seen[n]||(seen[n]={ok:false,sk:false,o:miss[n]||(miss[n]={n,days:0,miss:0,skip:0})});if(m[t.id])q.ok=true;else if(sk[t.id])q.sk=true});
+    Object.values(seen).forEach(q=>{q.o.days++;if(!q.ok){q.o.miss++;if(q.sk)q.o.skip++}});
   });
   const weak=Object.values(miss).filter(x=>x.miss>0).sort((a,b)=>(b.miss/b.days-a.miss/a.days)||(b.miss-a.miss)).slice(0,3);
   const hmiss=S.habits.map(h=>{let s=0,dn=0;days.forEach(d=>{if(hSched(h,d)){s++;if(hDone(h,d))dn++}});return {n:h.n,s,miss:s-dn}}).filter(x=>x.miss>0).sort((a,b)=>b.miss-a.miss).slice(0,2);
