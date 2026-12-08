@@ -3000,7 +3000,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612080924',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612081208',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7022,14 +7022,15 @@ const fmtSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n
 /* ---------- per-subject notes ---------- */
 const openNotes=new Set();
 const NOTE_TYPES=['Submission','Homework','Bring','Note'];
-const pendingNotes=c=>(S.notes[c]||[]).filter(n=>!n.done).length;
+const noteVis=n=>!n.due||n.due===iso(vd);
+const pendingNotes=c=>(S.notes[c]||[]).filter(n=>!n.done&&noteVis(n)).length;
 function fmtDue(d){const x=new Date(d+'T00:00');return isNaN(x)?d:D3[x.getDay()]+', '+x.getDate()+' '+M3[x.getMonth()]}
 const dueCls=(d,done)=>(!done&&d&&d<iso(new Date()))?'late':'';
 function notesPanel(code){
-  const l=S.notes[code]||[];
-  return `<div class="np"><div class="eyebrow" style="margin-bottom:4px">Notes · ${esc(code)}</div>`+
+  const all=S.notes[code]||[],l=all.filter(noteVis),hid=all.length-l.length;
+  return `<div class="np"><div class="eyebrow" style="margin-bottom:4px">Notes · ${esc(code)}</div>`+(hid?`<p class="sm mu" style="margin:0 0 6px">${hid} more on other days</p>`:'')+
    (l.length?l.map(n=>`<div class="nrow ${n.done?'done':''}"><button class="ntick" data-act="ndone" data-code="${esc(code)}" data-id="${esc(n.id)}" aria-label="Mark done">${ic('check')}</button><div class="grow"><span class="ntype ${esc(n.type)}">${esc(n.type)}</span><span class="ntx">${esc(n.text)}</span>${n.due?`<small class="${dueCls(n.due,n.done)}">Due ${esc(fmtDue(n.due))}</small>`:''}</div><button class="icon-btn del" data-act="ndel" data-code="${esc(code)}" data-id="${esc(n.id)}" aria-label="Delete note">${ic('trash')}</button></div>`).join(''):`<p class="sm mu" style="margin:4px 0 6px">Nothing yet. Add a submission, homework or something to bring.</p>`)+
-   `<form class="nform" data-form="note" data-code="${esc(code)}"><select name="type" aria-label="Note type">${NOTE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select><input name="text" maxlength="120" placeholder="e.g. Record due, bring calculator" required aria-label="Note text"><input name="due" type="date" aria-label="Due date"><button class="btn sm" type="submit">${ic('plus')}Add</button></form></div>`;
+   `<form class="nform" data-form="note" data-code="${esc(code)}"><select name="type" aria-label="Note type">${NOTE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select><input name="text" maxlength="120" placeholder="e.g. Record due, bring calculator" required aria-label="Note text"><input name="due" type="date" value="${iso(vd)}" aria-label="Date it applies to" title="Shown only on this day"><button class="btn sm" type="submit">${ic('plus')}Add</button></form></div>`;
 }
 
 /* ---------- section toolbar (Background / Reset) ---------- */
