@@ -3000,7 +3000,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612071051',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612080510',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -4256,6 +4256,46 @@ const VizStyle={
   of(k){let v=(S&&S.viz)?S.viz[k]:null;if(v==='icy')v='orbital';return this.ids.includes(v)?v:(k==='focus'?'terrain':'aura')}
 };
 const VIZ_LABELS=[['aura','Icy aura'],['orbital','Orbital aura'],['orb','Spike orb'],['terrain','Wave terrain'],['ring','2D ring'],['prism','Prism bloom'],['pulse','Pulse waves'],['liquid','Liquid orb']];
+
+/* ---------- v34: five 3D visualizers (helix, globe, torus, tunnel, galaxy) ---------- */
+(function(){
+  const T=6.2832,hs=i=>{const x=Math.sin(i*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+  function P3(x,y,z,yaw,pit,c,R){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+    let X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp;Z=y*sp+Z*cp;const f=2.6/(2.6+Z);return [c+X*f*R,c+Y*f*R,f,Z]}
+  Viz2.helix=function(g,W,c,s){const u=W/704,t=s.t,R=W*.42,N=64,yaw=t*.5,pit=.28+.12*Math.sin(t*.3);
+    const rad=.3*(1+.28*s.K),pts=[[],[]];
+    for(let k=0;k<2;k++)for(let i=0;i<=N;i++){const y=i/N*2-1,a=y*5.2+t*1.4+k*Math.PI,r=rad*(1+.25*Math.sin(y*6+t*2)*s.S);pts[k].push(P3(Math.cos(a)*r,y*.92,Math.sin(a)*r,yaw,pit,c,R))}
+    for(let i=0;i<=N;i+=2){const a=pts[0][i],b=pts[1][i],d=(a[3]+b[3])/2;g.strokeStyle=`hsla(${(i*5+t*30)%360},100%,70%,${.18+.2*(1-d)*.5+.1*s.H})`;g.lineWidth=u*2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+    for(let k=0;k<2;k++){for(let i=1;i<=N;i++){const a=pts[k][i-1],b=pts[k][i],al=Math.max(.15,Math.min(1,.55+(b[2]-1)*1.6));g.strokeStyle=`hsla(${(k*150+i*4+t*30+190)%360},100%,66%,${al})`;g.lineWidth=u*6*b[2];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+      for(let i=0;i<=N;i+=4){const p=pts[k][i];g.fillStyle=`hsla(${(k*150+i*4+t*30+190)%360},100%,82%,.9)`;g.beginPath();g.arc(p[0],p[1],u*(3+5*s.H)*p[2],0,T);g.fill()}}};
+  Viz2.globe=function(g,W,c,s){const u=W/704,t=s.t,R=W*.44,N=420,yaw=t*.38,pit=.35,ga=Math.PI*(3-Math.sqrt(5));
+    const gl=g.createRadialGradient(c,c,0,c,c,R*.7);gl.addColorStop(0,`hsla(${(t*24+210)%360},100%,60%,${.08+.12*s.K})`);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,W,W);
+    for(let i=0;i<N;i++){const y=1-i/(N-1)*2,r0=Math.sqrt(1-y*y),a=i*ga,w=Math.sin(y*7+t*1.6)*.5+Math.sin(a*3-t*1.1)*.5,rr=.66*(1+.2*s.K+.16*s.S*w+.08*s.H*Math.sin(i*1.7+t*4));
+      const p=P3(Math.cos(a)*r0*rr,y*rr,Math.sin(a)*r0*rr,yaw,pit,c,R),al=Math.max(.1,Math.min(1,.2+(p[2]-.7)*1.7));
+      g.fillStyle=`hsla(${(y*70+t*24+210)%360},100%,${62+14*(p[2]-.9)*3}%,${al})`;g.beginPath();g.arc(p[0],p[1],u*(2.2+2.8*(i%7===0))*p[2]*(1+.5*s.H),0,T);g.fill()}};
+  Viz2.torus=function(g,W,c,s){const u=W/704,t=s.t,R=W*.46,M=26,Nn=44,yaw=t*.45,pit=.9+.25*Math.sin(t*.4),Rm=.42,rm=.17*(1+.35*s.K),G=[];
+    for(let i=0;i<M;i++){const row=[],a=i/M*T+t*.25;for(let j=0;j<Nn;j++){const b=j/Nn*T-t*.6,w=1+.12*s.S*Math.sin(a*3+b*2+t*2),rr=rm*w,x=(Rm+rr*Math.cos(b))*Math.cos(a),z=(Rm+rr*Math.cos(b))*Math.sin(a),y=rr*Math.sin(b);row.push(P3(x,y,z,yaw,pit,c,R))}G.push(row)}
+    g.lineWidth=u*2.2;
+    for(let i=0;i<M;i++){const row=G[i];g.beginPath();row.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.strokeStyle=`hsla(${(i/M*300+t*30)%360},100%,66%,.55)`;g.stroke()}
+    for(let j=0;j<Nn;j+=3){g.beginPath();for(let i=0;i<=M;i++){const p=G[i%M][j];i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.strokeStyle=`hsla(${(j/Nn*300+t*30+60)%360},100%,70%,.3)`;g.stroke()}
+    for(let i=0;i<M;i+=2){const p=G[i][(i*3)%Nn];g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(p[0],p[1],u*(2.5+4*s.H)*p[2],0,T);g.fill()}};
+  Viz2.tunnel=function(g,W,c,s){const u=W/704,t=s.t,R=W*.5,Nr=16,sides=9,sway=.05,spd=.12+.18*s.K,rings=[];
+    for(let i=0;i<Nr;i++){const z=((i/Nr+t*spd)%1),dep=z*6-.6,f=2.6/(2.6+(6-z*6)-1.2),ox=Math.sin(t*.7+z*2)*sway*R,oy=Math.cos(t*.5+z*3)*sway*R,pts=[];
+      for(let k=0;k<sides;k++){const a=k/sides*T+z*2+t*.2,rr=.34*(1+.25*s.S*Math.sin(k*2+t*3+z*6)+.2*s.K*(1-z));pts.push([c+ox*(1-z)+Math.cos(a)*rr*R*f*1.1,c+oy*(1-z)+Math.sin(a)*rr*R*f*1.1])}
+      rings.push({z,pts,f})}
+    rings.sort((a,b)=>a.z-b.z);
+    rings.forEach((r,idx)=>{const al=Math.min(1,r.z*1.6)*(1-Math.max(0,r.z-.88)*8);if(al<=.02)return;const hh=(r.z*200+t*35+200)%360;
+      g.strokeStyle=`hsla(${hh},100%,66%,${al*.75})`;g.lineWidth=u*(1.5+4*r.z);g.beginPath();r.pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+      const nx=rings[idx+1];if(nx){g.strokeStyle=`hsla(${hh+30},100%,70%,${al*.25})`;g.lineWidth=u*1.4;g.beginPath();r.pts.forEach((p,k)=>{g.moveTo(p[0],p[1]);g.lineTo(nx.pts[k][0],nx.pts[k][1])});g.stroke()}});
+    const cg=g.createRadialGradient(c,c,0,c,c,W*.06*(1+s.K));cg.addColorStop(0,'rgba(255,255,255,.9)');cg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=cg;g.beginPath();g.arc(c,c,W*.06*(1+s.K),0,T);g.fill()};
+  Viz2.galaxy=function(g,W,c,s){const u=W/704,t=s.t,R=W*.5,N=520,yaw=t*.12,pit=1.0+.1*Math.sin(t*.2),arms=3;
+    const cg=g.createRadialGradient(c,c,0,c,c,W*.2*(1+.4*s.K));cg.addColorStop(0,`hsla(${(t*20+30)%360},100%,70%,${.5+.3*s.K})`);cg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=cg;g.fillRect(0,0,W,W);
+    for(let i=0;i<N;i++){const q=(i+1)/N,r=Math.pow(q,.7)*.86,arm=i%arms,sp=r*6.5-t*(.35/(r+.25))+arm*T/arms,jit=(hs(i)-.5)*.16*(1+r),
+      x=Math.cos(sp+jit)*r*(1+.06*s.S*Math.sin(i+t*2)),z=Math.sin(sp+jit)*r,y=(hs(i+9)-.5)*.1*(1-r)*(1+s.K),p=P3(x,y,z,yaw,pit,c,R);
+      g.fillStyle=`hsla(${(30+r*230+t*10)%360},100%,${70-r*14}%,${Math.min(1,.35+.6*(1-r)+.3*s.H*hs(i+3))})`;g.beginPath();g.arc(p[0],p[1],u*(1.6+2.6*(1-r)+4*s.H*(i%11===0))*p[2],0,T);g.fill()}};
+  ['helix','globe','torus','tunnel','galaxy'].forEach(k=>{Viz2.ids.push(k);VizStyle.ids.push(k)});
+  VIZ_LABELS.push(['helix','3D Helix'],['globe','3D Globe'],['torus','3D Torus'],['tunnel','3D Tunnel'],['galaxy','3D Galaxy']);
+})();
 function vizSettings(){
   const o=S.viz||{};
   return `<section class="card"><div class="eyebrow" style="margin-bottom:6px">Visualizer style</div>
