@@ -3000,7 +3000,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612081208',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612081233',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7255,7 +7255,7 @@ function _tk(c,t,o){            /* one tick: optional noise click + decaying bod
     if(f1!==f0)x.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);
     x.connect(g).connect(out);x.start(t);x.stop(t+d+.02)});
 }
-const TICKS=[['clock','Digital clock'],['wall','Wall clock (real)'],['wood','Wooden clock'],['watch','Pocket watch'],['metro','Metronome'],['soft','Soft tap'],['drip','Water drop'],['beat','Heartbeat']];
+const TICKS=[['clock','Digital clock'],['wall','Wall clock (real)'],['wood','Wooden clock'],['watch','Pocket watch'],['metro','Metronome'],['soft','Soft tap'],['drip','Water drop'],['beat','Heartbeat'],['metal','Metal clock'],['steel','Steel ratchet'],['bell','Tiny bell']];
 function clock(alt){
   const st=(S.pomo&&S.pomo.tks)||'clock';if(st==='clock')return clock0(alt);
   const c=ac();if(!c)return;const t=c.currentTime+.002;
@@ -7266,6 +7266,9 @@ function clock(alt){
     case 'metro':_tk(c,t,{g:.5,n:1800,q:4,ng:.4,nd:.01,b:[[alt?1000:1500,alt?950:1400,.1,.7]]});break;
     case 'soft':_tk(c,t,{g:.4,b:[[alt?420:520,alt?380:470,.06,.5]]});break;
     case 'drip':_tk(c,t,{g:.4,b:[[alt?1500:1900,alt?700:900,.1,.5]]});break;
+    case 'metal':{const f=alt?1650:1900;_tk(c,t,{g:.5,n:5200,q:3,ng:1,nd:.006,b:[[f,f*.985,.13,.38],[f*2.76,f*2.74,.075,.26],[f*5.4,f*5.35,.045,.15],[f*8.93,f*8.9,.03,.09],[f*.5,f*.49,.06,.18]]});break}
+    case 'steel':{const f=alt?2300:2700;_tk(c,t,{g:.45,n:4200,q:3,ng:1.1,nd:.005,b:[[f,f*.97,.03,.35],[f*1.9,f*1.88,.02,.2]]});_tk(c,t+.028,{g:.3,n:3600,q:3,ng:.8,nd:.005,b:[[f*.8,f*.78,.025,.3]]});_tk(c,t+.008,{g:.18,b:[[f*.33,f*.32,.09,.5]]});break}
+    case 'bell':{const f=alt?1320:1760;_tk(c,t,{g:.3,b:[[f,f*.998,.45,.4],[f*2.4,f*2.39,.28,.2],[f*5.95,f*5.9,.12,.1]]});break}
     case 'beat':if(alt){_tk(c,t,{g:.7,b:[[70,45,.14,.8]]})}else{_tk(c,t,{g:.9,b:[[60,38,.16,.9]]});_tk(c,t+.16,{g:.6,b:[[75,48,.12,.7]]})}break;
     default:clock0(alt)}
 }
