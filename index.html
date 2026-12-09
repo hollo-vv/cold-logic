@@ -3000,7 +3000,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612081233',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612090447',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6431,7 +6431,7 @@ function ac(){
   if(AC.state==='suspended')AC.resume();return AC;
 }
 function beep(){
-  const c=ac();if(!c)return;
+  const c=ac();if(!c)return;if(S.pomo&&S.pomo.tks==='kitchen')return kitchenBell(c);
   [660,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.45)});
 }
 const Sfx={
@@ -6495,14 +6495,14 @@ const SoundLab={
     return y;
   },
   brown(sr){const N=1<<17;return [this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22),this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22)]},
-  white(sr){const N=1<<17;return [this.norm(this.noise(N,sr,()=>1),.22),this.norm(this.noise(N,sr,()=>1),.22)]},
+  white(sr){const N=1<<17,m=f=>this.lp(f,13000,2);return [this.norm(this.noise(N,sr,m),.22),this.norm(this.noise(N,sr,m),.22)]},
   gray(sr){
     const N=1<<17,m=f=>f<25?0:Math.min(20,1/this.aw(f))*this.lp(f,15000,4);
     return [this.norm(this.noise(N,sr,m),.22),this.norm(this.noise(N,sr,m),.22)];
   },
   rain(sr){
     const N=1<<18,out=[];
-    const hiss=f=>this.hp(f,550,2)*this.lp(f,9500,2)*Math.pow(Math.max(f,300)/1000,-.35);
+    const hiss=f=>this.hp(f,500,2)*this.lp(f,7000,2)*Math.pow(Math.max(f,300)/1000,-.4);
     const rumble=this.norm(this.noise(N,sr,f=>this.lp(f,170,3)*this.hp(f,25,2)),.05);
     for(let c=0;c<2;c++){
       const x=this.norm(this.noise(N,sr,hiss),.15),ph1=Math.random()*6.28,ph2=Math.random()*6.28;
@@ -6543,31 +6543,31 @@ const SoundLab={
   /* distant crowd: several unintelligible voices (buzzy source through moving vowel resonances), room tone underneath */
   cafe(sr,done){
     const F=Math.floor(sr*.8),N=sr*12+F,V=[[730,1090,2440],[530,1840,2480],[270,2290,3010],[570,840,2410],[300,870,2240],[660,1720,2410]];
-    const L=new Float64Array(N),R=new Float64Array(N),voices=16;let v=0;
+    const L=new Float64Array(N),R=new Float64Array(N),voices=22;let v=0;
     const bp=(f,q)=>{const w=6.2832*f/sr,al=Math.sin(w)/(2*q),a0=1+al;return [al/a0,0,-al/a0,-2*Math.cos(w)/a0,(1-al)/a0]};
     const one=()=>{
       const f0=Math.random()<.5?this.rnd(95,135):this.rnd(170,250),pan=Math.random(),lvl=this.rnd(.25,1),segs=[],env=new Float32Array(N);
       for(let i=Math.floor(Math.random()*sr*.6);i<N;){
-        for(let n=this.rnd(3,9)|0;n>0&&i<N;n--){
-          const d=Math.floor(this.rnd(.1,.26)*sr),vw=V[Math.random()*V.length|0],a=this.rnd(.45,1);
+        for(let n=this.rnd(2,5)|0;n>0&&i<N;n--){
+          const d=Math.floor(this.rnd(.55,1.5)*sr),vw=V[Math.random()*V.length|0],a=this.rnd(.5,1);
           segs.push([i,d,vw]);
           for(let k=0;k<d&&i+k<N;k++)env[i+k]=Math.max(env[i+k],a*(.5-.5*Math.cos(6.2832*k/d)));
-          i+=Math.floor(d*this.rnd(.85,1.1));
+          i+=Math.floor(d*this.rnd(.5,.75));
         }
-        i+=Math.floor(this.rnd(.4,1.9)*sr);
+        i+=Math.floor(this.rnd(.05,.5)*sr);
       }
       const fr=[500,1500,2500],st=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],co=[bp(fr[0],6),bp(fr[1],8),bp(fr[2],10)];
       let ph=0,si=0;
       for(let i=0;i<N;i++){
         if(i%32===0){
           while(si<segs.length-1&&i>=segs[si+1][0])si++;
-          const s=segs[si];if(s&&i>=s[0]){for(let j=0;j<3;j++){fr[j]+=(s[2][j]-fr[j])*.3}}
+          const s=segs[si];if(s&&i>=s[0]){for(let j=0;j<3;j++){fr[j]+=(s[2][j]-fr[j])*.012}}
           co[0]=bp(fr[0],6);co[1]=bp(fr[1],8);co[2]=bp(fr[2],10);
         }
         if(env[i]<.002)continue;
-        ph+=f0*(1+.05*Math.sin(6.2832*3.1*i/sr)+.1*Math.sin(6.2832*.6*i/sr+f0)+.01*(Math.random()-.5))/sr;if(ph>=1)ph-=1;
-        const s=.55*(ph*2-1)+.75*(Math.random()*2-1);let y=0;
-        for(let j=0;j<3;j++){const c=co[j],z=st[j],o=c[0]*s+z[0];z[0]=z[1]+c[1]*s-c[3]*o;z[1]=c[2]*s-c[4]*o;y+=o*[1,.7,.4][j]}
+        ph+=f0*(1+.012*Math.sin(6.2832*.9*i/sr+f0)+.03*Math.sin(6.2832*.23*i/sr))/sr;if(ph>=1)ph-=1;
+        const s=.6*(ph*2-1)+.35*(Math.random()*2-1);let y=0;
+        for(let j=0;j<3;j++){const c=co[j],z=st[j],o=c[0]*s+z[0];z[0]=z[1]+c[1]*s-c[3]*o;z[1]=c[2]*s-c[4]*o;y+=o*[1,.55,.22][j]}
         y*=env[i]*lvl;L[i]+=y*(1-pan*.85);R[i]+=y*(.15+pan*.85);
       }
     };
@@ -6576,7 +6576,7 @@ const SoundLab={
       const room=this.norm(this.noise(1<<16,sr,f=>this.hp(f,80,2)*this.lp(f,1400,2)/Math.sqrt(Math.max(f,100)/100)),1);
       const a=this.loopify(L,F),b=this.loopify(R,F);
       this.norm(a,.1);this.norm(b,.1);
-      for(let i=0;i<a.length;i++){const r=room[i%room.length]*.055;a[i]+=r;b[i]+=room[(i+777)%room.length]*.055}
+      for(let i=0;i<a.length;i++){const r=room[i%room.length]*.075;a[i]+=r;b[i]+=room[(i+777)%room.length]*.075}
       done([a,b]);
     };
     step();
@@ -6599,26 +6599,26 @@ const Snd={cur:null,nodes:[],timers:[],master:null,cache:{},
       if(this.master!==m)return;
       const s=c.createBufferSource();s.buffer=b;s.loop=true;
       const g=this.gain({white:.55,brown:.9,gray:.6,rain:.9,forest:1.5,cafe:1}[kind]||.6);s.connect(g).connect(m);s.start(0,Math.random()*b.duration);this.nodes.push(s);
-      if(kind==='forest')this.every(1500,5500,()=>this.bird());
+      if(kind==='forest')this.every(2500,8000,()=>this.bird());
       if(kind==='cafe'){this.every(1500,5500,()=>this.clink());this.every(22000,45000,()=>this.steam())}
     });
   },
   every(a,b,fn){const go=()=>{this.timers.push(setTimeout(()=>{if(this.master){fn();go()}},a+Math.random()*(b-a)))};go()},
   out(pan,gain){const g=this.gain(gain);g.connect(this.pan(pan)).connect(this.master);return g},
   bird(){
-    const c=AC,t=c.currentTime+.05,r=Math.random(),out=this.out(Math.random()*1.6-.8,2.2+Math.random()*1.2);
+    const c=AC,t=c.currentTime+.05,r=Math.random(),out=this.out(Math.random()*1.6-.8,1.2+Math.random()*.7);
     const tone=(f0,f1,st,d,amp,vib)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';
       o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(f1,st+d);
       if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg).connect(o.frequency);l.start(st);l.stop(st+d+.05)}
-      g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(amp,st+d*.2);g.gain.exponentialRampToValueAtTime(.0001,st+d);
-      o.connect(g).connect(out);o.start(st);o.stop(st+d+.05)};
-    if(r<.35){const n=3+(Math.random()*4|0),b=2400+Math.random()*1800;for(let i=0;i<n;i++)tone(b,b*(1.25+Math.random()*.4),t+i*.14,.1,.16)}                    /* tweet run */
-    else if(r<.55){tone(760,610,t,.3,.2);tone(610,500,t+.42,.34,.2)}                                                                                           /* two-note call */
-    else if(r<.8){const n=14+(Math.random()*8|0),b=3000+Math.random()*1200;for(let i=0;i<n;i++)tone(b,b*.93,t+i*.045,.035,.11)}                              /* trill */
-    else{tone(2600,3400,t,.9,.12,[9,320])}                                                                                                                        /* warble */
+      g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(amp,st+d*.38);g.gain.exponentialRampToValueAtTime(.0001,st+d);
+      const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;o.connect(g).connect(lp).connect(out);o.start(st);o.stop(st+d+.05)};
+    if(r<.35){const n=3+(Math.random()*4|0),b=2400+Math.random()*1800;for(let i=0;i<n;i++)tone(b*.85,b*.85*(1.2+Math.random()*.3),t+i*.16,.12,.1)}                    /* tweet run */
+    else if(r<.55){tone(720,600,t,.34,.12);tone(600,500,t+.46,.4,.12)}                                                                                           /* two-note call */
+    else if(r<.8){const n=14+(Math.random()*8|0),b=3000+Math.random()*1200;for(let i=0;i<n;i++)tone(b*.8,b*.8*.95,t+i*.06,.05,.06)}                              /* trill */
+    else{tone(2300,2900,t,1,.07,[7,200])}                                                                                                                        /* warble */
   },
   clink(){
-    const c=AC,t=c.currentTime+.02,out=this.out(Math.random()*1.8-.9,.25+Math.random()*.5),f=2200+Math.random()*1100;
+    const c=AC,t=c.currentTime+.02,out=this.out(Math.random()*1.8-.9,.16+Math.random()*.3),f=1700+Math.random()*900;
     [[1,.5],[1.51,.35],[2.28,.25]].forEach(([k,a],i)=>{const o=c.createOscillator(),g=c.createGain(),d=.06+Math.random()*.14;o.type='sine';o.frequency.value=f*k;
       g.gain.setValueAtTime(a*.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)});
     if(Math.random()<.4){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(170,t+.12);o.frequency.exponentialRampToValueAtTime(80,t+.2);
@@ -7255,7 +7255,7 @@ function _tk(c,t,o){            /* one tick: optional noise click + decaying bod
     if(f1!==f0)x.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);
     x.connect(g).connect(out);x.start(t);x.stop(t+d+.02)});
 }
-const TICKS=[['clock','Digital clock'],['wall','Wall clock (real)'],['wood','Wooden clock'],['watch','Pocket watch'],['metro','Metronome'],['soft','Soft tap'],['drip','Water drop'],['beat','Heartbeat'],['metal','Metal clock'],['steel','Steel ratchet'],['bell','Tiny bell']];
+const TICKS=[['clock','Digital clock'],['wall','Wall clock (real)'],['wood','Wooden clock'],['watch','Pocket watch'],['metro','Metronome'],['soft','Soft tap'],['drip','Water drop'],['beat','Heartbeat'],['analog','Analog wall clock (real)'],['kitchen','Kitchen timer (pomodoro)'],['metal','Metal clock'],['steel','Steel ratchet'],['bell','Tiny bell']];
 function clock(alt){
   const st=(S.pomo&&S.pomo.tks)||'clock';if(st==='clock')return clock0(alt);
   const c=ac();if(!c)return;const t=c.currentTime+.002;
@@ -7266,11 +7266,25 @@ function clock(alt){
     case 'metro':_tk(c,t,{g:.5,n:1800,q:4,ng:.4,nd:.01,b:[[alt?1000:1500,alt?950:1400,.1,.7]]});break;
     case 'soft':_tk(c,t,{g:.4,b:[[alt?420:520,alt?380:470,.06,.5]]});break;
     case 'drip':_tk(c,t,{g:.4,b:[[alt?1500:1900,alt?700:900,.1,.5]]});break;
+    case 'analog':{const j=()=>.88+Math.random()*.24,f=(alt?980:1240)*j(),g=.5*j();
+      _tk(c,t,{g:g,n:alt?2300:2900,q:1.6,ng:1.3,nd:.004,b:[[f,f*.93,.05,.34],[f*.42,f*.4,.09,.22],[f*2.15,f*2.05,.02,.12]]});
+      _tk(c,t+.011,{g:g*.42,n:alt?1800:2200,q:2,ng:1,nd:.003,b:[[f*.7,f*.66,.03,.2]]});
+      _tk(c,t,{g:.12,b:[[160,120,.16,.5]]});break}
+    case 'kitchen':{const j=()=>.85+Math.random()*.3,f=(alt?540:620)*j(),g=.8*j();
+      _tk(c,t,{g:g,n:1700,q:1.2,ng:1.2,nd:.008,b:[[f,f*.9,.1,.5],[f*2.7,f*2.5,.04,.22],[f*.35,f*.3,.12,.35]]});
+      for(let i=1;i<=3;i++)_tk(c,t+.008+i*(.006+Math.random()*.012),{g:g*.3/i,n:2600+Math.random()*1200,q:3,ng:.9,nd:.003,b:[[f*(3.1+Math.random()),f*2.9,.018,.1]]});
+      _tk(c,t,{g:.22,b:[[190,130,.14,.7]]});break}
     case 'metal':{const f=alt?1650:1900;_tk(c,t,{g:.5,n:5200,q:3,ng:1,nd:.006,b:[[f,f*.985,.13,.38],[f*2.76,f*2.74,.075,.26],[f*5.4,f*5.35,.045,.15],[f*8.93,f*8.9,.03,.09],[f*.5,f*.49,.06,.18]]});break}
     case 'steel':{const f=alt?2300:2700;_tk(c,t,{g:.45,n:4200,q:3,ng:1.1,nd:.005,b:[[f,f*.97,.03,.35],[f*1.9,f*1.88,.02,.2]]});_tk(c,t+.028,{g:.3,n:3600,q:3,ng:.8,nd:.005,b:[[f*.8,f*.78,.025,.3]]});_tk(c,t+.008,{g:.18,b:[[f*.33,f*.32,.09,.5]]});break}
     case 'bell':{const f=alt?1320:1760;_tk(c,t,{g:.3,b:[[f,f*.998,.45,.4],[f*2.4,f*2.39,.28,.2],[f*5.95,f*5.9,.12,.1]]});break}
     case 'beat':if(alt){_tk(c,t,{g:.7,b:[[70,45,.14,.8]]})}else{_tk(c,t,{g:.9,b:[[60,38,.16,.9]]});_tk(c,t+.16,{g:.6,b:[[75,48,.12,.7]]})}break;
     default:clock0(alt)}
+}
+function kitchenBell(c){
+  const t0=c.currentTime+.02,f=2150;
+  for(let i=0;i<30;i++){const t=t0+i*.056,a=Math.exp(-i/22)*.9,o=c.createGain();o.gain.value=.17*a;o.connect(c.destination);
+    [[1,.5],[2.32,.3],[4.15,.16],[6.4,.08]].forEach(([m,v],k)=>{const x=c.createOscillator(),e=c.createGain();x.type='sine';x.frequency.value=f*m*(1+(i%2?.004:-.003));
+      e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(v,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+.2-k*.03);x.connect(e).connect(o);x.start(t);x.stop(t+.22)})}
 }
 function cdBeep(r){            /* small beep each second of the last five; the last one is higher */
   const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
