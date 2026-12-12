@@ -2251,9 +2251,10 @@ const hasClasses=()=>Object.keys(S.tt||{}).some(d=>Object.values(S.tt[d]||{}).so
 const attKey=(d,g,c,t)=>iso(d)+'|'+g+'|'+c+'|'+(t||'');
 function attStats(){const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|'),c=pp[2];if(!c||(v!=='p'&&v!=='a'))return;const kk=c+'|'+(pp[3]||''),o=m[kk]||(m[kk]={p:0,t:0,c:c,ty:pp[3]||''});o.t++;if(v==='p')o.p++});Object.keys(S.attBase||{}).forEach(k=>{const b=S.attBase[k],pp=k.split('|');if(!b||!(b.t>0))return;const o=m[k]||(m[k]={p:0,t:0,c:pp[0],ty:pp[1]||''});o.t+=b.t;o.p+=Math.min(b.p,b.t)});return m}
 const ATT_MIN=85;
-function attLow(){const m=attStats();return Object.keys(m).map(k=>m[k]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t)}
-function attWarn(k){const pp=k.split('|'),m=attStats()[pp[2]+'|'+(pp[3]||'')];if(S.att[k]!=='a'||!m||m.p/m.t>=ATT_MIN/100-1e-9)return;
- toast('Low attendance: '+Math.round(m.p/m.t*100)+'% in '+pp[2]+(pp[3]?' ('+pp[3]+')':'')+'. '+attAdvice(m.p,m.t))}
+function attSubj(){const m=attStats(),o={};Object.keys(m).forEach(k=>{const v=m[k],r=o[v.c]||(o[v.c]={c:v.c,ty:'',p:0,t:0,parts:[]});r.p+=v.p;r.t+=v.t;r.parts.push({ty:v.ty,p:v.p,t:v.t})});return o}
+function attLow(){const m=attSubj();return Object.keys(m).map(k=>m[k]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t)}
+function attWarn(k){const pp=k.split('|'),m=attSubj()[pp[2]];if(S.att[k]!=='a'||!m||m.p/m.t>=ATT_MIN/100-1e-9)return;
+ toast('Low attendance: '+Math.round(m.p/m.t*100)+'% in '+pp[2]+'. '+attAdvice(m.p,m.t))}
 function attCombos(){const seen={},out=[];for(let wd=1;wd<=6;wd++)Object.keys(GROUPS).forEach(g=>{entriesFor(wd,GROUPS[g]).forEach(x=>{const k=x.c+'|'+x.t;if(!seen[k]){seen[k]=1;out.push({k:k,c:x.c,t:x.t})}})});return out.sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:a.t<b.t?-1:1)}
 function attBaseOpen(){const L=attCombos();if(!L.length){toast('Add your classes first');return}
  Modal.open('<h3>Classes before today</h3><p class="mu sm">For each subject, enter how many classes were held so far this semester and how many you attended. Leave 0 to skip.</p><div class="mform att-base">'+L.map(x=>{const b=(S.attBase||{})[x.k]||{t:0,p:0};return'<div class="ab-row" data-ab="'+esc(x.k)+'"><div class="ab-l"><span class="ty '+esc(x.t)+'" style="font-style:normal">'+esc(x.t)+'</span><b>'+esc(x.c)+'</b><span class="mu sm">'+esc(cname(x.c))+' · '+esc(TYPE_NAMES[x.t]||x.t)+'</span></div><div class="ab-i"><label>Held<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.t||0)+'" data-abt></label><label>Attended<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.p||0)+'" data-abp></label></div></div>'}).join('')+'</div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-attsave>Save</button></div>',{cls:'wide'})}
@@ -2263,9 +2264,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(bad){toast('Attended cannot be more than held');return}
  S.attBase=nb;save();Notif.later();Modal.close();render(true);toast('Saved')});
 function attAdvice(p,t){if(!t)return'';const m=ATT_MIN/100,r=p/t;if(r>=m-1e-9){const n=Math.floor(p/m-t+1e-9);return n>0?'You can miss '+n+' more and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}return'Attend '+Math.ceil((m*t-p)/(1-m)-1e-9)+' in a row to reach '+ATT_MIN+'%'}
-function attCard(){const m=attStats(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Your percentage and the 85% rule show up here.</p><button class="btn sm ghost" data-attbase style="margin-top:10px">Add classes before today</button></section>`;
- let P=0,T=0;ks.forEach(c=>{P+=m[c].p;T+=m[c].t});const pc=x=>Math.round(x*100);
- return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance</div><div class="h2">${pc(P/T)}%</div><p class="mu sm">${P} of ${T} classes · ${attAdvice(P,T)}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100;return`<div class="att-row"><div class="att-top">${o.ty?`<span class="ty ${esc(o.ty)}" style="font-style:normal">${esc(o.ty)}</span>`:''}<b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}${o.ty?' · '+esc(TYPE_NAMES[o.ty]||o.ty):''}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div></div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
+function attCard(){const m=attSubj(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Each subject is tracked on its own against the ${ATT_MIN}% rule.</p><button class="btn sm ghost" data-attbase style="margin-top:10px">Add classes before today</button></section>`;
+ const pc=x=>Math.round(x*100),ok=ks.filter(c=>m[c].t>0&&m[c].p/m[c].t>=ATT_MIN/100-1e-9).length,low=ks.map(c=>m[c]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t);
+ return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance · each subject on its own</div><div class="h2">${ok} of ${ks.length} <span style="font-size:.5em;font-weight:500">subjects at ${ATT_MIN}%+</span></div><p class="mu sm">${low.length?'Needs attention: '+low.slice(0,3).map(o=>esc(o.c)+' '+pc(o.p/o.t)+'%').join(' · '):'Every subject is above '+ATT_MIN+'%'}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100-1e-9;return`<div class="att-row"><div class="att-top"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div>${o.parts.length>1||o.parts[0].ty?`<div class="mu sm" style="margin-top:2px;opacity:.8">${o.parts.sort((a,b)=>a.ty<b.ty?-1:1).map(x=>(x.ty?(TYPE_NAMES[x.ty]||x.ty)+' ':'')+x.p+'/'+x.t).join(' · ')}</div>`:''}</div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
 function attRow(g,c,t){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c,t),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
 function vAcad(){
   const wd=vd.getDay();let h=dateNav()+`<div class="stagger">`;h+=focusCard();
@@ -2983,7 +2984,7 @@ document.addEventListener('submit',e=>{
   if(!g('n')||!g('d'))return;
   if(k==='bd'){const r={n:g('n'),d:g('d'),tm:g('tm')};if(OC.eb){const x=o.bd.find(z=>z.id===OC.eb);if(x)Object.assign(x,r)}else o.bd.push(Object.assign({id:Date.now().toString(36)},r));OC.eb=null}
   else{const r={n:g('n'),d:g('d'),t:g('t'),k:g('k')==='up'?'up':'down'};if(OC.ec){const x=o.cd.find(z=>z.id===OC.ec);if(x)Object.assign(x,r)}else o.cd.push(Object.assign({id:Date.now().toString(36)},r));OC.ec=null}
-  OC.add=false;save();render(true)});
+  OC.add=false;save();try{Notif.later()}catch(_){}render(true)});
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc-a]');if(!b)return;const a=b.dataset.ocA,o=oc();
   if(a==='tab'){OC.tab=b.dataset.v;OC.add=false;OC.eb=OC.ec=null;render(true)}
   else if(a==='new'){OC.add=true;render(true)}
@@ -2991,7 +2992,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   else if(a==='ck'){OC.ck=b.dataset.v;const f=document.querySelector('[data-ocform=cd]');if(f){f.elements.k.value=b.dataset.v;f.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v))}}
   else if(a==='editbd'){OC.eb=b.dataset.id;render(true)}
   else if(a==='editcd'){OC.ec=b.dataset.id;render(true)}
-  else if(a==='delbd'||a==='delcd'){const r=await confirmBox({title:'Delete this?',body:'It will be removed from your list.',ok:'Delete',danger:true});if(r&&r.ok){if(a==='delbd'){o.bd=o.bd.filter(x=>x.id!==b.dataset.id);OC.eb=null}else{o.cd=o.cd.filter(x=>x.id!==b.dataset.id);OC.ec=null}save();render(true)}}});
+  else if(a==='delbd'||a==='delcd'){const r=await confirmBox({title:'Delete this?',body:'It will be removed from your list.',ok:'Delete',danger:true});if(r&&r.ok){if(a==='delbd'){o.bd=o.bd.filter(x=>x.id!==b.dataset.id);OC.eb=null}else{o.cd=o.cd.filter(x=>x.id!==b.dataset.id);OC.ec=null}save();try{Notif.later()}catch(_){}render(true)}}});
 setTimeout(()=>{try{const o=oc(),tk=iso(new Date());if(o.seen===tk)return;const t=o.rem===false?[]:o.bd.filter(b=>ocNext(b).days===0);if(t.length){o.seen=tk;save();toast('Birthday today: '+t.map(x=>x.n).join(', ')+' 🎂')}}catch(_){}},3500);
 
 /* ===== Settings: one place for the newer sections ===== */
@@ -3003,6 +3004,7 @@ function secSettings(){
    <div class="setrow" style="margin-top:14px"><div><b>Hide balances</b><div class="sm mu">Show ••••  until you tap the eye</div></div>${sw(!!m.hide,'data-sx="mhide" aria-label="Hide balances"')}</div>
    <div class="grid2" style="margin-top:14px"><div class="fld"><label>Currency symbol</label><input data-sx-cur maxlength="3" value="${esc(m.cur)}"></div><div class="fld"><label>Lock and SMS import</label><button type="button" class="btn sm ghost" data-sx="open" data-v="money" style="width:100%">Manage in Money</button></div></div></section>`;
   h+=`<section class="card">${head('occ','Occasions',o.bd.length+' birthday'+(o.bd.length===1?'':'s')+' · '+o.cd.length+' countdown'+(o.cd.length===1?'':'s')+'/count-ups','occ')}
+   <div class="setrow" style="margin-top:14px"><div><b>Notifications</b><div class="sm mu">A week before, the evening before, and on the day</div></div>${sw(o.notif!==false,'data-sx="onot" aria-label="Occasion notifications"')}</div>
    <div class="setrow" style="margin-top:14px"><div><b>Birthday reminder</b><div class="sm mu">A message when you open the app on someone's birthday</div></div>${sw(o.rem!==false,'data-sx="orem" aria-label="Birthday reminder"')}</div></section>`;
   h+=`<section class="card">${head('trend','Progress',pg.goals.length+' goal'+(pg.goals.length===1?'':'s')+' running','progress')}<p class="sm mu" style="margin-top:10px">Goals, the daily receipt, the weekly report and the 90-day tracker live here.</p></section>`;
   h+=`<section class="card">${head('bolt','Focus timer','Ticking, countdown and auto-switch','')}
@@ -3015,6 +3017,7 @@ function secSettings(){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sx]');if(!b)return;const a=b.dataset.sx;
   if(a==='open')go(b.dataset.v);
   else if(a==='mhide'){const m=mny();m.hide=!m.hide;save();b.classList.toggle('on',!!m.hide);b.setAttribute('aria-checked',String(!!m.hide))}
+  else if(a==='onot'){const o=oc();o.notif=o.notif===false;save();b.classList.toggle('on',o.notif!==false);b.setAttribute('aria-checked',String(o.notif!==false));try{Notif.later()}catch(_){}}
   else if(a==='orem'){const o=oc();o.rem=o.rem===false;save();b.classList.toggle('on',o.rem!==false);b.setAttribute('aria-checked',String(o.rem!==false))}
   else if(a==='accreset'){S.acc={};save();applyAcc();render(true);toast('Section colours reset')}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-sx-cur]')){const m=mny(),v=t.value.trim();if(v){m.cur=v;save();toast('Currency set to '+v)}else t.value=m.cur}});
@@ -3060,7 +3063,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612121247',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612121300',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7470,6 +7473,19 @@ const Notif={
       const e={key:'att-'+iso(d),kind:'att',at:at.getTime(),from:at.getTime(),until:at.getTime()+8*3600e3,name:'Low attendance: '+L.length+(L.length>1?' classes':' class')+' below '+ATT_MIN+'%',body:body,url:'./#academics'};
       if(e.until>now)out.push(e)}
     return out},
+  occEvents(){
+    const out=[],now=Date.now(),o=oc();if(o.notif===false)return out;
+    const mk=(key,at,name,body)=>{if(at.getTime()+3600e3>now)out.push({key:'d-oc-'+key,kind:'due',at:at.getTime(),from:at.getTime(),until:at.getTime()+8*3600e3,name,body,url:'./#occ'})},
+      at=(d,h,m)=>{const x=new Date(d);x.setHours(h,m||0,0,0);return x},bk=d=>iso(d);
+    o.bd.forEach(b=>{const nx=ocNext(b),d=nx.date,w=addDays(d,-7),e=addDays(d,-1);
+      mk('b'+b.id+bk(d)+'w',at(w,9),'🎂 '+b.n+"'s birthday in a week",'Turning '+nx.age+' on '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}));
+      mk('b'+b.id+bk(d)+'e',at(e,20),'🎂 '+b.n+"'s birthday is tomorrow",'Turning '+nx.age+'. Remember to wish them.');
+      mk('b'+b.id+bk(d)+'d',at(d,8),'🎉 Today is '+b.n+"'s birthday",'Turning '+nx.age+'.')});
+    o.cd.forEach(c=>{if(c.k==='up')return;const ts=ocTs(c);if(isNaN(ts)||ts<now-3600e3)return;const d=new Date(ts),w=addDays(d,-7),e=addDays(d,-1),tm=c.t?' at '+c.t:'';
+      mk('c'+c.id+'w',at(w,9),'⏳ '+c.n+' in a week','On '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+tm);
+      mk('c'+c.id+'e',at(e,20),'⏳ '+c.n+' is tomorrow',(c.t?'Starts at '+c.t+'. ':'')+'Get ready.');
+      mk('c'+c.id+'d',c.t?new Date(ts):at(d,8),'⏳ '+c.n+(c.t?' is now':' is today'),'The day has arrived.')});
+    return out},
   dueEvents(){
     const out=[],now=Date.now();
     Object.keys(S.notes).forEach(code=>(S.notes[code]||[]).forEach(n=>{
@@ -7490,6 +7506,7 @@ const Notif={
       if(S.notify)this.mealEvents(d).forEach(e=>out.push(Object.assign(e,{from:e.at-hl,until:e.at+10*60000,url:'./#fuel'})));
     }
     this.dueEvents().forEach(e=>out.push(e));
+    try{this.occEvents().forEach(e=>out.push(e))}catch(_){}
     this.attEvents(days).forEach(e=>out.push(e));
     return out.sort((a,b)=>a.from-b.from);
   },
