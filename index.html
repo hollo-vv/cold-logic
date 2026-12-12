@@ -1787,7 +1787,7 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 @keyframes tickpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes glint{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 #bg::after{content:"";position:absolute;inset:-25%;z-index:5;pointer-events:none;opacity:.55;mix-blend-mode:screen;will-change:transform;
-  background:radial-gradient(38% 32% at 22% 28%,color-mix(in srgb,var(--acc,#22d3ee) 16%,transparent),transparent 70%),radial-gradient(34% 30% at 80% 72%,color-mix(in srgb,var(--acc2,#a78bff) 14%,transparent),transparent 70%);animation:aur 34s ease-in-out infinite}
+  background:radial-gradient(38% 32% at 22% 28%,color-mix(in srgb,var(--glow1,var(--acc,#22d3ee)) 34%,transparent),transparent 70%),radial-gradient(34% 30% at 80% 72%,color-mix(in srgb,var(--glow2,var(--acc2,#a78bff)) 30%,transparent),transparent 70%);animation:aur 34s ease-in-out infinite}
 #app button:not(:disabled):active,#app .btn:not(:disabled):active,#app [data-act]:active,#app [data-x]:active,#app .nav:active{transform:scale(.95)!important;transition:transform .08s ease-out!important}
 #dock button.on svg,#dock button.on .i{animation:dkb .55s cubic-bezier(.34,1.56,.64,1)}
 .sw i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s ease!important}
@@ -3027,6 +3027,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){WL.s=null
 document.addEventListener('pointerdown',e=>{try{if(e.pointerType==='mouse'&&e.button)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const t=e.target.closest&&e.target.closest('button,.btn,.nav,[data-act],[data-x],[data-go],[data-oc-a],[data-sx],a,.sw,.tap');if(!t||t.disabled)return;
   const d=document.createElement('i');d.className='tapfx';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),600)}catch(_){}},{passive:true});
+
+/* ===== drifting glow takes its colours from the background ===== */
+function glowSet(a,b){const bg=document.getElementById('bg');if(!bg)return;if(a){bg.style.setProperty('--glow1',a);bg.style.setProperty('--glow2',b||a)}else{bg.style.removeProperty('--glow1');bg.style.removeProperty('--glow2')}}
+function glowTone(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,sa=0;const d=mx-mn;
+  if(d>0){sa=d/(1-Math.abs(mx+mn-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}
+  return `hsl(${Math.round(h)} ${Math.round(Math.max(55,Math.min(90,sa*100+25)))}% 58%)`}
+function glowFrom(sp,url){
+  try{
+    if(sp.type==='color'&&okHex(sp.v))return glowSet(sp.v);
+    if(sp.type==='gradient'&&okHex(sp.a)&&okHex(sp.b))return glowSet(sp.a,sp.b);
+    if(sp.type==='image'&&url){const im=new Image();im.onload=()=>{try{
+      const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;
+      const avg=(y0,y1)=>{let r=0,g=0,b=0,n=0;for(let y=y0;y<y1;y++)for(let i=0;i<16;i++){const k=(y*16+i)*4;r+=d[k];g+=d[k+1];b+=d[k+2];n++}return glowTone(r/n,g/n,b/n)};
+      if(bgSpec()===sp)glowSet(avg(0,8),avg(8,16))}catch(_){}};im.src=url}
+  }catch(_){}}
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -3039,7 +3054,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612121037',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612121041',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7562,7 +7577,7 @@ const bgCache={};
 function bgSpec(){const s=S.bg[cur];if(s&&s.type==='default')return null;return s||S.bg.all||null}
 async function applyBg(){
   const app=$('#app'),c=$('#bg .c');if(!c)return;
-  const sp=bgSpec();if(!sp){app.dataset.custom='0';return}
+  const sp=bgSpec();if(!sp){app.dataset.custom='0';glowSet();return}
   let css='';
   if(sp.type==='color'&&okHex(sp.v)){const o=lum(sp.v)>.5?.5:0;css=`linear-gradient(rgba(0,0,0,${o}),rgba(0,0,0,${o})),${sp.v}`}
   else if(sp.type==='gradient'&&okHex(sp.a)&&okHex(sp.b)){const o=(lum(sp.a)+lum(sp.b))/2>.5?.5:0;css=`linear-gradient(rgba(0,0,0,${o}),rgba(0,0,0,${o})),linear-gradient(${+sp.deg||160}deg,${sp.a},${sp.b})`}
@@ -7575,7 +7590,7 @@ async function applyBg(){
   }else{app.dataset.custom='0';return}
   if(bgSpec()!==sp)return;
   c.style.cssText=`background:${css};background-size:cover;background-position:center`;
-  app.dataset.custom='1';
+  app.dataset.custom='1';glowFrom(sp,sp.type==='image'?bgCache[sp.id]:null);
 }
 const bgOf=()=>bgTarget==='all'?S.bg.all:S.bg[bgTarget];
 function setBg(spec){
