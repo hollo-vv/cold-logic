@@ -2988,6 +2988,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='orem'){const o=oc();o.rem=o.rem===false;save();b.classList.toggle('on',o.rem!==false);b.setAttribute('aria-checked',String(o.rem!==false))}
   else if(a==='accreset'){S.acc={};save();applyAcc();render(true);toast('Section colours reset')}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-sx-cur]')){const m=mny(),v=t.value.trim();if(v){m.cur=v;save();toast('Currency set to '+v)}else t.value=m.cur}});
+
+/* ===== keep the screen on while a focus session runs (a dark screen counts as leaving the app) ===== */
+const WL={s:null,busy:false,warned:false,
+  want(){return !!(Pomo.running&&(Pomo.mode==='focus'||Flock.open))},
+  async on(){
+    if(this.s||this.busy||document.hidden)return;
+    if(!(navigator.wakeLock&&navigator.wakeLock.request)){if(!this.warned&&Pomo.lock){this.warned=true;toast('Keep your screen on: this phone cannot hold it awake')}return}
+    this.busy=true;try{const l=await navigator.wakeLock.request('screen');this.s=l;l.addEventListener('release',()=>{if(this.s===l)this.s=null})}catch(_){this.s=null}this.busy=false},
+  off(){const l=this.s;this.s=null;try{l&&l.release()}catch(_){}},
+  sync(){this.want()?this.on():this.off()}
+};
+setInterval(()=>WL.sync(),1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){WL.s=null;setTimeout(()=>WL.sync(),150)}});
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -3000,7 +3013,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612090447',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612111401',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
