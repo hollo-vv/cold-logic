@@ -1624,10 +1624,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
 .dh-l{font-family:'Space Grotesk',system-ui,sans-serif;color:rgba(255,255,255,.72)}
 
 
-/* ===== v35: Sakkal Majalla for everything except titles and big numerals ===== */
-:root{--serif:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif;--sans:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif;--mono:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif}
-body,#app *,#dock *,#more *,#toasts *,#pills *,#fab{font-family:'Sakkal Majalla','Majalla',Inter,system-ui,sans-serif!important;font-size-adjust:.5}
-#app h1,#app h2,#app h3,#app #title,#app #ttlBtn,#app #ttlTxt,#app .phd h1,#app .exn b,#app .exn span,#app .bt b,#app .dh-pct b,#app .wg-p b,#app .att-sum .h2,#app .fr-code,#app .mtt,#app .dnm{font-family:'Space Grotesk',system-ui,sans-serif!important;font-size-adjust:none}
+/* ===== v35 (font reverted to the original Inter / Space Grotesk) ===== */
 #dock button span{font-size:11.5px}
 #app .tl *{font-size-adjust:none}
 #app .tl .row .rb b,#app .tl .row .bt b,#app .tl .crd .cl b{font-size:14px}
@@ -1778,6 +1775,31 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 .sech{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent),color-mix(in srgb,var(--acc2) 18%,transparent));border:1px solid rgba(255,255,255,.1)}
 .sech svg{width:20px;height:20px}
 .secs .setrow b{font-size:15px}
+
+/* ===== v38: more motion (transform/opacity only, so it stays smooth) ===== */
+@keyframes tapfx{from{transform:scale(.3);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.tapfx{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;z-index:99999;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#22d3ee) 50%,transparent),transparent 70%);animation:tapfx .55s ease-out forwards}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes dkb{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-5px) scale(1.18)}70%{transform:translateY(1px) scale(.96)}100%{transform:none}}
+@keyframes aur{0%{transform:translate3d(-4%,-3%,0) rotate(0)}50%{transform:translate3d(4%,3%,0) rotate(6deg)}100%{transform:translate3d(-4%,-3%,0) rotate(0)}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes nowp{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes tickpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes glint{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;opacity:.5;will-change:transform;
+  background:radial-gradient(38% 32% at 22% 28%,color-mix(in srgb,var(--acc,#22d3ee) 16%,transparent),transparent 70%),radial-gradient(34% 30% at 80% 72%,color-mix(in srgb,var(--acc2,#a78bff) 14%,transparent),transparent 70%);animation:aur 34s ease-in-out infinite}
+#app button:not(:disabled):active,#app .btn:not(:disabled):active,#app [data-act]:active,#app [data-x]:active,#app .nav:active{transform:scale(.95)!important;transition:transform .08s ease-out!important}
+#dock button.on svg,#dock button.on .i{animation:dkb .55s cubic-bezier(.34,1.56,.64,1)}
+.sw i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s ease!important}
+.hz .exn b,#app .phd .phc{animation:floaty 5.5s ease-in-out infinite}
+#app .tl .row .now-tag,#app .nbadge{animation:nowp 2.2s ease-in-out infinite}
+.nrow,.logrow,.occ .och span,.mrow{animation:rowin .45s var(--ease,ease-out) both}
+.nrow:nth-child(2),.logrow:nth-child(2){animation-delay:.05s}.nrow:nth-child(3),.logrow:nth-child(3){animation-delay:.1s}.nrow:nth-child(4),.logrow:nth-child(4){animation-delay:.15s}
+.ntick.on svg,.tk.on svg,.ck.on svg,button[aria-pressed=true] svg{animation:tickpop .35s cubic-bezier(.34,1.56,.64,1)}
+.btn:not(.ghost):not(:disabled){position:relative;overflow:hidden}
+.btn:not(.ghost):not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);animation:glint 5.5s ease-in-out infinite;pointer-events:none}
+@media (pointer:fine){#app .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}#app .card:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){body::after,.tapfx,.hz .exn b,#app .phd .phc,.btn::after,#app .nbadge{animation:none!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -3001,6 +3023,10 @@ const WL={s:null,busy:false,warned:false,
 };
 setInterval(()=>WL.sync(),1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){WL.s=null;setTimeout(()=>WL.sync(),150)}});
+
+document.addEventListener('pointerdown',e=>{try{if(e.pointerType==='mouse'&&e.button)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t=e.target.closest&&e.target.closest('button,.btn,.nav,[data-act],[data-x],[data-go],[data-oc-a],[data-sx],a,.sw,.tap');if(!t||t.disabled)return;
+  const d=document.createElement('i');d.className='tapfx';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),600)}catch(_){}},{passive:true});
 function vProfile(){
   const st=streakInfo(),done=Object.values(S.hist).filter(p=>p>=STREAK_PCT).length;
   return `<div class="stagger"><section class="card" style="text-align:center"><img class="avbig" id="avBig" src="${esc(S.pic||IMG.profile)}" alt="Profile picture">
@@ -3013,7 +3039,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612111401',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612120530',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
