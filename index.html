@@ -1793,13 +1793,14 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 .sw i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s ease!important}
 .hz .exn b,#app .phd .phc{animation:floaty 5.5s ease-in-out infinite}
 #app .nbadge{animation:nowp 2.2s ease-in-out infinite}
+#app .tl .row.now .now-tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle;position:relative;top:-1px;box-shadow:0 0 8px currentColor;animation:dotp 1.6s ease-in-out infinite}
 .nrow,.logrow,.occ .och span,.mrow{animation:rowin .45s var(--ease,ease-out) both}
 .nrow:nth-child(2),.logrow:nth-child(2){animation-delay:.05s}.nrow:nth-child(3),.logrow:nth-child(3){animation-delay:.1s}.nrow:nth-child(4),.logrow:nth-child(4){animation-delay:.15s}
 .ntick.on svg,.tk.on svg,.ck.on svg,button[aria-pressed=true] svg{animation:tickpop .35s cubic-bezier(.34,1.56,.64,1)}
 .btn:not(.ghost):not(:disabled){position:relative;overflow:hidden}
 .btn:not(.ghost):not(:disabled)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);animation:glint 5.5s ease-in-out infinite;pointer-events:none}
 @media (pointer:fine){#app .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}#app .card:hover{transform:translateY(-2px)}}
-@media (prefers-reduced-motion:reduce){#bg::after,.tapfx,.hz .exn b,#app .phd .phc,.btn::after,#app .nbadge{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#bg::after,.tapfx,#app .tl .row.now .now-tag::before,.hz .exn b,#app .phd .phc,.btn::after,#app .nbadge{animation:none!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -3054,7 +3055,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612121055',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612121119',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
