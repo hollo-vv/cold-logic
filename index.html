@@ -1792,7 +1792,7 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 #dock button.on svg,#dock button.on .i{animation:dkb .55s cubic-bezier(.34,1.56,.64,1)}
 .sw i{transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s ease!important}
 .hz .exn b,#app .phd .phc{animation:floaty 5.5s ease-in-out infinite}
-#app .tl .row .now-tag,#app .nbadge{animation:nowp 2.2s ease-in-out infinite}
+#app .nbadge{animation:nowp 2.2s ease-in-out infinite}
 .nrow,.logrow,.occ .och span,.mrow{animation:rowin .45s var(--ease,ease-out) both}
 .nrow:nth-child(2),.logrow:nth-child(2){animation-delay:.05s}.nrow:nth-child(3),.logrow:nth-child(3){animation-delay:.1s}.nrow:nth-child(4),.logrow:nth-child(4){animation-delay:.15s}
 .ntick.on svg,.tk.on svg,.ck.on svg,button[aria-pressed=true] svg{animation:tickpop .35s cubic-bezier(.34,1.56,.64,1)}
@@ -3054,7 +3054,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612121041',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612121055',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
