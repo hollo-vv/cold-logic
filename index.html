@@ -2251,10 +2251,12 @@ const hasClasses=()=>Object.keys(S.tt||{}).some(d=>Object.values(S.tt[d]||{}).so
 const attKey=(d,g,c,t)=>iso(d)+'|'+g+'|'+c+'|'+(t||'');
 function attStats(){const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|'),c=pp[2];if(!c||(v!=='p'&&v!=='a'))return;const kk=c+'|'+(pp[3]||''),o=m[kk]||(m[kk]={p:0,t:0,c:c,ty:pp[3]||''});o.t++;if(v==='p')o.p++});Object.keys(S.attBase||{}).forEach(k=>{const b=S.attBase[k],pp=k.split('|');if(!b||!(b.t>0))return;const o=m[k]||(m[k]={p:0,t:0,c:pp[0],ty:pp[1]||''});o.t+=b.t;o.p+=Math.min(b.p,b.t)});return m}
 const ATT_MIN=85;
-function attSubj(){const m=attStats(),o={};Object.keys(m).forEach(k=>{const v=m[k],r=o[v.c]||(o[v.c]={c:v.c,ty:'',p:0,t:0,parts:[]});r.p+=v.p;r.t+=v.t;r.parts.push({ty:v.ty,p:v.p,t:v.t})});return o}
+const ATT_W0={L:100,T:100,P:50,S:25};
+function attW(){const w=Object.assign({},ATT_W0),x=(S.attW&&typeof S.attW==='object')?S.attW:{};Object.keys(ATT_W0).forEach(k=>{const v=+x[k];if(isFinite(v)&&v>=1&&v<=1000)w[k]=Math.round(v)});return w}
+function attSubj(){const m=attStats(),o={},W=attW();Object.keys(m).forEach(k=>{const v=m[k],u=(W[v.ty]||100)/100,r=o[v.c]||(o[v.c]={c:v.c,ty:'',p:0,t:0,rp:0,rt:0,u:0,uty:'',parts:[]});r.p+=v.p*u;r.t+=v.t*u;r.rp+=v.p;r.rt+=v.t;if(u>r.u){r.u=u;r.uty=v.ty}r.parts.push({ty:v.ty,p:v.p,t:v.t})});return o}
 function attLow(){const m=attSubj();return Object.keys(m).map(k=>m[k]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t)}
 function attWarn(k){const pp=k.split('|'),m=attSubj()[pp[2]];if(S.att[k]!=='a'||!m||m.p/m.t>=ATT_MIN/100-1e-9)return;
- toast('Low attendance: '+Math.round(m.p/m.t*100)+'% in '+pp[2]+'. '+attAdvice(m.p,m.t))}
+ toast('Low attendance: '+Math.round(m.p/m.t*100)+'% in '+pp[2]+'. '+attAdvice(m.p,m.t,m.u,m.uty))}
 function attCombos(){const seen={},out=[];for(let wd=1;wd<=6;wd++)Object.keys(GROUPS).forEach(g=>{entriesFor(wd,GROUPS[g]).forEach(x=>{const k=x.c+'|'+x.t;if(!seen[k]){seen[k]=1;out.push({k:k,c:x.c,t:x.t})}})});return out.sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:a.t<b.t?-1:1)}
 function attBaseOpen(){const L=attCombos();if(!L.length){toast('Add your classes first');return}
  Modal.open('<h3>Classes before today</h3><p class="mu sm">For each subject, enter how many classes were held so far this semester and how many you attended. Leave 0 to skip.</p><div class="mform att-base">'+L.map(x=>{const b=(S.attBase||{})[x.k]||{t:0,p:0};return'<div class="ab-row" data-ab="'+esc(x.k)+'"><div class="ab-l"><span class="ty '+esc(x.t)+'" style="font-style:normal">'+esc(x.t)+'</span><b>'+esc(x.c)+'</b><span class="mu sm">'+esc(cname(x.c))+' · '+esc(TYPE_NAMES[x.t]||x.t)+'</span></div><div class="ab-i"><label>Held<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.t||0)+'" data-abt></label><label>Attended<input type="number" inputmode="numeric" min="0" max="999" value="'+(b.p||0)+'" data-abp></label></div></div>'}).join('')+'</div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-attsave>Save</button></div>',{cls:'wide'})}
@@ -2263,10 +2265,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  const nb={};let bad=0;document.querySelectorAll('#modal [data-ab]').forEach(r=>{const tt=Math.max(0,Math.floor(+r.querySelector('[data-abt]').value||0)),pp=Math.max(0,Math.floor(+r.querySelector('[data-abp]').value||0));if(pp>tt){bad++;r.classList.add('bad')}else r.classList.remove('bad');if(tt>0)nb[r.dataset.ab]={t:tt,p:pp}});
  if(bad){toast('Attended cannot be more than held');return}
  S.attBase=nb;save();Notif.later();Modal.close();render(true);toast('Saved')});
-function attAdvice(p,t){if(!t)return'';const m=ATT_MIN/100,r=p/t;if(r>=m-1e-9){const n=Math.floor(p/m-t+1e-9);return n>0?'You can miss '+n+' more and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}return'Attend '+Math.ceil((m*t-p)/(1-m)-1e-9)+' in a row to reach '+ATT_MIN+'%'}
+function attAdvice(p,t,u,ty){if(!t)return'';u=u>0?u:1;const m=ATT_MIN/100,r=p/t,nm=n=>{const b=ty?String(TYPE_NAMES[ty]||ty).toLowerCase():'class';return b+(n>1?(/s$/.test(b)?'es':'s'):'')};
+ if(r>=m-1e-9){const n=Math.floor((p/m-t)/u+1e-9);return n>0?'You can miss '+n+' more '+nm(n)+' and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}
+ const n=Math.ceil((m*t-p)/(u*(1-m))-1e-9);return'Attend '+n+' '+nm(n)+' in a row to reach '+ATT_MIN+'%'}
 function attCard(){const m=attSubj(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Each subject is tracked on its own against the ${ATT_MIN}% rule.</p><button class="btn sm ghost" data-attbase style="margin-top:10px">Add classes before today</button></section>`;
  const pc=x=>Math.round(x*100),ok=ks.filter(c=>m[c].t>0&&m[c].p/m[c].t>=ATT_MIN/100-1e-9).length,low=ks.map(c=>m[c]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t);
- return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance · each subject on its own</div><div class="h2">${ok} of ${ks.length} <span style="font-size:.5em;font-weight:500">subjects at ${ATT_MIN}%+</span></div><p class="mu sm">${low.length?'Needs attention: '+low.slice(0,3).map(o=>esc(o.c)+' '+pc(o.p/o.t)+'%').join(' · '):'Every subject is above '+ATT_MIN+'%'}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100-1e-9;return`<div class="att-row"><div class="att-top"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.p}/${o.t} · ${attAdvice(o.p,o.t)}</div>${o.parts.length>1||o.parts[0].ty?`<div class="mu sm" style="margin-top:2px;opacity:.8">${o.parts.sort((a,b)=>a.ty<b.ty?-1:1).map(x=>(x.ty?(TYPE_NAMES[x.ty]||x.ty)+' ':'')+x.p+'/'+x.t).join(' · ')}</div>`:''}</div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
+ return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance · each subject on its own</div><div class="h2">${ok} of ${ks.length} <span style="font-size:.5em;font-weight:500">subjects at ${ATT_MIN}%+</span></div><p class="mu sm">${low.length?'Needs attention: '+low.slice(0,3).map(o=>esc(o.c)+' '+pc(o.p/o.t)+'%').join(' · '):'Every subject is above '+ATT_MIN+'%'}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100-1e-9;return`<div class="att-row"><div class="att-top"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.rp}/${o.rt} · ${attAdvice(o.p,o.t,o.u,o.uty)}</div>${o.parts.length>1||o.parts[0].ty?`<div class="mu sm" style="margin-top:2px;opacity:.8">${o.parts.sort((a,b)=>a.ty<b.ty?-1:1).map(x=>(x.ty?(TYPE_NAMES[x.ty]||x.ty)+' ':'')+x.p+'/'+x.t).join(' · ')}</div>`:''}</div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
 function attRow(g,c,t){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c,t),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
 function vAcad(){
   const wd=vd.getDay();let h=dateNav()+`<div class="stagger">`;h+=focusCard();
@@ -2998,7 +3002,123 @@ setTimeout(()=>{try{const o=oc(),tk=iso(new Date());if(o.seen===tk)return;const 
 /* ===== Settings: one place for the newer sections ===== */
 const CTK='cl_ct';
 const erpOn=()=>{try{return localStorage.getItem(CTK)==='1'}catch(_){return false}};
-const erpSet=v=>{try{v?localStorage.setItem(CTK,'1'):localStorage.removeItem(CTK)}catch(_){}};
+const erpSet=v=>{try{if(v)localStorage.setItem(CTK,'1');else{localStorage.removeItem(CTK);localStorage.removeItem('cl_ct_cfg')}}catch(_){}};
+
+/* ===== KL ERP sync. Everything here runs only while the Campus tools switch is on. ===== */
+const ERPCFG='cl_ct_cfg';
+const ecfg=()=>{try{const o=JSON.parse(localStorage.getItem(ERPCFG)||'{}');return o&&typeof o==='object'?o:{}}catch(_){return{}}};
+const ecfgSet=p=>{try{localStorage.setItem(ERPCFG,JSON.stringify(Object.assign(ecfg(),p)))}catch(_){}};
+const erpYear=()=>{const d=new Date(),y=d.getFullYear();return d.getMonth()>=5?y+'-'+(y+1):(y-1)+'-'+y};
+const ERP_MSG={unauthorized:'Wrong access token',not_logged_in:'Not logged in',session_expired:'Session expired, log in again',wrong_captcha:'Wrong captcha',wrong_credentials:'Wrong username or password',mfa_required:'The ERP asked for an MFA code. Cold Logic cannot continue with that',challenge_expired:'That captcha expired. Try again',parse_error:'The ERP page looked different than expected',erp_unreachable:'The ERP did not respond',erp_error:'The ERP returned an error',unexpected_response:'The ERP replied in an unexpected way',selection_not_found:'That year or semester is not listed on the ERP',rate_limited:'Too many tries. Wait a few minutes',bad_request:'The server did not accept the request'};
+let ERP_CH=null,ERP_BUSY=false,ERP_PLAN=null;
+function erpBase(){let u=String(ecfg().url||'').trim().replace(/\/+$/,'');if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
+async function erpCall(path,o){o=o||{};
+  const base=erpBase(),tok=String(ecfg().token||'').trim();
+  if(!base||!tok)throw{code:'setup',msg:'Add the server address and access token first'};
+  if(!/^https:\/\//i.test(base)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(base))throw{code:'setup',msg:'The server address must start with https://'};
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;
+  try{r=await fetch(base+path,{method:o.method||'GET',headers:Object.assign({authorization:'Bearer '+tok},o.body?{'content-type':'application/json'}:{}),body:o.body,signal:ac.signal,cache:'no-store',credentials:'omit'})}
+  catch(_){throw{code:'unreachable',msg:'Server unreachable. Is your PC on and Tailscale connected?'}}
+  finally{clearTimeout(to)}
+  if(!/application\/json/i.test(r.headers.get('content-type')||''))throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
+  let j;try{j=await r.json()}catch(_){throw{code:'bad_reply',msg:'The server sent an unexpected reply'}}
+  if(!j||typeof j!=='object')throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
+  if(!r.ok||j.error){const c=String(j.error||'bad_reply');throw{code:c,msg:ERP_MSG[c]||'The server reported an error'}}
+  return j}
+const erpBad=()=>({code:'bad_reply',msg:'The server sent an unexpected reply'});
+function erpValidTT(j){if(!Array.isArray(j.slots)||j.slots.length>400)throw erpBad();const out=[];
+  j.slots.forEach(x=>{if(x&&Number.isInteger(x.day)&&x.day>=1&&x.day<=6&&Number.isInteger(x.hour)&&x.hour>=1&&x.hour<=24&&/^[A-Za-z0-9._-]{1,24}$/.test(String(x.course))&&/^[LTPS]$/.test(x.type))out.push({day:x.day,hour:x.hour,course:String(x.course).toUpperCase(),type:x.type,section:String(x.section||'').slice(0,20),room:String(x.room||'').slice(0,20)})});
+  if(j.slots.length&&!out.length)throw erpBad();return{semester:String(j.semester||'').slice(0,40),slots:out}}
+function erpValidAtt(j){if(!Array.isArray(j.subjects)||j.subjects.length>60)throw erpBad();const out=[];
+  j.subjects.forEach(x=>{if(x&&/^[A-Za-z0-9._-]{1,24}$/.test(String(x.course))&&/^[LTPS]$/.test(x.type)&&Number.isInteger(x.held)&&Number.isInteger(x.attended)&&x.held>=0&&x.held<=999&&x.attended>=0&&x.attended<=x.held)out.push({course:String(x.course).toUpperCase(),name:String(x.name||'').slice(0,80),type:x.type,held:x.held,attended:x.attended})});
+  if(j.subjects.length&&out.length!==j.subjects.length)throw erpBad();return{semester:String(j.semester||'').slice(0,40),subjects:out}}
+const ercNorm=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^\d{2}(?=[A-Z])/,'');
+function ercCode(code){const pool=new Set(S.courses.map(c=>c.c));Object.keys(S.tt||{}).forEach(d=>Object.keys(S.tt[d]||{}).forEach(h=>{const c=S.tt[d][h];if(c&&c.c)pool.add(c.c)}));Object.keys(S.attBase||{}).forEach(k=>pool.add(k.split('|')[0]));
+  if(pool.has(code))return code;const n=ercNorm(code),hit=[...pool].filter(x=>ercNorm(x)===n);return hit.length===1?hit[0]:code}
+function erpPlanTT(slots){const want={},P={add:[],chg:[],rem:[],keep:[],skip:[]};
+  slots.forEach(x=>{if(HOURS.indexOf(x.hour)<0){P.skip.push(x);return}want[x.day+'|'+x.hour]=x});
+  for(let d=1;d<=6;d++)HOURS.forEach(h=>{const cur=(S.tt[d]||{})[h],w=want[d+'|'+h],has=cur&&cur.c;
+    if(w){const n={c:ercCode(w.course),t:w.type,s:w.section,r:w.room,e:1};
+      if(!has)P.add.push({d,h,n});else if(cur.e){if(cur.c!==n.c||cur.t!==n.t||cur.s!==n.s||cur.r!==n.r)P.chg.push({d,h,n})}else P.keep.push({d,h,n})}
+    else if(has&&cur.e&&slots.length)P.rem.push({d,h,o:cur})});
+  return P}
+function erpPlanAtt(subs){const today=iso(new Date()),mk={},out=[];
+  Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|');if(v!=='p'&&v!=='a')return;const kk=pp[2]+'|'+(pp[3]||''),o=mk[kk]||(mk[kk]={pb:0,tb:0,pt:0,tt:0});if(pp[0]<today){o.tb++;if(v==='p')o.pb++}else{o.tt++;if(v==='p')o.pt++}});
+  const st=attStats();
+  subs.forEach(x=>{const code=ercCode(x.course),key=code+'|'+x.type,m=mk[key]||{pb:0,tb:0,pt:0,tt:0},t=Math.max(0,x.held-m.tb),p=Math.min(t,Math.max(0,x.attended-m.pb)),was=st[key]||{p:0,t:0};
+    out.push({key,code,type:x.type,name:x.name,base:{t,p},was:{p:was.p,t:was.t},after:{p:p+m.pb+m.pt,t:t+m.tb+m.tt},today:m.tt})});
+  return out}
+function erpAgo(v){const m=Math.max(0,Math.round((Date.now()-new Date(v))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function erpCard(head){const c=ecfg(),set=!!(c.url&&c.token),at=S.erp&&S.erp.at;
+  return`<section class="card erp">${head('link','KL ERP SYNC',set?(at?'Last synced '+erpAgo(at):'Not synced yet'):'Not set up','')}
+  <p class="sm mu" style="margin-top:10px">Unofficial. Uses your own ERP login through your own PC. Check your university's terms.</p>
+  <div class="mform" style="margin-top:10px">
+   <label>Server address<input data-ecfg="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://your-pc.your-tailnet.ts.net" value="${esc(c.url||'')}"></label>
+   <label>Access token<input data-ecfg="token" type="password" autocomplete="new-password" spellcheck="false" placeholder="From the .env file on your PC" value="${esc(c.token||'')}"></label>
+   <label>Academic year<input data-ecfg="year" autocomplete="off" placeholder="2026-2027" value="${esc(c.year||erpYear())}"></label>
+   <label>Semester<select data-ecfg="sem">${['Odd Sem','Even Sem','Summer Term','Term3'].map(x=>`<option${x===(c.sem||'Even Sem')?' selected':''}>${x}</option>`).join('')}</select></label>
+  </div>
+  <div class="mact" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-erp="login">Log in</button><button class="btn sm" data-erp="sync">Sync now</button><button class="btn sm ghost" data-erp="logout">Log out</button></div>
+  ${S.erpUndo?`<button class="btn sm ghost" data-erp="undo" style="margin-top:8px">Undo last attendance import</button>`:''}
+  <button class="btn sm ghost" data-erp="info" style="margin-top:8px">What is sent?</button></section>`}
+function erpReadCfg(){document.querySelectorAll('[data-ecfg]').forEach(i=>ecfgSet({[i.dataset.ecfg]:i.value.trim()}))}
+function erpInfo(){Modal.open('<h3>What is sent</h3><div class="mu sm" style="line-height:1.55"><p><b>To your own PC only</b> (through your private Tailscale address): the ERP username, password and captcha you type when you log in, and the year and semester you chose. Nothing goes to anyone else.</p><p style="margin-top:8px"><b>Your password</b> is used for that one login request. It is not saved by this app or by the server, not in a file, a log or an error.</p><p style="margin-top:8px"><b>Saved on this device only:</b> the server address and access token (never in your synced data), and your username if you tick Remember.</p><p style="margin-top:8px"><b>Imported into your data:</b> timetable blocks and attendance totals, after you preview them.</p><p style="margin-top:8px"><b>VECTOR</b> only sees the time of your last sync.</p></div><div class="mact"><button class="btn" data-m="0">Close</button></div>')}
+async function erpCaptcha(){const j=await erpCall('/captcha',{method:'POST',body:'{}'});
+  if(!/^image\/(png|jpeg|gif|webp)$/.test(String(j.mime))||!/^[A-Za-z0-9+\/=]+$/.test(String(j.imageBase64))||!/^[a-f0-9]{32}$/.test(String(j.challengeId)))throw erpBad();
+  ERP_CH={id:j.challengeId,src:'data:'+j.mime+';base64,'+j.imageBase64}}
+async function erpOpenLogin(){erpReadCfg();try{await erpCaptcha()}catch(e){toast(e.msg||'Could not start the login');return}
+  const c=ecfg();
+  Modal.open(`<h3>Log in to the ERP</h3><p class="mu sm">You type the captcha yourself. Your password goes to your own PC once and is not saved anywhere.</p>
+  <div class="mform"><img id="erp-cap" src="${ERP_CH.src}" alt="Captcha" data-erp="capnew" style="max-width:100%;border-radius:10px;background:#fff;cursor:pointer"><span class="mu sm">Tap the picture for a new captcha</span>
+  <label>Username<input id="erp-u" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.rem?c.user||'':'')}"></label>
+  <label>Password<input id="erp-p" type="password" autocomplete="new-password" spellcheck="false"></label>
+  <label>Captcha<input id="erp-c" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="erp-r" ${c.rem?'checked':''}> Remember my username on this device</label>
+  <p id="erp-err" class="sm" style="min-height:1.2em;color:var(--bad,#ff6b6b)"></p></div>
+  <div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-erp="dologin">Log in</button></div>`)}
+async function erpNewCap(){const err=$('#erp-err');try{await erpCaptcha();const i=$('#erp-cap');if(i)i.src=ERP_CH.src;const c=$('#erp-c');if(c)c.value=''}catch(e){if(err)err.textContent=e.msg||'Could not load a new captcha'}}
+async function erpDoLogin(){
+  const uEl=$('#erp-u'),pEl=$('#erp-p'),cEl=$('#erp-c'),rEl=$('#erp-r'),err=$('#erp-err'),btn=document.querySelector('[data-erp=dologin]');
+  if(!uEl||!pEl||!cEl||!ERP_CH)return;
+  const user=uEl.value.trim(),cap=cEl.value.trim();let pw=pEl.value;pEl.value='';   /* the password leaves the page the moment it is read */
+  if(!user||!pw||!cap){pw='';err.textContent='Fill in the username, password and captcha';return}
+  ecfgSet(rEl.checked?{user:user,rem:1}:{user:'',rem:0});
+  btn.disabled=true;err.textContent='Logging in…';
+  let body=JSON.stringify({challengeId:ERP_CH.id,username:user,password:pw,captcha:cap});pw='';
+  ERP_CH=null;
+  try{await erpCall('/login',{method:'POST',body});body=null}
+  catch(e){body=null;btn.disabled=false;err.textContent=e.msg||'Login failed';
+    if(e.code!=='unreachable'&&e.code!=='setup')await erpNewCap();return}
+  Modal.close();toast('Logged in');erpSync()}
+async function erpLogout(){erpReadCfg();try{await erpCall('/logout',{method:'POST',body:'{}'});toast('Logged out of the ERP')}catch(e){toast(e.msg||'Could not log out')}}
+async function erpSync(){if(ERP_BUSY)return;erpReadCfg();ERP_BUSY=true;toast('Syncing with the ERP…');
+  const c=ecfg(),q='?year='+encodeURIComponent(c.year||erpYear())+'&sem='+encodeURIComponent(c.sem||'Even Sem');
+  try{const tt=erpValidTT(await erpCall('/timetable'+q)),at=erpValidAtt(await erpCall('/attendance'+q));ERP_BUSY=false;erpPreview(tt,at)}
+  catch(e){ERP_BUSY=false;if(e.code==='not_logged_in'||e.code==='session_expired'){toast('Session expired, log in again');erpOpenLogin();return}toast(e.msg||'Sync failed')}}
+function erpPreview(tt,at){const P=erpPlanTT(tt.slots),A=erpPlanAtt(at.subjects);ERP_PLAN={tt,at,P,A};
+  const dn=['','Mon','Tue','Wed','Thu','Fri','Sat'],ttN=P.add.length+P.chg.length+P.rem.length,tn=A.reduce((a,x)=>a+x.today,0);
+  const ln=x=>esc(dn[x.d]+' · hour '+x.h+' · '+x.n.c+' '+x.n.t+(x.n.s?' · '+x.n.s:'')+(x.n.r?' · '+x.n.r:'')),lo=x=>esc(dn[x.d]+' · hour '+x.h+' · '+x.o.c+' '+x.o.t);
+  const ul=(a,f,t)=>a.length?`<p class="sm" style="margin-top:6px"><b>${t}</b></p><ul class="sm mu" style="margin:2px 0 0 18px">${a.slice(0,8).map(x=>'<li>'+f(x)+'</li>').join('')}${a.length>8?'<li>and '+(a.length-8)+' more</li>':''}</ul>`:'';
+  const pc=x=>x.t?Math.round(100*x.p/x.t)+'%':'0%';
+  Modal.open(`<h3>Preview</h3><p class="mu sm">Nothing changes until you tap Apply.</p>
+  <div class="mform" style="max-height:52vh;overflow:auto">
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="erp-do-tt" ${ttN?'checked':''} ${tt.slots.length?'':'disabled'}> <b>Timetable</b> <span class="mu sm">${esc(tt.semester)}</span></label>
+   ${tt.slots.length?`<p class="sm mu">${P.add.length} to add · ${P.chg.length} to change · ${P.rem.length} to remove${P.keep.length?' · '+P.keep.length+' of your own kept':''}${P.skip.length?' · '+P.skip.length+' at hours you do not use skipped':''}</p>`+ul(P.add,ln,'Add')+ul(P.chg,ln,'Change')+ul(P.rem,lo,'Remove')+ul(P.keep,ln,'Your own entries kept (ERP has something else there)'):'<p class="sm mu">The ERP returned an empty timetable, so nothing will change.</p>'}
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="erp-do-at" ${A.length?'checked':''} ${A.length?'':'disabled'}> <b>Attendance</b> <span class="mu sm">${esc(at.semester)}</span></label>
+   ${A.length?`<ul class="sm mu" style="margin:4px 0 0 18px">${A.map(x=>'<li>'+esc(x.code)+' '+esc(TYPE_NAMES[x.type]||x.type)+': '+x.was.p+'/'+x.was.t+' ('+pc(x.was)+') → <b>'+x.after.p+'/'+x.after.t+' ('+pc(x.after)+')</b></li>').join('')}</ul>${tn?`<p class="sm mu" style="margin-top:6px">Your own marks from today (${tn}) are kept on top of the ERP totals.</p>`:''}`:'<p class="sm mu">The ERP listed no subjects.</p>'}
+  </div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-erp="apply">Apply</button></div>`)}
+function erpApply(){const pl=ERP_PLAN;if(!pl)return;const dTT=$('#erp-do-tt'),dAT=$('#erp-do-at'),doTT=dTT&&dTT.checked&&!dTT.disabled,doAT=dAT&&dAT.checked&&!dAT.disabled;
+  if(doTT){const nm={};pl.at.subjects.forEach(x=>{nm[ercNorm(x.course)]=x.name});
+    pl.P.add.concat(pl.P.chg).forEach(x=>{if(!S.courses.some(c=>c.c===x.n.c)){const n=nm[ercNorm(x.n.c)]||'';S.courses.push({c:x.n.c,n:n||x.n.c})}});
+    pl.P.add.concat(pl.P.chg).forEach(x=>{(S.tt[x.d]||(S.tt[x.d]={}))[x.h]=x.n});
+    pl.P.rem.forEach(x=>{if(S.tt[x.d])delete S.tt[x.d][x.h]})}
+  if(doAT){S.erpUndo={at:new Date().toISOString(),base:JSON.parse(JSON.stringify(S.attBase||{}))};
+    S.attBase=S.attBase||{};pl.A.forEach(x=>{if(x.base.t>0)S.attBase[x.key]={t:x.base.t,p:x.base.p};else delete S.attBase[x.key];
+      const k=x.code;if(!S.courses.some(c=>c.c===k)&&x.name)S.courses.push({c:k,n:x.name})});
+    pl.A.forEach(x=>{const c=S.courses.find(y=>y.c===x.code);if(c&&x.name&&(!c.n||c.n===c.c))c.n=x.name})}
+  if(doTT||doAT){S.erp={at:new Date().toISOString()};try{updateHist(vd)}catch(_){}save();Notif.later()}
+  ERP_PLAN=null;Modal.close();render(true);toast(doTT||doAT?'Synced':'Nothing applied')}
+function erpUndo(){if(!S.erpUndo)return;S.attBase=S.erpUndo.base;delete S.erpUndo;save();Notif.later();render(true);toast('Attendance import undone')}
 function secSettings(){
   const m=mny(),o=oc(),pg=pgState(),L=(m.lock&&m.lock.pin)?true:false,bio=!!(m.lock&&m.lock.bio),ns=Object.keys(S.acc||{}).length,sw=(on,x)=>`<button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" ${x}><i></i></button>`,
     head=(i,t,sub,go)=>`<div class="row2" style="align-items:center;gap:12px"><span class="sech">${ic(i)}</span><div class="grow"><b>${t}</b><div class="sm mu">${sub}</div></div>${go?`<button type="button" class="btn sm ghost" data-sx="open" data-v="${go}">Open</button>`:''}</div>`;
@@ -3016,18 +3136,30 @@ function secSettings(){
    <div class="setrow" style="margin-top:14px"><div><b>Final countdown beeps</b><div class="sm mu">A small beep each second for the last 5</div></div>${sw(pm.cd!==false,'data-act="pcd" aria-label="Countdown beeps"')}</div>
    <div class="setrow" style="margin-top:14px"><div><b>Auto-switch sessions</b><div class="sm mu">Focus rolls into the break by itself</div></div>${sw(pm.auto!==false,'data-act="pauto" aria-label="Auto-switch"')}</div></section>`;
   h+=`<section class="card">${head('paint','Section colours',ns?ns+' section'+(ns===1?'':'s')+' customised':'All sections use their default colour','')}<p class="sm mu" style="margin-top:10px">Change a colour with the palette button at the top of any section.</p><button type="button" class="btn sm ghost" data-sx="accreset" style="margin-top:10px" ${ns?'':'disabled'}>Reset all to default</button></section>`;
+  {const W=attW(),nm={L:'Lecture',T:'Tutorial',P:'Practical',S:'Skill'};
+  h+=`<section class="card">${head('shield','Attendance weights','How each class type counts toward a subject','')}
+   <div class="grid2" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(nm).map(k=>`<label class="fld"><span class="mu sm">${nm[k]}</span><input type="number" min="1" max="1000" step="1" inputmode="numeric" data-aw="${k}" value="${W[k]}" aria-label="${nm[k]} weight"></label>`).join('')}</div>
+   <p class="mu sm" style="margin-top:10px">A subject's percentage is (weight × attended) ÷ (weight × held), added up over its class types. The ${ATT_MIN}% rule is checked on that exact percentage.</p>
+   <button class="btn sm ghost" data-sx="awreset" style="margin-top:8px">Reset to 100 · 100 · 50 · 25</button></section>`}
   h+=`<section class="card">${head('cloud','Campus tools','Optional tools for students','')}
    <div class="setrow" style="margin-top:14px"><div><b>Show campus tools</b><div class="sm mu">Off by default. Turning it off hides everything again</div></div>${sw(erpOn(),'data-sx="ct" aria-label="Show campus tools"')}</div></section>`;
-  if(erpOn()){h+=`<section class="card">${head('link','KL ERP SYNC','Not connected','')}
-   <p class="sm mu" style="margin-top:10px">Unofficial. Uses your own ERP login through your own PC. Check your university's terms.</p>
-   <p class="sm mu" style="margin-top:8px">Timetable and subject-wise attendance sync is being built. Nothing is sent anywhere yet.</p></section>`}
+  if(erpOn())h+=erpCard(head);
   return `<div class="stagger secs">${h}</div>`}
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ecfg]');if(!i||!erpOn())return;ecfgSet({[i.dataset.ecfg]:i.value.trim()})});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-erp]');if(!b||!erpOn())return;e.preventDefault();const a=b.dataset.erp;
+  if(a==='login')erpOpenLogin();else if(a==='sync')erpSync();else if(a==='logout')erpLogout();else if(a==='info')erpInfo();else if(a==='undo')erpUndo();
+  else if(a==='dologin')erpDoLogin();else if(a==='capnew')erpNewCap();else if(a==='apply')erpApply()});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-aw]');if(!i)return;
+  const k=i.dataset.aw,v=Math.round(+i.value);
+  if(!(v>=1&&v<=1000)){toast('Use a whole number from 1 to 1000');i.value=attW()[k];return}
+  (S.attW&&typeof S.attW==='object')||(S.attW={});S.attW[k]=v;save();Notif.later();toast('Weights saved')});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sx]');if(!b)return;const a=b.dataset.sx;
   if(a==='open')go(b.dataset.v);
   else if(a==='mhide'){const m=mny();m.hide=!m.hide;save();b.classList.toggle('on',!!m.hide);b.setAttribute('aria-checked',String(!!m.hide))}
   else if(a==='onot'){const o=oc();o.notif=o.notif===false;save();b.classList.toggle('on',o.notif!==false);b.setAttribute('aria-checked',String(o.notif!==false));try{Notif.later()}catch(_){}}
   else if(a==='orem'){const o=oc();o.rem=o.rem===false;save();b.classList.toggle('on',o.rem!==false);b.setAttribute('aria-checked',String(o.rem!==false))}
-  else if(a==='ct'){erpSet(!erpOn());render(true)}
+  else if(a==='ct'){const on=!erpOn();erpSet(on);if(!on){ERP_PLAN=null;ERP_CH=null;const m=$('#modal');if(m){m.classList.remove('show');m.innerHTML=''}document.querySelectorAll('.toast').forEach(t=>t.remove())}render(true)}
+  else if(a==='awreset'){try{document.activeElement.blur()}catch(_){}delete S.attW;save();Notif.later();render(true);toast('Weights reset')}
   else if(a==='accreset'){S.acc={};save();applyAcc();render(true);toast('Section colours reset')}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-sx-cur]')){const m=mny(),v=t.value.trim();if(v){m.cur=v;save();toast('Currency set to '+v)}else t.value=m.cur}});
 
@@ -3072,7 +3204,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612121938',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612131328',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -4786,7 +4918,7 @@ const Vector={
     const t=this.telemetry(),row=x=>[String(x.task).slice(0,48),x.scheduled].concat(x.overdueMin!=null?[x.overdueMin]:x.elapsedMin!=null?[x.elapsedMin]:[]);
     return {date:t.date,day:t.weekday,time:t.time,pct:t.completionPct,readiness:t.readinessScore,counts:t.counts,
       active_task_time_elapsedMin:t.active.slice(0,3).map(row),missed_task_time_overdueMin:t.missed.slice(-6).map(row),pending_task_time:t.pending.slice(0,6).map(row),
-      totalOverdueMin:t.latency.totalOverdueMin};
+      totalOverdueMin:t.latency.totalOverdueMin,...(erpOn()&&S.erp&&S.erp.at?{erp_last_sync:S.erp.at}:{})};
   },
   sigNow(){const t=this.telemetry();return t.counts.completed+'/'+t.counts.missed},
   line(t){
@@ -6966,7 +7098,7 @@ document.addEventListener('submit',e=>{
 function onField(el){
   const f=el.dataset.f,k=el.dataset.k,v=el.value;
   switch(f){
-    case 'tt':{const day=S.tt[eday]||(S.tt[eday]={}),h=el.dataset.h,c=day[h]||(day[h]={c:'',t:'L',s:'',r:''});c[k]=v;break}
+    case 'tt':{const day=S.tt[eday]||(S.tt[eday]={}),h=el.dataset.h,c=day[h]||(day[h]={c:'',t:'L',s:'',r:''});c[k]=v;delete c.e;break}
     case 'wkt':(S.wk[ewday]||(S.wk[ewday]={t:'',x:[]})).t=v;break;
     case 'wki':S.wk[ewday].x[+el.dataset.i][k]=v;break;
     case 'rt':{const r=S.routine.find(x=>x.id===el.dataset.id);if(r)r[k]=v;break}
