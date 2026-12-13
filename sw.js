@@ -1,7 +1,7 @@
 /* COLD LOGIC service worker: offline support + notification clicks.
    Network first, so a new deploy shows up the next time the app opens online. */
-const CACHE = 'coldlogic-202612121938';
-const SCHED = 'coldlogic-202612121938sched';   /* reminder snapshot written by the app, read here when the app is closed */
+const CACHE = 'coldlogic-202612131325';
+const SCHED = 'coldlogic-202612131325sched';   /* reminder snapshot written by the app, read here when the app is closed */
 const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js',
   'assets/profile.jpg', 'assets/logo.png', 'assets/physique.jpg', 'assets/academics.jpg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-180.png', 'sounds/sounds.json'];
@@ -22,6 +22,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (/\.ts\.net$/i.test(url.hostname)) return;
   if (url.origin !== self.location.origin) return;   /* Firebase and other sites go straight to the network */
   e.respondWith(
     fetch(req).then(res => {
