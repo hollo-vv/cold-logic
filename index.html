@@ -3023,7 +3023,7 @@ async function erpCall(path,o){o=o||{};
   if(!/application\/json/i.test(r.headers.get('content-type')||''))throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
   let j;try{j=await r.json()}catch(_){throw{code:'bad_reply',msg:'The server sent an unexpected reply'}}
   if(!j||typeof j!=='object')throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
-  if(!r.ok||j.error){const c=String(j.error||'bad_reply');throw{code:c,msg:ERP_MSG[c]||'The server reported an error'}}
+  if(!r.ok||j.error){const c=String(j.error||'bad_reply');let m=ERP_MSG[c]||'The server reported an error';if(c==='unexpected_response'&&typeof j.detail==='string'&&j.detail)m+=' ('+j.detail.replace(/[^\x20-\x7e]/g,'').replace(/[<>&"`]/g,'').slice(0,200)+')';throw{code:c,msg:m}}
   return j}
 const erpBad=()=>({code:'bad_reply',msg:'The server sent an unexpected reply'});
 function erpValidTT(j){if(!Array.isArray(j.slots)||j.slots.length>400)throw erpBad();const out=[];
@@ -3204,7 +3204,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612131328',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612131614',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
