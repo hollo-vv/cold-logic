@@ -1777,8 +1777,8 @@ button:not(.hold3):active,.btn:active{transition:transform .08s}
 .secs .setrow b{font-size:15px}
 
 /* ===== v38: more motion (transform/opacity only, so it stays smooth) ===== */
-@keyframes tapfx{from{transform:scale(.3);opacity:.9}to{transform:scale(1.7);opacity:0}}
-.tapfx{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;z-index:99999;background:radial-gradient(circle,color-mix(in srgb,var(--acc,#22d3ee) 50%,transparent),transparent 70%);animation:tapfx .55s ease-out forwards}
+@keyframes tapfx{from{transform:scale(.4);opacity:.9}to{transform:scale(1.2);opacity:0}}
+.tapfx{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;z-index:99999;box-sizing:border-box;border:1.5px solid color-mix(in srgb,currentColor 50%,transparent);animation:tapfx .36s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes dkb{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-5px) scale(1.18)}70%{transform:translateY(1px) scale(.96)}100%{transform:none}}
 @keyframes aur{0%{transform:translate3d(-4%,-3%,0) rotate(0)}50%{transform:translate3d(4%,3%,0) rotate(6deg)}100%{transform:translate3d(-4%,-3%,0) rotate(0)}}
@@ -3178,7 +3178,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){WL.s=null
 
 document.addEventListener('pointerdown',e=>{try{if(e.pointerType==='mouse'&&e.button)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const t=e.target.closest&&e.target.closest('button,.btn,.nav,[data-act],[data-x],[data-go],[data-oc-a],[data-sx],a,.sw,.tap');if(!t||t.disabled)return;
-  const d=document.createElement('i');d.className='tapfx';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),600)}catch(_){}},{passive:true});
+  const d=document.createElement('i');d.className='tapfx';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),420)}catch(_){}},{passive:true});
 
 /* scroll reveal for cards below the fold + count-up for big hero numbers */
 (function(){
@@ -3204,7 +3204,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612131614',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612140600',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
