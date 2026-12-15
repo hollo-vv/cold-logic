@@ -1826,6 +1826,20 @@ circle[stroke-dashoffset]{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sgrid>.stile{margin-bottom:0;min-width:0}
 @media (max-width:340px){.sgrid{grid-template-columns:1fr}}
+
+/* ===== v46: sign-in gate ===== */
+.agate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#1b1733 0%,#09090d 62%);color:#f2f2f7;overflow:auto}
+.acard{width:100%;max-width:380px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.acard img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 40px rgba(34,211,238,.18)}
+.acard h1{font:700 26px/1.1 'Space Grotesk',Inter,system-ui,sans-serif;letter-spacing:.06em;margin:0}
+.acard p{margin:0;color:#a9a9bd;font-size:14px;line-height:1.55}
+.acard .amsg{min-height:20px;color:#ff9a9a;font-size:13px}
+.acard .aleg{font-size:12px}
+.acard a{color:var(--acc,#22d3ee)}
+.acard .btn{width:100%;justify-content:center}
+.acard .abtns{width:100%;display:flex;flex-direction:column;gap:10px}
+.acard.busy .btn,.acard.busy #gbtn{opacity:.5;pointer-events:none}
+#gbtn{display:flex;justify-content:center;min-height:44px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@700&family=Sacramento&display=swap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -1858,12 +1872,14 @@ circle[stroke-dashoffset]{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.
   <div id="sheet" aria-hidden="true"><div class="sbk" data-x="sheetclose"></div><div class="spanel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
 </div>
 
+<script src="app-config.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 (function(){
 'use strict';
 const IMG={profile:'assets/profile.jpg',logo:'assets/logo.png'};
 const KEY='dayforge.v1';
+const PLAY=!!window.CL_PLAY; /* Google Play build: no ERP sync, no SMS import */
 const BRAND='𝙲𝙾𝙻𝙳 𝙻𝙾𝙶𝙸𝙲';
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const D3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -2476,7 +2492,7 @@ function vEdit0(){
   let h=`<div class="seg" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${etab===k?'on':''}" data-act="etab" data-k="${k}">${n}</button>`).join('')}</div><div class="stagger">${['tt','wk','rt'].includes(etab)?'<p class="sm mu" style="margin:0 2px 2px">This is your weekly template: changes here apply every week. To change just one day, tap the pencil on that day in Day, Academics or Work-out.</p>':''}`;
   if(etab==='gen'){
     const hp=S.haptic,sf=S.sfx,canV=!!navigator.vibrate;
-    h+=`${sleepSettings()}
+    h+=`${accountCard()}${sleepSettings()}
     ${holdSettings()}
     ${statusSettings()}
     ${widgetSettings()}
@@ -2925,7 +2941,7 @@ function mnParse(t){const x=String(t||'').replace(/\s+/g,' ');const am=/(?:rs\.?
 function mnSms(){return `<details class="mnsms"${MNY.smsOpen?' open':''}><summary>Paste a bank SMS to fill this in</summary><textarea id="mnSms" rows="3" placeholder="Paste the debit or credit message here">${esc(MNY.sms||'')}</textarea><button type="button" class="btn ghost" data-mn-a="sms" style="margin-top:8px">Fill from SMS</button></details>${MNY.smsMsg?`<p class="sm mu" style="margin:6px 0 10px">${esc(MNY.smsMsg)}</p>`:''}`}
 setTimeout(()=>{try{mnAuto()}catch(e){}},1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mnAuto()}catch(e){}});
 /* ===== Money: read bank SMS on the phone (Android app only) ===== */
-const SMSN=()=>{const C=window.Capacitor;try{return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SmsReader||null}catch(e){return null}};
+const SMSN=()=>{if(PLAY)return null;const C=window.Capacitor;try{return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.SmsReader||null}catch(e){return null}};
 const SMS_CAT=[[/swiggy|zomato|dominos|pizza|cafe|restaurant|food|kfc|mcdonald|starbucks|blinkit|zepto|bigbasket|instamart/i,'Food'],[/uber|ola\b|rapido|irctc|redbus|metro|fuel|petrol|indian ?oil|hpcl|bpcl|fastag|railway/i,'Transport'],[/amazon|flipkart|myntra|ajio|meesho|nykaa|shop/i,'Shopping'],[/jio|airtel|vodafone|\bvi\b|bsnl|electric|broadband|recharge|bill|insurance|rent/i,'Bills'],[/pharm|apollo|medic|hospital|clinic|1mg|health/i,'Health'],[/netflix|spotify|hotstar|prime|bookmyshow|youtube|game|movie|pvr|inox/i,'Fun'],[/college|school|tuition|exam|book|udemy|course|library|fees?/i,'Study']];
 function mnSmsOk(body,addr){const x=String(body||'');
   if(/\b(otp|one[- ]time|pre-?approved|offer|apply now|click|http|loan|emi due|due date|statement|will be debited|failed|declined|unsuccessful|not processed|request(?:ed)?)\b/i.test(x))return false;
@@ -2944,7 +2960,7 @@ async function mnSmsRun(days){
       m.tx.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:iso(new Date(+x.date)),a,amt:p.amt,k:p.k,cat,note:p.note||'Bank SMS',auto:1,sms:id});have.add(id);n++}
     c.last=Date.now()-60000;c.n=(c.n||0)+n;c.at=Date.now();save();if(n){sync();if(cur==='money'&&MLK.unlocked)render(true)}return n
   }catch(e){return -1}finally{mnSmsRun.busy=false}}
-function mnSmsCard(){const m=mny(),c=m.sms||{},P=SMSN();
+function mnSmsCard(){if(PLAY)return '';const m=mny(),c=m.sms||{},P=SMSN();
   if(!P)return `<section class="card"><div class="eyebrow">Bank SMS import</div><p class="sm mu" style="margin-top:8px">The Android app can read your bank's debit and credit messages and add them here by itself. Install the Android app to use it. Until then, use Paste a bank SMS above.</p></section>`;
   return `<section class="card"><div class="eyebrow">Bank SMS import</div><p class="sm mu" style="margin:8px 0">Reads bank debit and credit messages on this phone and adds them here when you open the app. Nothing leaves your phone. One-time passwords and offers are skipped.</p>
    ${c.on?`<p class="sm">On${c.n?' · '+c.n+' added so far':''}</p>`:''}${MNY.smsRes?`<p class="sm" style="color:#ffd23d">${esc(MNY.smsRes)}</p>`:''}
@@ -3053,7 +3069,7 @@ setTimeout(()=>{try{const o=oc(),tk=iso(new Date());if(o.seen===tk)return;const 
 
 /* ===== Settings: one place for the newer sections ===== */
 const CTK='cl_ct';
-const erpOn=()=>{try{return localStorage.getItem(CTK)==='1'}catch(_){return false}};
+const erpOn=()=>{if(PLAY)return false;try{return localStorage.getItem(CTK)==='1'}catch(_){return false}};
 const erpSet=v=>{try{if(v)localStorage.setItem(CTK,'1');else{localStorage.removeItem(CTK);localStorage.removeItem('cl_ct_cfg')}}catch(_){}};
 
 /* ===== KL ERP sync. Everything here runs only while the Campus tools switch is on. ===== */
@@ -3177,7 +3193,7 @@ function secSettings(){
   const pm=S.pomo;let h=`<section class="card hz" style="--acc:#a78bff;--acc2:#ff6fb5"><div class="eyebrow">Your sections</div><div class="exn"><b style="font-size:44px;line-height:1">4</b><span>to tune</span></div><p class="sm">Money, Occasions, Progress and the focus timer. Section colours: ${ns?ns+' customised':'all default'}.</p></section>`;
   h+=`<section class="card">${head('money','Money','Passcode '+(L?'on':'off')+(bio?' · biometric on':'')+' · '+m.accts.length+' account'+(m.accts.length===1?'':'s'),'money')}
    <div class="setrow" style="margin-top:14px"><div><b>Hide balances</b><div class="sm mu">Show ••••  until you tap the eye</div></div>${sw(!!m.hide,'data-sx="mhide" aria-label="Hide balances"')}</div>
-   <div class="grid2" style="margin-top:14px"><div class="fld"><label>Currency symbol</label><input data-sx-cur maxlength="3" value="${esc(m.cur)}"></div><div class="fld"><label>Lock and SMS import</label><button type="button" class="btn sm ghost" data-sx="open" data-v="money" style="width:100%">Manage in Money</button></div></div></section>`;
+   <div class="grid2" style="margin-top:14px"><div class="fld"><label>Currency symbol</label><input data-sx-cur maxlength="3" value="${esc(m.cur)}"></div><div class="fld"><label>${PLAY?'Passcode and lock':'Lock and SMS import'}</label><button type="button" class="btn sm ghost" data-sx="open" data-v="money" style="width:100%">Manage in Money</button></div></div></section>`;
   h+=`<section class="card">${head('occ','Occasions',o.bd.length+' birthday'+(o.bd.length===1?'':'s')+' · '+o.cd.length+' countdown'+(o.cd.length===1?'':'s')+'/count-ups','occ')}
    <div class="setrow" style="margin-top:14px"><div><b>Notifications</b><div class="sm mu">A week before, the evening before, and on the day</div></div>${sw(o.notif!==false,'data-sx="onot" aria-label="Occasion notifications"')}</div>
    <div class="setrow" style="margin-top:14px"><div><b>Birthday reminder</b><div class="sm mu">A message when you open the app on someone's birthday</div></div>${sw(o.rem!==false,'data-sx="orem" aria-label="Birthday reminder"')}</div></section>`;
@@ -3193,7 +3209,7 @@ function secSettings(){
    <div class="grid2" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(nm).map(k=>`<label class="fld"><span class="mu sm">${nm[k]}</span><input type="number" min="1" max="1000" step="1" inputmode="numeric" data-aw="${k}" value="${W[k]}" aria-label="${nm[k]} weight"></label>`).join('')}</div>
    <p class="mu sm" style="margin-top:10px">A subject's percentage is (weight × attended) ÷ (weight × held), added up over its class types. The ${ATT_MIN}% rule is checked on that exact percentage.</p>
    <button class="btn sm ghost" data-sx="awreset" style="margin-top:8px">Reset to 100 · 100 · 50 · 25</button></section>`}
-  h+=`<section class="card">${head('cloud','Campus tools','Optional tools for students','')}
+  if(!PLAY)h+=`<section class="card">${head('cloud','Campus tools','Optional tools for students','')}
    <div class="setrow" style="margin-top:14px"><div><b>Show campus tools</b><div class="sm mu">Off by default. Turning it off hides everything again</div></div>${sw(erpOn(),'data-sx="ct" aria-label="Show campus tools"')}</div></section>`;
   if(erpOn())h+=erpCard(head);
   return `<div class="stagger secs">${h}</div>`}
@@ -3256,7 +3272,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612140621',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612150305',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7914,6 +7930,149 @@ async function addMaterial(f){
   save();render(true);toast('Added');
 }
 
+/* ---------- Google account (Firebase Auth over REST). Active only when app-config.js and firebase-config.js carry the keys ---------- */
+const Auth={K:'cl_auth',O:'cl_owner',u:null,idt:'',exp:0,refreshing:null,_g:null,
+  cfg(){const a=window.CL_AUTH,f=window.FIREBASE_CONFIG;return (a&&a.webClientId&&f&&f.apiKey&&f.projectId)?{cid:String(a.webClientId),key:f.apiKey,pid:f.projectId}:null},
+  on(){return !!this.cfg()},
+  load(){try{this.u=JSON.parse(localStorage.getItem(this.K)||'null')}catch(e){this.u=null}if(!(this.u&&this.u.uid&&this.u.rt))this.u=null},
+  save(){try{if(this.u)localStorage.setItem(this.K,JSON.stringify(this.u));else localStorage.removeItem(this.K)}catch(e){}},
+  signed(){return !!this.u},
+  uid(){return this.u?this.u.uid:''},
+  native(){const C=window.Capacitor;try{return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.GoogleSignIn||null}catch(e){return null}},
+  async token(){
+    if(!this.u)throw Object.assign(new Error('auth'),{status:401});
+    if(this.idt&&Date.now()<this.exp-60000)return this.idt;
+    if(this.refreshing)return this.refreshing;
+    this.refreshing=(async()=>{
+      const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(this.cfg().key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(this.u.rt)});
+      if(r.status===400||r.status===401){this.out(true);throw Object.assign(new Error('auth'),{status:401})}
+      if(!r.ok)throw Object.assign(new Error('auth'),{status:r.status});
+      const j=await r.json();this.idt=j.id_token;this.exp=Date.now()+(+j.expires_in||3600)*1000;
+      if(j.refresh_token&&j.refresh_token!==this.u.rt){this.u.rt=j.refresh_token;this.save()}
+      return this.idt})();
+    try{return await this.refreshing}finally{this.refreshing=null}
+  },
+  async exchange(g){
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(this.cfg().key),{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({postBody:'id_token='+encodeURIComponent(g)+'&providerId=google.com',requestUri:/^https?:/.test(location.href)?location.origin:'http://localhost',returnIdpCredential:true,returnSecureToken:true})});
+    if(!r.ok){let b='';try{b=await r.text()}catch(e){}throw Object.assign(new Error('auth'),{status:r.status,body:b})}
+    const j=await r.json();
+    return {uid:j.localId,rt:j.refreshToken,idt:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000,email:j.email||'',name:j.displayName||j.fullName||''}},
+  take(x){this.u={uid:x.uid,rt:x.rt,email:x.email,name:x.name,at:Date.now()};this.idt=x.idt;this.exp=x.exp;this.save()},
+  explain(e){const m=String((e&&(e.message||''))||''),b=String((e&&e.body)||'');
+    if(!(e&&e.status)&&/cancel|12501|dismiss|user.?canceled/i.test(m))return 'Sign-in was cancelled.';
+    if(/OPERATION_NOT_ALLOWED|ADMIN_ONLY/.test(b))return 'Google sign-in is not switched on for this app yet.';
+    if(e&&e.status===400)return 'Google sign-in could not be verified. The app setup may be incomplete.';
+    if(!navigator.onLine)return 'You are offline. Connect to the internet to sign in.';
+    return 'Could not sign in. Please try again.'},
+  gsi(){return this._g||(this._g=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.id)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{this._g=null;rej(new Error('gsi'))};document.head.appendChild(s)}))},
+  async button(el,onCred){await this.gsi();google.accounts.id.initialize({client_id:this.cfg().cid,callback:r=>onCred(r.credential),ux_mode:'popup'});google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:280})},
+  busy(on){const c=document.querySelector('#authgate .acard');if(c)c.classList.toggle('busy',!!on)},
+  say(t){const m=document.getElementById('amsg');if(m)m.textContent=t||''},
+  gate(show){
+    let g=document.getElementById('authgate');
+    if(!show){if(g)g.remove();[...document.body.children].forEach(e=>{if(e.inert)e.inert=false});return}
+    if(!g){g=document.createElement('div');g.id='authgate';g.className='agate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Sign in');document.body.appendChild(g)}
+    [...document.body.children].forEach(e=>{if(e!==g&&e.tagName!=='SCRIPT')e.inert=true});
+    const L=window.CL_LINKS||{},N=this.native();
+    g.innerHTML=`<div class="acard"><img src="icons/icon-192.png" alt=""><h1>COLD LOGIC</h1>
+      <p>Sign in with Google to keep your planner safe and in sync on your devices.</p>
+      ${N?'<div class="abtns"><button class="btn" data-auth="google">Continue with Google</button></div>':'<div id="gbtn"></div>'}
+      <div class="amsg" id="amsg" role="status"></div>
+      <p class="aleg">${L.privacy?`By continuing you agree to the <a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy Policy</a>${L.terms?` and <a href="${esc(L.terms)}" target="_blank" rel="noopener">Terms</a>`:''}.`:'Your planner is stored on this device and in your private cloud space.'}</p></div>`;
+    if(!N)this.button(document.getElementById('gbtn'),cr=>this.got(cr)).catch(()=>this.say('Could not load Google sign-in. Check your connection and reopen the app.'));
+  },
+  ask(){return new Promise(res=>{const g=document.getElementById('authgate');if(!g)return res('fresh');const em=esc(this.u&&this.u.email||'this account');
+    g.innerHTML=`<div class="acard"><img src="icons/icon-192.png" alt=""><h1>Another account</h1>
+      <p>This device already holds planner data from a different Google account. What should happen to it?</p>
+      <div class="abtns"><button class="btn" data-auth="fresh">Start fresh for ${em}</button><button class="btn ghost" data-auth="keep">Move this data into ${em}</button></div>
+      <p class="aleg">Starting fresh removes the other account's data from this device only. It stays in that account's cloud space.</p></div>`;
+    this._ask=res})},
+  async got(g){
+    this.busy(true);this.say('');
+    try{const x=await this.exchange(g);this.take(x);await this.after()}
+    catch(e){this.busy(false);this.say(this.explain(e))}
+  },
+  async signIn(){
+    const N=this.native();if(!N)return;
+    this.busy(true);this.say('');
+    try{const r=await N.signIn({webClientId:this.cfg().cid});await this.got(r.idToken)}
+    catch(e){this.busy(false);this.say(this.explain(e))}
+  },
+  async after(){
+    const me=this.u.uid;let own='';try{own=localStorage.getItem(this.O)||''}catch(e){}
+    if(own&&own!==me){
+      const c=await this.ask();
+      if(c==='fresh'){wipeLocal([this.K]);try{localStorage.setItem(this.O,me)}catch(e){}location.reload();return}
+    }
+    this.attach();this.gate(false);Sync.init();Fr.t0=0;render(true);toast('Signed in');
+  },
+  attach(){
+    const me=this.u.uid;
+    try{if(!localStorage.getItem(this.O))localStorage.setItem(this.O,me)}catch(e){}
+    try{const L=Fr.L();if(L.uid!==me){localStorage.removeItem('coldlogic.friends');Fr.W({uid:me})}}catch(e){}
+  },
+  boot(){this.load();if(!this.on())return;if(!this.signed()){this.gate(true);return}this.attach()},
+  out(forced){
+    const N=this.native();if(N&&N.signOut){try{N.signOut().catch(()=>{})}catch(e){}}
+    this.u=null;this.idt='';this.exp=0;this.save();
+    try{Sync.stop()}catch(e){}
+    this.gate(true);if(forced)this.say('Your session ended. Please sign in again.');
+  },
+  reauth(){return new Promise(async(res,rej)=>{
+    const N=this.native(),done=async g=>{try{const x=await this.exchange(g);if(x.uid!==this.u.uid)throw new Error('other account');this.take(x);if(Modal.isOpen())Modal.close();res()}catch(e){rej(e)}};
+    if(N){try{const r=await N.signIn({webClientId:this.cfg().cid});await done(r.idToken)}catch(e){rej(e)}return}
+    Modal.open('<div class="fr-ch"><b>Confirm it is you</b></div><p class="sm mu" style="margin:10px 0">Sign in with the same Google account once more to continue.</p><div id="gbtn2" style="display:flex;justify-content:center;margin:14px 0"></div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button></div>');
+    try{await this.button(document.getElementById('gbtn2'),done)}catch(e){rej(e)}
+  })},
+  async deleteAll(){
+    const c=this.cfg(),uid=this.uid(),root='https://firestore.googleapis.com/v1/';
+    if(Date.now()-(this.u.at||0)>4*60000){toast('Confirm it is you with Google');await this.reauth()}
+    toast('Deleting your data…');
+    /* 1. planner data and uploaded files */
+    for(let n=0;n<300;n++){
+      const r=await afx(root+'projects/'+encodeURIComponent(c.pid)+'/databases/(default)/documents/users/'+encodeURIComponent(uid)+'/d?pageSize=100');
+      if(r.status===404)break;if(!r.ok)throw Object.assign(new Error('list'),{status:r.status});
+      const ds=(await r.json()).documents||[];if(!ds.length)break;
+      for(const d of ds){const x=await afx(root+d.name,{method:'DELETE'});if(!x.ok&&x.status!==404)throw Object.assign(new Error('del'),{status:x.status})}
+    }
+    /* 2. friends, messages, blocks, code, profile */
+    await Fr.eraseMine();
+    /* 3. the sign-in itself */
+    const t=await this.token();
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+encodeURIComponent(c.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:t})});
+    if(!r.ok){let b='';try{b=await r.text()}catch(e){}if(!/USER_NOT_FOUND/.test(b))throw Object.assign(new Error('acct'),{status:r.status,body:b})}
+    const N=this.native();if(N&&N.signOut){try{await N.signOut()}catch(e){}}
+    this.u=null;this.idt='';
+    wipeLocal([]);
+  }
+};
+async function afx(url,o){
+  o=o||{};
+  if(Auth.on()){const t=await Auth.token();o=Object.assign({},o,{headers:Object.assign({},o.headers||{},{Authorization:'Bearer '+t})})}
+  return fetch(url,o)}
+function wipeLocal(keep){
+  try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if((keep||[]).indexOf(k)>=0)return;if(/^(cl[._]|coldlogic|dayforge|cold_logic)/i.test(k))localStorage.removeItem(k)})}catch(e){}
+  try{if(DB.db){DB.db.close();DB.db=null}}catch(e){}
+  try{indexedDB.deleteDatabase('coldlogic')}catch(e){}
+}
+function accountCard(){
+  if(!Auth.on()||!Auth.signed())return '';
+  const u=Auth.u,L=window.CL_LINKS||{};
+  return `<section class="card"><div class="eyebrow" style="margin-bottom:10px">Account</div>
+   <div class="setrow"><div><b>${esc(u.name||'Signed in')}</b><div class="sm mu">${esc(u.email||'')}</div></div><button class="btn sm ghost" data-auth="out">Sign out</button></div>
+   <div class="setrow" style="margin-top:14px"><div><b>Delete account and data</b><div class="sm mu">Removes your cloud data, friends and sign-in. This cannot be undone</div></div><button class="btn sm danger" data-auth="del">Delete</button></div>
+   ${L.privacy?`<p class="sm" style="margin-top:12px"><a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy policy</a></p>`:''}</section>`}
+function vSyncAcct(){
+  const u=Auth.u||{};
+  return `<div class="stagger">
+  <section class="card"><div class="eyebrow">Status</div>
+  <div class="h2" style="font-size:24px;margin-top:6px"><span class="sdot" data-syncdot data-s="${Sync.status}"></span><span data-syncstate>${{off:'Not connected',ok:'Connected',busy:'Syncing…',err:'Problem'}[Sync.status]||''}</span></div>
+  <p class="sm mu" style="margin-top:6px" data-syncmsg>${esc(Sync.msg)}</p></section>
+  <section class="card"><div class="eyebrow" style="margin-bottom:10px">Your account</div>
+  <div class="setrow"><div><b>${esc(u.name||'Signed in')}</b><div class="sm mu">${esc(u.email||'')}</div></div><button class="btn sm" data-act="syncnow">Sync now</button></div>
+  <p class="sm mu" style="margin-top:12px">Your planner is saved to your own private cloud space and updates on every device where you sign in with this Google account. Sign out and account deletion are in Settings, General.</p></section></div>`}
+
 /* ---------- cross-device sync (Firestore REST) ---------- */
 const SYNC_KEY='coldlogic.sync';
 /* ---------- files (backgrounds, uploaded PDFs/images, alert sound) travel between devices as chunked documents ---------- */
@@ -7928,15 +8087,15 @@ const Blobs={SENT:'cl.blobsent',MAX:8*1024*1024,CH:600*1024,busy:false,seen:{},s
     ((S.mat&&S.mat.items)||[]).forEach(i=>{if(i.fid)a.add(i.fid)});
     ((S.diary&&S.diary.entries)||[]).forEach(e=>(e.imgs||[]).forEach(i=>a.add(i)));
     a.add('alert:custom');return [...a]},
-  url(id,k){const b=Sync.base().replace(/\/rooms\/[^/]*$/,'/rooms/');
+  url(id,k){const b=Sync.col();
     return b+encodeURIComponent(Sync.room+'~b~'+id.replace(/[^A-Za-z0-9_-]/g,'_')+(k==null?'':'~'+k))},
   key(){return '?key='+encodeURIComponent(Sync.conf.apiKey)},
   async patch(url,fields){
-    const r=await fetch(url+this.key(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});
+    const r=await afx(url+this.key(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});
     if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
   },
   async meta(id){
-    const r=await fetch(this.url(id)+this.key());
+    const r=await afx(this.url(id)+this.key());
     if(r.status===404)return null;
     if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
     const f=(await r.json()).fields||{};
@@ -7951,7 +8110,7 @@ const Blobs={SENT:'cl.blobsent',MAX:8*1024*1024,CH:600*1024,busy:false,seen:{},s
   async download(id,m){
     const parts=[];
     for(let k=0;k<m.n;k++){
-      const r=await fetch(this.url(id,k)+this.key());
+      const r=await afx(this.url(id,k)+this.key());
       if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
       parts.push(b64dec((((await r.json()).fields||{}).d||{}).stringValue||''));
     }
@@ -7983,20 +8142,21 @@ const Blobs={SENT:'cl.blobsent',MAX:8*1024*1024,CH:600*1024,busy:false,seen:{},s
   }
 };
 const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',applying:false,pushT:null,pollT:null,busy:false,needRender:false,
-  get conf(){return this.cfgSaved||this.cfgFile},
+  get conf(){return Auth.on()?this.cfgFile:(this.cfgSaved||this.cfgFile)},
   init(){
     let s={};try{s=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
-    this.room=s.room||'';this.cfgSaved=(s.cfg&&s.cfg.apiKey&&s.cfg.projectId)?s.cfg:null;
+    this.room=Auth.on()?(Auth.signed()?'u_'+Auth.uid():''):(s.room||'');this.cfgSaved=(s.cfg&&s.cfg.apiKey&&s.cfg.projectId)?s.cfg:null;
     const w=window.FIREBASE_CONFIG;
     this.cfgFile=(w&&w.apiKey&&w.projectId)?{apiKey:w.apiKey,projectId:w.projectId}:null;
     this.lastJ=syncJSON(persistable());
     try{const b=JSON.parse(localStorage.getItem('cl_syncbase')||'null');if(b&&b.room===this.room){this.bs=b.base;this.pu=b.pu||0;this.ru=b.ru||''}}catch(e){}
     if(this.ready())this.start();
-    else this.set('off',this.conf?'Enter a sync code to connect this device.':'Add your Firebase keys to turn sync on.');
+    else this.set('off',Auth.on()?'Sign in to sync your planner.':(this.conf?'Enter a sync code to connect this device.':'Add your Firebase keys to turn sync on.'));
   },
   persist(){try{localStorage.setItem(SYNC_KEY,JSON.stringify({room:this.room,cfg:this.cfgSaved}))}catch(e){}},
   ready(){const c=this.conf;return !!(c&&c.apiKey&&c.projectId&&this.room)},
-  base(){const c=this.conf;return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents/rooms/${encodeURIComponent(this.room)}`},
+  col(){const c=this.conf,p=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(c.projectId)}/databases/(default)/documents/`;return Auth.on()?p+'users/'+encodeURIComponent(Auth.uid())+'/d/':p+'rooms/'},
+  base(){return this.col()+encodeURIComponent(this.room)},
   set(st,msg){
     this.status=st;this.msg=msg;
     $$('[data-syncstate]').forEach(e=>{e.textContent={off:'Not connected',ok:'Connected',busy:'Syncing…',err:'Problem'}[st]});
@@ -8008,7 +8168,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
   stop(){clearInterval(this.pollT);clearTimeout(this.pushT);this.pollT=null;this.set('off','Disconnected. Your data stays on this device.')},
   dirty(){if(!this.ready())return;clearTimeout(this.pushT);this.pushT=setTimeout(()=>this.run(),700)},
   async get(){
-    const r=await fetch(this.base()+'?key='+encodeURIComponent(this.conf.apiKey));
+    const r=await afx(this.base()+'?key='+encodeURIComponent(this.conf.apiKey));
     if(r.status===404)return {none:true};
     if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
     const doc=await r.json(),f=doc.fields||{};
@@ -8019,7 +8179,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
     const st=persistable();LOCAL_KEYS.forEach(k=>delete st[k]);delete st._u;
     const data=JSON.stringify(st),snapU=S._u;
     if(data.length>900000){const e=new Error('too big');e.status='big';throw e}
-    const r=await fetch(this.base()+'?key='+encodeURIComponent(this.conf.apiKey)+'&updateMask.fieldPaths=u&updateMask.fieldPaths=data'+(none?'&currentDocument.exists=false':pre?'&currentDocument.updateTime='+encodeURIComponent(pre):''),
+    const r=await afx(this.base()+'?key='+encodeURIComponent(this.conf.apiKey)+'&updateMask.fieldPaths=u&updateMask.fieldPaths=data'+(none?'&currentDocument.exists=false':pre?'&currentDocument.updateTime='+encodeURIComponent(pre):''),
       {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{u:{integerValue:String(snapU)},data:{stringValue:data}}})});
     if(!r.ok){let t='';try{t=await r.text()}catch(x){}const e=new Error('http '+r.status);e.status=(r.status===409||r.status===412||/FAILED_PRECONDITION|ALREADY_EXISTS/.test(t))?'race':r.status;throw e}
     let ut='';try{ut=(await r.json()).updateTime||''}catch(x){}
@@ -8046,6 +8206,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
   },
   fail(e){
     const s=e&&e.status;
+    if(Auth.on()&&s===401){this.set('err','Please sign in again.');return}
     this.set('err',s===403?'Firestore refused access. Publish the rules shown below, then tap Sync now.':s===400||s===401?'Firebase rejected the request. Check the API key and project ID.':s==='big'?'Your data is too large to sync (try a smaller profile photo).':navigator.onLine?'Could not reach Firebase. Check your keys and that Firestore is created.':'Offline. Sync resumes when you are back online.');
   },
   async run(){
@@ -8148,7 +8309,7 @@ const frAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?'just now':m
 const Fr={d:{friends:[],inc:[],out:[],msgs:[],loaded:false},tok:'',exp:0,busy:false,err:'',t0:0,tick:0,thumbK:'',thumb:'',chatWith:'',chatMode:'',
   L(){try{return JSON.parse(localStorage.getItem('coldlogic.friends')||'{}')}catch(_){return {}}},
   W(o){try{localStorage.setItem('coldlogic.friends',JSON.stringify(Object.assign(this.L(),o)))}catch(_){}},
-  ready(){const c=Sync.conf;return !!(c&&c.apiKey&&c.projectId)},
+  ready(){const c=Sync.conf;return !!(c&&c.apiKey&&c.projectId)&&(!Auth.on()||Auth.signed())},
   me(){return this.L().uid||''},
   explain(e){const s=e&&e.status,b=(e&&e.body)||'';
     if(/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(b))return 'Turn on Anonymous sign-in: Firebase, Build, Authentication, Sign-in method, Anonymous.';
@@ -8157,6 +8318,7 @@ const Fr={d:{friends:[],inc:[],out:[],msgs:[],loaded:false},tok:'',exp:0,busy:fa
     if(!navigator.onLine)return 'You are offline.';
     return 'Could not reach Firebase ('+(s||'network')+').'},
   async auth(){
+    if(Auth.on())return Auth.token();
     if(this.tok&&Date.now()<this.exp-60000)return this.tok;
     const k=encodeURIComponent(Sync.conf.apiKey),L=this.L();let r;
     if(L.rt){
@@ -8203,6 +8365,7 @@ const Fr={d:{friends:[],inc:[],out:[],msgs:[],loaded:false},tok:'',exp:0,busy:fa
       const fr={},inc=[],out=[];
       rb.forEach(r=>{if(r.st==='ok')fr[r.from]={uid:r.from,rid:r._id,name:r.fromName||''};else inc.push(r)});
       ra.forEach(r=>{if(r.st==='ok')fr[r.to]={uid:r.to,rid:r._id,name:r.toName||''};else out.push(r)});
+      let blk=[];try{blk=await this.query('blocks','from',me)}catch(_){}
       const list=Object.keys(fr).map(k=>fr[k]);
       const prof=await Promise.all(list.map(f=>this.api('GET','/users/'+f.uid).then(d=>d?fsDoc(d):null).catch(()=>null)));
       list.forEach((f,i)=>{const p=prof[i];if(p){f.name=p.name||f.name;f.pic=p.pic||'';f.lv=p.lv;f.pct=p.pct;f.streak=p.streak;f.seen=p.seen||0;f.st=p.st||''}});
@@ -8215,7 +8378,7 @@ const Fr={d:{friends:[],inc:[],out:[],msgs:[],loaded:false},tok:'',exp:0,busy:fa
         inc.filter(r=>(r.ts||0)>(L.seenTs||0)).forEach(r=>this.alert(r.fromName||'Someone','sent you a friend request'));
       }
       this.W({seenTs:Date.now()});
-      this.d={friends:list,inc:inc,out:out,msgs:msgs,loaded:true};this.err='';
+      this.d={friends:list,inc:inc,out:out,msgs:msgs,blocked:blk,loaded:true};this.err='';
     }catch(e){this.err=this.explain(e);this.d.loaded=true}
     finally{this.busy=false;this.paint()}
   },
@@ -8265,6 +8428,19 @@ const Fr={d:{friends:[],inc:[],out:[],msgs:[],loaded:false},tok:'',exp:0,busy:fa
       toast('Request sent to '+(o.name||'your friend'));this.t0=0;await this.refresh()
     }catch(e){toast(this.explain(e))}},
   async accept(id){try{await this.api('PATCH','/reqs/'+id,{fields:{st:{stringValue:'ok'}}},'updateMask.fieldPaths=st');toast('Friend added');this.t0=0;await this.refresh()}catch(e){toast(this.explain(e))}},
+  async block(uid,rid,name,report){
+    try{const me=this.me(),nm=String(name||'').slice(0,40);
+      await this.api('PATCH','/blocks/'+me+'_'+uid,{fields:fsFields({from:me,to:uid,name:nm,ts:Date.now()})});
+      if(report){try{await this.api('PATCH','/reports/'+me+'_'+uid+'_'+Date.now(),{fields:fsFields({from:me,about:uid,name:nm,ts:Date.now()})})}catch(_){}}
+      if(rid)await this.api('DELETE','/reqs/'+rid);
+      toast(report?'Blocked and reported':'Blocked');this.t0=0;await this.refresh()}catch(e){toast(this.explain(e))}},
+  async unblock(id){try{await this.api('DELETE','/blocks/'+id);toast('Unblocked');this.t0=0;await this.refresh()}catch(e){toast(this.explain(e))}},
+  async eraseMine(){
+    const me=this.me();if(!me)return;
+    for(const [coll,f] of [['reqs','from'],['reqs','to'],['msgs','from'],['msgs','to'],['blocks','from']]){
+      const l=await this.query(coll,f,me);for(const d of l)await this.api('DELETE','/'+coll+'/'+d._id)}
+    const code=this.L().code;if(code){try{await this.api('DELETE','/codes/'+code)}catch(_){}}
+    await this.api('DELETE','/users/'+me)},
   async drop(id,msg){try{await this.api('DELETE','/reqs/'+id);toast(msg);this.t0=0;await this.refresh()}catch(e){toast(this.explain(e))}},
   boot(){
     setInterval(()=>{
@@ -8286,7 +8462,7 @@ function vFriends(){
    <div class="row2" style="gap:8px;margin-top:10px"><button class="btn sm" data-fr="sharecode" ${code?'':'disabled'}>Share code</button><button class="btn sm ghost" data-fr="copycode" ${code?'':'disabled'}>Copy</button></div>
    <label class="fr-sw"><input type="checkbox" data-fr="showpct" ${L.share!==false?'checked':''}><span>Let friends see my progress and streak</span></label></section>`;
   h+=`<section class="card"><div class="eyebrow">Add a friend</div><div class="fr-in" style="margin-top:10px"><input id="frCode" maxlength="9" placeholder="Their code, e.g. K7Q2-M9XP" autocomplete="off" autocapitalize="characters"><button class="btn" data-fr="add">Send</button></div></section>`;
-  if(d.inc.length)h+=`<section class="card"><div class="eyebrow">Requests for you</div>${d.inc.map(r=>`<div class="fr-row"><div class="fr-av">${esc((r.fromName||'?').slice(0,1).toUpperCase())}</div><div class="grow"><b>${esc(r.fromName||'Someone')}</b><div class="mu sm">wants to be friends</div></div><button class="btn sm" data-fr="accept" data-id="${esc(r._id)}">Accept</button><button class="btn sm ghost" data-fr="decline" data-id="${esc(r._id)}">Decline</button></div>`).join('')}</section>`;
+  if(d.inc.length)h+=`<section class="card"><div class="eyebrow">Requests for you</div>${d.inc.map(r=>`<div class="fr-row"><div class="fr-av">${esc((r.fromName||'?').slice(0,1).toUpperCase())}</div><div class="grow"><b>${esc(r.fromName||'Someone')}</b><div class="mu sm">wants to be friends</div></div><button class="btn sm" data-fr="accept" data-id="${esc(r._id)}">Accept</button><button class="btn sm ghost" data-fr="decline" data-id="${esc(r._id)}">Decline</button><button class="btn sm ghost" data-fr="block" data-u="${esc(r.from)}" data-id="${esc(r._id)}" data-n="${esc(r.fromName||'')}">Block</button></div>`).join('')}</section>`;
   if(d.out.length)h+=`<section class="card"><div class="eyebrow">Sent</div>${d.out.map(r=>`<div class="fr-row"><div class="fr-av">${esc((r.toName||'?').slice(0,1).toUpperCase())}</div><div class="grow"><b>${esc(r.toName||'Pending')}</b><div class="mu sm">waiting for them to accept</div></div><button class="btn sm ghost" data-fr="cancel" data-id="${esc(r._id)}">Cancel</button></div>`).join('')}</section>`;
   h+=`<section class="card"><div class="eyebrow">Friends${d.friends.length?' · '+d.friends.length:''}</div>`;
   if(!d.loaded)h+='<p class="sm mu" style="margin-top:8px">Loading…</p>';
@@ -8295,9 +8471,10 @@ function vFriends(){
     const stt=f.st==='focus'&&on?'Focusing now':on?'Online':(f.seen?'Seen '+frAgo(f.seen):'Not seen yet');
     return `<div class="fr-fr"><div class="fr-row"><div class="fr-av">${f.pic?`<img alt="" src="${esc(f.pic)}">`:esc((f.name||'?').slice(0,1).toUpperCase())}<i class="fr-dot ${on?(f.st==='focus'?'f':'on'):''}"></i></div><div class="grow"><b>${esc(f.name||'Friend')}</b> <span class="mu sm">Lv ${esc(f.lv==null?'-':f.lv)}${f.streak>=0&&f.streak!=null?' · '+f.streak+' day streak':''}</span><div class="mu sm">${esc(stt)}</div></div><button class="btn sm" data-fr="chat" data-id="${esc(f.uid)}">Chat${un?' · '+un:''}</button></div>
      ${pc!=null?`<div class="fr-bar"><i style="width:${Math.max(0,Math.min(100,pc))}%"></i></div><div class="mu sm">Today ${pc}%</div>`:'<div class="mu sm">Progress hidden</div>'}
-     <div class="row2" style="gap:8px;margin-top:8px"><button class="btn sm ghost" data-fr="nudgef" data-id="${esc(f.uid)}">Nudge</button><button class="btn sm ghost" data-fr="unfriend" data-id="${esc(f.rid)}" data-n="${esc(f.name||'')}">Remove</button></div></div>`}).join('');
+     <div class="row2" style="gap:8px;margin-top:8px"><button class="btn sm ghost" data-fr="nudgef" data-id="${esc(f.uid)}">Nudge</button><button class="btn sm ghost" data-fr="unfriend" data-id="${esc(f.rid)}" data-n="${esc(f.name||'')}">Remove</button><button class="btn sm ghost" data-fr="block" data-u="${esc(f.uid)}" data-id="${esc(f.rid)}" data-n="${esc(f.name||'')}">Block</button></div></div>`}).join('');
   h+='</section>';
-  h+=`<section class="card"><div class="eyebrow">Firebase rules for Friends</div><p class="sm mu" style="margin-top:8px">Friends needs these rules. Open Firebase, Firestore Database, Rules, replace everything with this text and press Publish. They also keep your Sync working.</p><button class="btn sm ghost" style="margin-top:10px" data-act="copy" data-text="rules">Copy rules</button></section></div>`;
+  if((d.blocked||[]).length)h+=`<section class="card"><div class="eyebrow">Blocked</div>${d.blocked.map(b=>`<div class="fr-row"><div class="fr-av">${esc((b.name||'?').slice(0,1).toUpperCase())}</div><div class="grow"><b>${esc(b.name||'Blocked person')}</b><div class="mu sm">cannot send you requests</div></div><button class="btn sm ghost" data-fr="unblock" data-id="${esc(b._id)}">Unblock</button></div>`).join('')}</section>`;
+  if(!Auth.on())h+=`<section class="card"><div class="eyebrow">Firebase rules for Friends</div><p class="sm mu" style="margin-top:8px">Friends needs these rules. Open Firebase, Firestore Database, Rules, replace everything with this text and press Publish. They also keep your Sync working.</p><button class="btn sm ghost" style="margin-top:10px" data-act="copy" data-text="rules">Copy rules</button></section></div>`;
   return h}
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-fr]');if(!t)return;const a=t.dataset.fr;
@@ -8309,6 +8486,8 @@ document.addEventListener('click',e=>{
   else if(a==='accept')Fr.accept(t.dataset.id);
   else if(a==='decline')Fr.drop(t.dataset.id,'Declined');
   else if(a==='cancel')Fr.drop(t.dataset.id,'Request cancelled');
+  else if(a==='block'){const n=t.dataset.n||'this person';if(confirm('Block '+n+'? They are removed from your friends and cannot contact you again.')){const rp=confirm('Also report '+n+' to the developer for abuse or harassment?');Fr.block(t.dataset.u,t.dataset.id,n,rp)}}
+  else if(a==='unblock')Fr.unblock(t.dataset.id);
   else if(a==='unfriend'){if(confirm('Remove '+(t.dataset.n||'this friend')+'?'))Fr.drop(t.dataset.id,'Friend removed')}
   else if(a==='chat')Fr.open(t.dataset.id);
   else if(a==='nudgef'){Fr.chatWith=t.dataset.id;Fr.sendMsg('nudge','nudge').then(()=>{Fr.chatWith='';toast('Nudge sent')})}
@@ -8347,6 +8526,7 @@ const SecHand={last:-1,ang:0,raf:0,
 };
 
 function vSync(){
+  if(Auth.on())return vSyncAcct();
   const hasCfg=!!Sync.conf;
   return `<div class="stagger">
   <section class="card"><div class="eyebrow">Status</div>
@@ -8414,8 +8594,19 @@ const Guard={exiting:false,asking:false,
   }
 };
 
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-auth]');if(!t)return;const a=t.dataset.auth;
+  if(a==='google')Auth.signIn();
+  else if(a==='fresh'||a==='keep'){const r=Auth._ask;Auth._ask=null;if(r)r(a)}
+  else if(a==='out'){if(confirm('Sign out? Your planner stays on this device and in your cloud space. Sign in again to keep syncing.'))Auth.out()}
+  else if(a==='del'){
+    if(!t.dataset.armed){t.dataset.armed='1';t.dataset.was=t.textContent;t.textContent='Tap again to delete everything';setTimeout(()=>{if(t.isConnected&&t.dataset.armed){delete t.dataset.armed;t.textContent=t.dataset.was}},5000);return}
+    delete t.dataset.armed;t.disabled=true;
+    Auth.deleteAll().then(()=>{toast('Account deleted');setTimeout(()=>location.reload(),700)}).catch(err=>{t.disabled=false;t.textContent=t.dataset.was||'Delete';toast(err&&err.message==='other account'?'Please choose the same Google account.':(err&&err.status===400&&/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(err.body||'')?'Please sign in again and retry.':'Could not delete everything. Check your connection and try again.'))})}
+});
+
 /* ---------- boot ---------- */
-load();
+load();Auth.boot();
 vd=sod(new Date());
 const start=(location.hash||'').replace('#','');
 cur=VIEWS[start]?start:'day';
