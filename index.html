@@ -2496,7 +2496,7 @@ function vEdit0(){
     ${holdSettings()}
     ${statusSettings()}
     ${widgetSettings()}
-    <section class="card"><div class="eyebrow" style="margin-bottom:10px">App version</div><div class="setrow"><div><b>${APP_VER}</b><div class="sm mu" style="margin-top:4px">The app checks for updates by itself.</div></div><button class="btn sm" data-x="updchk">Check now</button></div></section>
+    <section class="card"><div class="eyebrow" style="margin-bottom:10px">App version</div><div class="setrow"><div><b>${APP_VER}</b><div class="sm mu" style="margin-top:4px">${PLAY?'Updates come from Google Play.':'The app checks for updates by itself.'}</div></div>${PLAY?'':'<button class="btn sm" data-x="updchk">Check now</button>'}</div></section>
     <section class="card"><div class="eyebrow" style="margin-bottom:10px">Diary</div><div class="setrow"><div><b>Diary passcode</b><div class="sm mu" style="margin-top:4px">4-digit code asked every time the diary opens.</div></div><button class="btn sm" data-x="dpass">${ic('lock')}${S.diary.pin?'Change Diary Passcode':'Set Diary Passcode'}</button></div></section>
     <section class="card"><div class="eyebrow" style="margin-bottom:10px">Background</div>
      <div class="fld"><label>Applies to</label><select data-f="bgtarget" aria-label="Background target"><option value="all" ${bgTarget==='all'?'selected':''}>All sections</option>${Object.keys(VIEWS).map(k=>`<option value="${k}" ${bgTarget===k?'selected':''}>${esc(VIEWS[k].t)}</option>`).join('')}</select></div>
@@ -3272,7 +3272,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612150305',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612150312',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -8631,7 +8631,7 @@ Snd.clink=function(){
     if(Modal.isOpen()||document.getElementById('lo')||document.getElementById('rcpt')||(typeof Flock!=='undefined'&&Flock.open))return;
     S.rpShown=k;save();openReport(0)}catch(_){}}
   setTimeout(sundayAuto,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(sundayAuto,600)});
-  Guard.init();Updater.start();Sleep.start();Tags.apply();WB.start();
+  Guard.init();if(!PLAY)Updater.start();Sleep.start();Tags.apply();WB.start();
 try{const A=Guard.app();if(A)A.addListener('appStateChange',s=>{if(!s.isActive)Diary.lock()})}catch(e){}
 Notif.check();Notif.plan();
 setInterval(()=>Notif.check(),15000);
