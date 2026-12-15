@@ -3272,7 +3272,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612150312',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612150947',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -8164,7 +8164,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
     $$('[data-syncdot]').forEach(e=>{e.dataset.s=st});
     const nv=$('#drawer .nav[data-go=sync] small');if(nv)nv.textContent=st==='ok'?'on':'';
   },
-  start(){clearInterval(this.pollT);this.pollT=setInterval(()=>{if(!document.hidden)this.run()},5000);this.run()},
+  start(){clearInterval(this.pollT);this.pollT=setInterval(()=>{if(!document.hidden)this.run()},Auth.on()?20000:5000);this.run()},
   stop(){clearInterval(this.pollT);clearTimeout(this.pushT);this.pollT=null;this.set('off','Disconnected. Your data stays on this device.')},
   dirty(){if(!this.ready())return;clearTimeout(this.pushT);this.pushT=setTimeout(()=>this.run(),700)},
   async get(){
