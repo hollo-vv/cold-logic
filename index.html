@@ -1460,6 +1460,23 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .att-bar u{position:absolute;left:85%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.4);text-decoration:none}
 .ab-row{padding:10px 0;border-top:1px solid var(--line)}.ab-row.bad{outline:1px solid #ff6b6b;border-radius:10px}.ab-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ab-i{display:flex;gap:10px}.ab-i label{flex:1;font-size:12px;color:var(--mu)}.ab-i input{display:block;width:100%;margin-top:4px}.att-base{max-height:55vh;overflow:auto}
 .att-ok{color:#34d399}.att-bad{color:#ff6b6b}
+/* ===== v49: plan bunks ===== */
+.bk-head{position:sticky;top:-20px;z-index:3;margin:-20px -20px 12px;padding:20px 20px 12px;background:#171722;border-bottom:1px solid var(--line)}
+.bk-head h3{margin-bottom:4px}.bk-sum{font-size:14px;min-height:20px}
+.bk-res{margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.bk-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.bk-res .eyebrow+.bk-row{margin-top:6px;padding-top:0;border-top:0}
+.bk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px}.bk-arr{color:var(--mu)}
+.bk-name{min-width:0;display:flex;flex-direction:column;gap:1px}.bk-name b{font-size:15px}.bk-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-pct{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}.bk-pct b{font-size:18px}
+.bk-day{margin-top:18px}.bk-dh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bk-chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 8px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;font-size:13px}
+.bk-chip b{font-weight:700}.bk-chip span{color:var(--mu);font-size:12px}
+.bk-chip.on{background:rgba(255,107,107,.16);border-color:rgba(255,107,107,.6)}
+.bk-chip.on b{text-decoration:line-through;text-decoration-thickness:2px}
+.bk-chip:disabled{opacity:.45}
+.bk-note{margin-top:8px;color:#ff9a9a}.bk-line{margin-top:12px}
 .fr-code{margin-top:8px;font:700 30px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:#c9ccff}
 .fr-sw{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13px;color:var(--mu)}
 .fr-in{display:flex;gap:8px}.fr-in input{flex:1;min-width:0}
@@ -2303,10 +2320,98 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 function attAdvice(p,t,u,ty){if(!t)return'';u=u>0?u:1;const m=ATT_MIN/100,r=p/t,nm=n=>{const b=ty?String(TYPE_NAMES[ty]||ty).toLowerCase():'class';return b+(n>1?(/s$/.test(b)?'es':'s'):'')};
  if(r>=m-1e-9){const n=Math.floor((p/m-t)/u+1e-9);return n>0?'You can miss '+n+' more '+nm(n)+' and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}
  const n=Math.ceil((m*t-p)/(u*(1-m))-1e-9);return'Attend '+n+' '+nm(n)+' in a row to reach '+ATT_MIN+'%'}
+/* ===== v49: plan bunks ===== */
+const BUNK_DAYS=21;
+const bunkMarked=k=>S.att[k]==='p'||S.att[k]==='a';
+const bunkOn=k=>!!(S.bunks&&S.bunks[k]);
+const bkPct=x=>(Math.floor(x*1000+1e-6)/10).toFixed(1)+'%';
+const bkDay=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+function bunkDays(){
+  const out=[],t0=sod(new Date());
+  for(let i=0;i<BUNK_DAYS;i++){
+    const d=new Date(t0);d.setDate(d.getDate()+i);if(d.getDay()===0)continue;
+    const cl=[];
+    Object.keys(GROUPS).forEach(g=>{withDate(d,()=>entriesFor(d.getDay(),GROUPS[g])).forEach(x=>cl.push({g:g,c:x.c,t:x.t,key:attKey(d,g,x.c,x.t)}))});
+    if(cl.length)out.push({d:d,iso:iso(d),cl:cl});
+  }
+  return out;
+}
+function bunkPlan(){const t=iso(new Date()),o={};Object.keys(S.bunks||{}).forEach(k=>{if(S.bunks[k]&&k.split('|')[0]>=t&&!bunkMarked(k))o[k]=1});return o}
+function bunkSim(plan){
+  const W=attW(),base=attSubj(),sub={};
+  Object.keys(base).forEach(c=>{const o=base[c];sub[c]={c:c,p:o.p,t:o.t,u:o.u,uty:o.uty,p0:o.p,t0:o.t,skip:0,held:0}});
+  const days=bunkDays(),has={};
+  days.forEach(D=>D.cl.forEach(x=>{if(plan[x.key])has[x.key]=D.iso}));
+  const ks=Object.keys(has);
+  if(!ks.length)return{rows:[],last:'',n:0};
+  const last=ks.map(k=>has[k]).sort().pop();
+  days.forEach(D=>{if(D.iso>last)return;D.cl.forEach(x=>{
+    if(bunkMarked(x.key))return;
+    const u=(W[x.t]||100)/100,o=sub[x.c]||(sub[x.c]={c:x.c,p:0,t:0,u:0,uty:'',p0:0,t0:0,skip:0,held:0});
+    if(u>o.u){o.u=u;o.uty=x.t}
+    o.t+=u;o.held++;
+    if(plan[x.key])o.skip++;else o.p+=u;
+  })});
+  const rows=Object.keys(sub).map(c=>sub[c]).filter(o=>o.skip>0).map(o=>Object.assign(o,{hist:o.t0>0,now:o.t0>0?o.p0/o.t0:null,after:o.t>0?o.p/o.t:null}))
+    .sort((a,b)=>(a.after==null?9:a.after)-(b.after==null?9:b.after));
+  return{rows:rows,last:last,n:ks.length};
+}
+const bunkBad=r=>r.hist&&r.after!=null&&r.after<ATT_MIN/100-1e-9;
+function bunkSummary(sim){
+  if(!sim.n)return'<span class="mu sm">Tick the classes you plan to skip</span>';
+  const bad=sim.rows.filter(bunkBad).length;
+  return`<b>${sim.n} class${sim.n>1?'es':''} planned</b> <span class="mu sm">· ${bad?`<span class="att-bad">${bad} subject${bad>1?'s':''} below ${ATT_MIN}%</span>`:'every subject stays above '+ATT_MIN+'%'}</span>`}
+function bunkRes(sim){
+  if(!sim.n)return'';
+  return`<div class="bk-res"><div class="eyebrow">After ${esc(bkDay(new Date(sim.last+'T00:00:00')))}, if you attend everything else</div>`+sim.rows.map(o=>{
+    if(!o.hist)return`<div class="bk-row"><div class="bk-top"><div class="bk-name"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span></div></div><div class="mu sm">Skipping ${o.skip} of ${o.held} class${o.held>1?'es':''}. Add this subject's classes before today to see the effect.</div></div>`;
+    const bad=bunkBad(o);
+    return`<div class="bk-row ${bad?'bad':'ok'}"><div class="bk-top"><div class="bk-name"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span></div><div class="bk-pct"><span class="mu sm">${bkPct(o.now)}</span><span class="bk-arr">→</span><b class="${bad?'att-bad':'att-ok'}">${bkPct(o.after)}</b></div></div><div class="mu sm">Skipping ${o.skip} of ${o.held} class${o.held>1?'es':''} · ${esc(attAdvice(o.p,o.t,o.u,o.uty))}</div></div>`}).join('')+`</div>`}
+function bunkDaysHtml(){
+  const days=bunkDays(),t=iso(new Date());
+  if(!days.length)return'<p class="mu sm" style="margin-top:12px">No classes in the next '+BUNK_DAYS+' days.</p>';
+  return days.map(D=>{
+    const free=D.cl.filter(x=>!bunkMarked(x.key)),allOn=free.length>0&&free.every(x=>bunkOn(x.key));
+    return`<div class="bk-day"><div class="bk-dh"><b>${D.iso===t?'Today':esc(bkDay(D.d))}</b><span class="mu sm">${D.cl.length} class${D.cl.length>1?'es':''}</span><span class="grow"></span>${free.length?`<button type="button" class="btn sm ghost" data-bunk-day="${D.iso}">${allOn?'Clear day':'Skip day'}</button>`:''}</div><div class="bk-chips">`
+     +D.cl.map(x=>{const on=bunkOn(x.key)&&!bunkMarked(x.key),mk=bunkMarked(x.key),tm=itemTimes({kind:x.g})[0];
+       return`<button type="button" class="bk-chip${on?' on':''}" data-bunk-k="${esc(x.key)}" aria-pressed="${on}"${mk?' disabled':''}><i class="ty ${esc(x.t)}" style="font-style:normal">${esc(x.t)}</i><b>${esc(x.c)}</b><span>${fmtT(tm)}${mk?' · marked':''}</span></button>`}).join('')+`</div></div>`}).join('')}
+function bunkPaint(){
+  const sim=bunkSim(bunkPlan()),a=document.getElementById('bkSum'),b=document.getElementById('bkRes'),c=document.getElementById('bkDays');
+  if(a)a.innerHTML=bunkSummary(sim);if(b)b.innerHTML=bunkRes(sim);if(c)c.innerHTML=bunkDaysHtml();
+}
+function bunkOpen(){
+  S.bunks=bunkPlan();
+  const hist=Object.keys(attSubj()).length>0;
+  Modal.open(`<div class="bk-head"><h3>Plan bunks</h3><div id="bkSum" class="bk-sum"></div></div>
+   <p class="mu sm">Tick the classes you want to skip. Each subject shows its attendance after your last skipped class, assuming you attend every other class.</p>
+   ${hist?'':`<p class="sm" style="margin-top:10px">Add how many classes were held and attended so far, or these numbers will not mean much. <button class="btn sm ghost" data-attbase style="margin-left:6px">Add classes before today</button></p>`}
+   <div id="bkRes"></div><div id="bkDays"></div>
+   <div class="mact"><button class="btn ghost" data-bunk-clear>Clear plan</button><button class="btn" data-m="1">Done</button></div>`,{cls:'wide',onClose:()=>render(true)});
+  bunkPaint();
+}
+function bunkLine(){
+  const pl=bunkPlan(),n=Object.keys(pl).length;if(!n)return'';
+  const bad=bunkSim(pl).rows.filter(bunkBad).length;
+  return`<p class="sm bk-line"><b>Bunk plan:</b> ${n} class${n>1?'es':''} · ${bad?`<span class="att-bad">${bad} subject${bad>1?'s':''} would drop below ${ATT_MIN}%</span>`:'every subject stays above '+ATT_MIN+'%'}</p>`}
+function attRow(g,c,t){
+  const k=attKey(sod(vd),g,c,t),pl=(bunkOn(k)&&!bunkMarked(k))?'<div class="mu sm bk-note">Planned bunk</div>':'';
+  return attRow0(g,c,t)+pl}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-bunk],[data-bunk-k],[data-bunk-day],[data-bunk-clear]');if(!t)return;
+  if(t.matches('[data-bunk]')){bunkOpen();return}
+  if(!document.getElementById('bkDays'))return;
+  S.bunks=bunkPlan();
+  if(t.matches('[data-bunk-k]')){const k=t.dataset.bunkK;if(bunkMarked(k))return;if(S.bunks[k])delete S.bunks[k];else S.bunks[k]=1}
+  else if(t.matches('[data-bunk-day]')){
+    const D=bunkDays().find(x=>x.iso===t.dataset.bunkDay);if(!D)return;
+    const free=D.cl.filter(x=>!bunkMarked(x.key)),all=free.every(x=>S.bunks[x.key]);
+    free.forEach(x=>{if(all)delete S.bunks[x.key];else S.bunks[x.key]=1})}
+  else S.bunks={};
+  save();bunkPaint()});
 function attCard(){const m=attSubj(),ks=Object.keys(m);if(!ks.length)return`<section class="card att-sum"><div class="eyebrow">Attendance</div><p class="mu sm" style="margin-top:6px">Tap Present or Absent under any class. Each subject is tracked on its own against the ${ATT_MIN}% rule.</p><button class="btn sm ghost" data-attbase style="margin-top:10px">Add classes before today</button></section>`;
  const pc=x=>Math.round(x*100),ok=ks.filter(c=>m[c].t>0&&m[c].p/m[c].t>=ATT_MIN/100-1e-9).length,low=ks.map(c=>m[c]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t);
- return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance · each subject on its own</div><div class="h2">${ok} of ${ks.length} <span style="font-size:.5em;font-weight:500">subjects at ${ATT_MIN}%+</span></div><p class="mu sm">${low.length?'Needs attention: '+low.slice(0,3).map(o=>esc(o.c)+' '+pc(o.p/o.t)+'%').join(' · '):'Every subject is above '+ATT_MIN+'%'}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100-1e-9;return`<div class="att-row"><div class="att-top"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.rp}/${o.rt} · ${attAdvice(o.p,o.t,o.u,o.uty)}</div>${o.parts.length>1||o.parts[0].ty?`<div class="mu sm" style="margin-top:2px;opacity:.8">${o.parts.sort((a,b)=>a.ty<b.ty?-1:1).map(x=>(x.ty?(TYPE_NAMES[x.ty]||x.ty)+' ':'')+x.p+'/'+x.t).join(' · ')}</div>`:''}</div>`}).join('')+`<button class="btn sm ghost" data-attbase style="margin-top:14px">Edit classes before today</button></section>`}
-function attRow(g,c,t){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c,t),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
+ return`<section class="card att-sum"><div class="row2"><div class="grow"><div class="eyebrow">Attendance · each subject on its own</div><div class="h2">${ok} of ${ks.length} <span style="font-size:.5em;font-weight:500">subjects at ${ATT_MIN}%+</span></div><p class="mu sm">${low.length?'Needs attention: '+low.slice(0,3).map(o=>esc(o.c)+' '+pc(o.p/o.t)+'%').join(' · '):'Every subject is above '+ATT_MIN+'%'}</p></div></div>`+ks.sort().map(c=>{const o=m[c],r=o.p/o.t,bad=r<ATT_MIN/100-1e-9;return`<div class="att-row"><div class="att-top"><b>${esc(o.c)}</b><span class="mu sm">${esc(cname(o.c))}</span><span class="grow"></span><b class="${bad?'att-bad':'att-ok'}">${pc(r)}%</b></div><div class="att-bar"><i style="width:${pc(r)}%" class="${bad?'bad':''}"></i><u></u></div><div class="mu sm">${o.rp}/${o.rt} · ${attAdvice(o.p,o.t,o.u,o.uty)}</div>${o.parts.length>1||o.parts[0].ty?`<div class="mu sm" style="margin-top:2px;opacity:.8">${o.parts.sort((a,b)=>a.ty<b.ty?-1:1).map(x=>(x.ty?(TYPE_NAMES[x.ty]||x.ty)+' ':'')+x.p+'/'+x.t).join(' · ')}</div>`:''}</div>`}).join('')+`${bunkLine()}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn sm" data-bunk>Plan bunks</button><button class="btn sm ghost" data-attbase>Edit classes before today</button></div></section>`}
+function attRow0(g,c,t){const dd=sod(vd);if(dd>sod(new Date()))return'';const k=attKey(dd,g,c,t),v=S.att[k];return`<div class="att"><button type="button" class="${v==='p'?'on p':''}" data-act="att" data-k="${esc(k)}" data-v="p" aria-pressed="${v==='p'}">Present</button><button type="button" class="${v==='a'?'on a':''}" data-act="att" data-k="${esc(k)}" data-v="a" aria-pressed="${v==='a'}">Absent</button></div>`}
 function vAcad(){
   const wd=vd.getDay();let h=dateNav()+`<div class="stagger">`;h+=focusCard();
   if(!S.notify&&Notif.supported&&Notif.perm()!=='denied')h+=`<section class="card banner"><div class="grow"><b>Class reminders</b><p class="mu sm">Get a notification 30 minutes before each class.</p></div><button class="btn sm" data-act="notif">${ic('bell')}Turn on</button></section>`;
@@ -3273,7 +3378,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612160532',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612160552',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
