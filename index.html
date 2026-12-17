@@ -3404,7 +3404,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612170344',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612170348',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6898,10 +6898,10 @@ const SoundLab={
     for(let i=0;i<F;i++){const w=i/F,a=Math.cos(w*1.5707963),b=Math.sin(w*1.5707963);y[i]=x[i]*b+x[L+i]*a}
     return y;
   },
-  brown(sr){const N=1<<17;return [this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22),this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22)]},
-  white(sr){const N=1<<17,m=f=>this.lp(f,13000,2);return [this.norm(this.noise(N,sr,m),.22),this.norm(this.noise(N,sr,m),.22)]},
+  brown(sr){const N=1<<19;return [this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22),this.norm(this.noise(N,sr,f=>1/Math.max(f,25)),.22)]},
+  white(sr){const N=1<<19,m=f=>this.lp(f,13000,2);return [this.norm(this.noise(N,sr,m),.22),this.norm(this.noise(N,sr,m),.22)]},
   gray(sr){
-    const N=1<<17,m=f=>f<25?0:Math.min(20,1/this.aw(f))*this.lp(f,15000,4);
+    const N=1<<19,m=f=>f<25?0:Math.min(20,1/this.aw(f))*this.lp(f,15000,4);
     return [this.norm(this.noise(N,sr,m),.22),this.norm(this.noise(N,sr,m),.22)];
   },
   rain(sr){
@@ -7025,17 +7025,17 @@ const Snd={cur:null,nodes:[],timers:[],master:null,cache:{},
   synthBuf(kind,cb){
     const c=AC,hit=this.cache[kind];if(hit)return cb(hit);
     const k0=kind==='storm'?'rain':kind;
-    const sr=this.SR[kind],mk=ch=>{let pk=0;for(const x of ch)for(let k=0;k<x.length;k++)pk=Math.max(pk,Math.abs(x[k]));const g=pk>.85?.85/pk:1,b=c.createBuffer(2,ch[0].length,sr);for(let i=0;i<2;i++){const d=b.getChannelData(i),x=ch[i];for(let k=0;k<x.length;k++)d[k]=x[k]*g}return this.cache[kind]=b};
+    const sr=({white:1,brown:1,gray:1}[kind]&&c.sampleRate)||this.SR[kind],mk=ch=>{let pk=0;for(const x of ch)for(let k=0;k<x.length;k++)pk=Math.max(pk,Math.abs(x[k]));const g=pk>.6?.6/pk:1,b=c.createBuffer(2,ch[0].length,sr);for(let i=0;i<2;i++){const d=b.getChannelData(i),x=ch[i];for(let k=0;k<x.length;k++)d[k]=x[k]*g}return this.cache[kind]=b};
     if(k0==='cafe')SoundLab.cafe(sr,ch=>cb(mk(ch)));else cb(mk(SoundLab[k0](sr)));
   },
   play(kind){
     this.stop();const c=ac();if(!c)return;this.cur=kind;
-    const m=this.master=c.createGain();m.gain.value=0;m.connect(c.destination);m.gain.linearRampToValueAtTime(S.vol,c.currentTime+1.2);
+    const m=this.master=c.createGain();m.gain.value=0;const lim=c.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=10;lim.ratio.value=14;lim.attack.value=.003;lim.release.value=.15;m.connect(lim).connect(c.destination);this.nodes.push(m,lim);m.gain.linearRampToValueAtTime(S.vol,c.currentTime+1.2);
     this.buf(kind,b=>{
       if(this.master!==m)return;
       const s=c.createBufferSource();s.buffer=b;s.loop=true;
       const real=!!this.realOk[kind];
-      const g=this.gain(real?{rain:.85,storm:.7,forest:1,cafe:1}[kind]:({white:.55,brown:.9,gray:.6,rain:.9,storm:.8,forest:1.5,cafe:1}[kind]||.6));s.connect(g).connect(m);s.start(0,Math.random()*b.duration);this.nodes.push(s);
+      const g=this.gain(real?{rain:.85,storm:.7,forest:1,cafe:1}[kind]:({white:.55,brown:.9,gray:.6,rain:.9,storm:.8,forest:1,cafe:1}[kind]||.6));s.connect(g).connect(m);s.start(0,Math.random()*b.duration);this.nodes.push(s);
       if(kind==='forest'&&!real)this.every(2500,8000,()=>this.bird());
       if(kind==='cafe'&&!real){this.every(1500,5500,()=>this.clink());this.every(22000,45000,()=>this.steam())}
       if(kind==='storm'){this.timers.push(setTimeout(()=>{if(this.master===m)this.thunder()},3500+Math.random()*3000));this.every(11000,30000,()=>this.thunder())}
