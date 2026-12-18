@@ -1521,6 +1521,16 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .flcr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:14px;border:1px solid var(--line2);font-size:13px;color:var(--mu)}
 .flcol{width:40px;height:30px;padding:0;border:0;border-radius:9px;background:none;flex:none}
 .flrl{display:flex;justify-content:space-between;font-size:13px}.flrl b{color:var(--fg,#fff)}
+.edsearch{width:100%;padding:13px 16px;border-radius:16px;border:1px solid var(--line2);background:rgba(19,19,27,.6);color:inherit;font-size:15px;margin:2px 0 14px}
+.edgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edtile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:140px;margin:0;color:inherit;cursor:pointer}
+.edtile[hidden]{display:none}
+.edtile b{font-size:16px;margin-top:6px}
+.edtile .sm{line-height:1.35}
+.edtile:active{transform:scale(.97)}
+.edhead{display:flex;align-items:center;gap:14px;margin:2px 0 16px}
+.edback{width:44px;height:44px;border-radius:15px;border:1px solid var(--line2);display:grid;place-items:center;flex:none;background:rgba(19,19,27,.6);color:inherit}
+.edt{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
 .flpre i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid}
 .fr-code{margin-top:8px;font:700 30px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:#c9ccff}
 .fr-sw{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13px;color:var(--mu)}
@@ -2630,8 +2640,8 @@ function vExams(){
   return h;
 }
 
-let etab='gen',eday=1,ewday=1,bgTarget='all';
-function openEdit(tab,day){etab=tab;if(tab==='tt'&&day)eday=day>=1&&day<=6?+day:1;if(tab==='wk'&&day!==''&&day!=null)ewday=+day;go('edit')}
+let etab='home',eday=1,ewday=1,bgTarget='all',EDIT_DEEP=false;
+function openEdit(tab,day){EDIT_DEEP=true;etab=tab;if(tab==='tt'&&day)eday=day>=1&&day<=6?+day:1;if(tab==='wk'&&day!==''&&day!=null)ewday=+day;go('edit')}
 /* Settings: put every setting in its own box. Pure html-in, html-out, so nothing is lost: all controls and text are kept in order. */
 function tileize(html){
   if(etab==='tt'||etab==='wk'||etab==='rt')return html;
@@ -2666,30 +2676,62 @@ function tileize(html){
     sec.replaceWith(g)});
   return t.innerHTML}
 function vEdit(){return tileize(vEdit0())}
+
+/* ===== v55: Settings home: eight tiles, each opens its own page ===== */
+const SET_CATS=[
+ ['look','Look & feel','paint','Background, colours, lock screen, visualizer','background colour theme wallpaper focus lock clock font visualizer widget task status gradient glow'],
+ ['sound','Sound & haptics','pink','Sound effects, vibration, focus ticking','sound effects haptics vibration tick ticking speed countdown beep auto-switch pomodoro volume'],
+ ['focus','Focus & sleep','bolt','Wind-down, night mode, hold to finish','sleep wind-down cutoff night mode hold commit deliberate completion'],
+ ['sections','Sections','shield','Money, occasions, progress, attendance','money passcode currency occasions birthday countdown progress goals attendance weights campus erp'],
+ ['alerts','Alerts','occ','Habit and work-out reminders','alerts notifications habit work-out reminder'],
+ ['tt','Timetable & routine','day','Classes, work-out, daily routine','timetable classes work-out exercise routine schedule'],
+ ['vx','VECTOR AI','vec','Your assistant and its key','vector ai assistant groq key'],
+ ['data','Data & account','cloud','Backup, sign-in, passcode, version','backup export import restore passcode diary version update account sign in google widgets']];
+const SET_ACC={look:'#a78bff',sound:'#ff6fb5',focus:'#ffb454',sections:'#5ee6c4',alerts:'#ff7a7a',tt:'#6fb1ff',vx:'#c58bff',data:'#8fd18f'};
+function edHead(){
+  if(etab==='home')return '';
+  const sub=etab==='tt'||etab==='wk'||etab==='rt',c=SET_CATS.find(x=>x[0]===(sub?'tt':etab));
+  return `<div class="edhead"><button class="edback" data-act="etab" data-k="home" aria-label="Back to Settings">${ic('left')}</button><div><div class="eyebrow">Settings</div><div class="edt">${c?c[1]:'Settings'}</div></div></div>${sub?`<div class="seg" role="tablist">${[['tt','Timetable'],['wk','Work-out'],['rt','Routine']].map(([k,n])=>`<button role="tab" class="${etab===k?'on':''}" data-act="etab" data-k="${k}">${n}</button>`).join('')}</div>`:''}`}
+function edHome(){
+  return `<input class="edsearch" type="search" placeholder="Search settings, e.g. tick, font, backup" data-edsearch aria-label="Search settings"><div class="edgrid">${SET_CATS.map(c=>`<button class="card edtile" data-act="etab" data-k="${c[0]}" data-kw="${c[1].toLowerCase()} ${c[3].toLowerCase()} ${c[4]}" style="--acc:${SET_ACC[c[0]]};--acc2:${SET_ACC[c[0]]}"><span class="sech">${ic(c[2])}</span><b>${c[1]}</b><span class="sm mu">${c[3]}</span></button>`).join('')}</div><p class="sm mu edno" hidden style="text-align:center;margin-top:18px">Nothing matches that. Try a shorter word.</p>`}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.dataset.edsearch==null)return;const q=t.value.trim().toLowerCase();let n=0;
+  document.querySelectorAll('.edtile').forEach(b=>{const hit=!q||q.split(/\s+/).every(w=>b.dataset.kw.includes(w));b.hidden=!hit;if(hit)n++});
+  const no=document.querySelector('.edno');if(no)no.hidden=n>0});
+function edCompose(c,G){
+  const g=(...k)=>k.map(x=>G[x]||'').join('');
+  if(c==='look')return g('bg','status')+secSettings(['look','colours'])+vizSettings()+widgetVizSettings();
+  if(c==='sound')return g('sfx','haptics')+secSettings(['focust']);
+  if(c==='focus')return g('sleep','hold');
+  if(c==='alerts')return g('alerts','notifs');
+  if(c==='sections')return secSettings(['money','occ','trend','att','cloud','erp']);
+  if(c==='data')return g('account','diary','ver','widgets');
+  return '';
+}
 function vEdit0(){
-  const tabs=[['gen','General'],['sec','Sections'],['viz','Visualizer'],['vx','VECTOR AI'],['tt','Timetable'],['wk','Work-out'],['rt','Routine'],['data','Backup']];
-  let h=`<div class="seg" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${etab===k?'on':''}" data-act="etab" data-k="${k}">${n}</button>`).join('')}</div><div class="stagger">${['tt','wk','rt'].includes(etab)?'<p class="sm mu" style="margin:0 2px 2px">This is your weekly template: changes here apply every week. To change just one day, tap the pencil on that day in Day, Academics or Work-out.</p>':''}`;
-  if(etab==='gen'){
-    const hp=S.haptic,sf=S.sfx,canV=!!navigator.vibrate;
-    h+=`${accountCard()}${sleepSettings()}
-    ${holdSettings()}
-    ${statusSettings()}
-    ${widgetSettings()}
-    <section class="card"><div class="eyebrow" style="margin-bottom:10px">App version</div><div class="setrow"><div><b>${APP_VER}</b><div class="sm mu" style="margin-top:4px">${PLAY?'Updates come from Google Play.':'The app checks for updates by itself.'}</div></div>${PLAY?'':'<button class="btn sm" data-x="updchk">Check now</button>'}</div></section>
-    <section class="card"><div class="eyebrow" style="margin-bottom:10px">Diary</div><div class="setrow"><div><b>Diary passcode</b><div class="sm mu" style="margin-top:4px">4-digit code asked every time the diary opens.</div></div><button class="btn sm" data-x="dpass">${ic('lock')}${S.diary.pin?'Change Diary Passcode':'Set Diary Passcode'}</button></div></section>
-    <section class="card"><div class="eyebrow" style="margin-bottom:10px">Background</div>
+  if(etab==='gen')etab='home';if(etab==='sec')etab='sections';if(etab==='viz')etab='look';
+  let h=edHead()+`<div class="stagger">${['tt','wk','rt'].includes(etab)?'<p class="sm mu" style="margin:0 2px 2px">This is your weekly template: changes here apply every week. To change just one day, tap the pencil on that day in Day, Academics or Work-out.</p>':''}`;
+  if(etab==='home')return h+edHome()+'</div>';
+  if(['look','sound','focus','alerts','data','sections'].includes(etab)){
+    const G0=h;h='';const hp=S.haptic,sf=S.sfx,canV=!!navigator.vibrate;
+    h+=`<!--P:account-->${accountCard()}<!--P:sleep-->${sleepSettings()}
+    <!--P:hold-->${holdSettings()}
+    <!--P:status-->${statusSettings()}
+    <!--P:widgets-->${widgetSettings()}
+    <!--P:ver--><section class="card"><div class="eyebrow" style="margin-bottom:10px">App version</div><div class="setrow"><div><b>${APP_VER}</b><div class="sm mu" style="margin-top:4px">${PLAY?'Updates come from Google Play.':'The app checks for updates by itself.'}</div></div>${PLAY?'':'<button class="btn sm" data-x="updchk">Check now</button>'}</div></section>
+    <!--P:diary--><section class="card"><div class="eyebrow" style="margin-bottom:10px">Diary</div><div class="setrow"><div><b>Diary passcode</b><div class="sm mu" style="margin-top:4px">4-digit code asked every time the diary opens.</div></div><button class="btn sm" data-x="dpass">${ic('lock')}${S.diary.pin?'Change Diary Passcode':'Set Diary Passcode'}</button></div></section>
+    <!--P:bg--><section class="card"><div class="eyebrow" style="margin-bottom:10px">Background</div>
      <div class="fld"><label>Applies to</label><select data-f="bgtarget" aria-label="Background target"><option value="all" ${bgTarget==='all'?'selected':''}>All sections</option>${Object.keys(VIEWS).map(k=>`<option value="${k}" ${bgTarget===k?'selected':''}>${esc(VIEWS[k].t)}</option>`).join('')}</select></div>
      <div class="row2" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-act="bg">${ic('paint')}Change background</button><button class="btn sm ghost" data-act="bgdef">Back to default</button></div>
      <p class="sm mu" style="margin-top:10px">Colours, gradients or your own image. Backgrounds are saved on this device.</p></section>`;
-    h+=`<section class="card"><div class="setrow"><div><div class="eyebrow">Haptics</div><div class="sm mu" style="margin-top:4px">${canV?'A small vibration when you tick things off':'This device does not support vibration (iPhones and most laptops)'}</div></div><button class="sw ${hp.on?'on':''}" role="switch" aria-checked="${hp.on}" aria-label="Haptics" data-act="sethap"><i></i></button></div>
+    h+=`<!--P:haptics--><section class="card"><div class="setrow"><div><div class="eyebrow">Haptics</div><div class="sm mu" style="margin-top:4px">${canV?'A small vibration when you tick things off':'This device does not support vibration (iPhones and most laptops)'}</div></div><button class="sw ${hp.on?'on':''}" role="switch" aria-checked="${hp.on}" aria-label="Haptics" data-act="sethap"><i></i></button></div>
      ${hp.on?`<div class="seg" style="margin-top:14px">${[['light','Light'],['medium','Medium'],['strong','Strong']].map(([k,n])=>`<button class="${hp.level===k?'on':''}" data-act="hapl" data-k="${k}">${n}</button>`).join('')}</div><button class="btn sm ghost" style="margin-top:10px" data-act="haptest">Test vibration</button>`:''}</section>`;
-    h+=`<section class="card"><div class="setrow"><div><div class="eyebrow">Sound effects</div><div class="sm mu" style="margin-top:4px">Soft clicks, toggles and a chime when you finish a task</div></div><button class="sw ${sf.on?'on':''}" role="switch" aria-checked="${sf.on}" aria-label="Sound effects" data-act="setsfx"><i></i></button></div>
+    h+=`<!--P:sfx--><section class="card"><div class="setrow"><div><div class="eyebrow">Sound effects</div><div class="sm mu" style="margin-top:4px">Soft clicks, toggles and a chime when you finish a task</div></div><button class="sw ${sf.on?'on':''}" role="switch" aria-checked="${sf.on}" aria-label="Sound effects" data-act="setsfx"><i></i></button></div>
      ${sf.on?`<div class="row2" style="margin-top:14px"><span class="sm mu">Volume</span><input type="range" min="0.1" max="1" step="0.05" value="${sf.vol}" data-f="sfxvol" aria-label="Sound effects volume"><button class="btn sm ghost" data-act="sfxtest">Test</button></div>`:''}</section>`;
-    h+=alertCard();
-    h+=notifCard();
+    h+='<!--P:alerts-->'+alertCard();
+    h+='<!--P:notifs-->'+notifCard();
+    const seg=h.split(/<!--P:(\w+)-->/),G={};for(let i=1;i<seg.length;i+=2)G[seg[i]]=seg[i+1];
+    h=G0+edCompose(etab,G);
   }
-  if(etab==='sec'){h+=secSettings()}
-  if(etab==='viz'){h+=`${vizSettings()}${widgetVizSettings()}`}
   if(etab==='vx'){h+=`${Vector.settings()}`}
   if(etab==='tt'){
     h+=`<div class="seg">${[1,2,3,4,5,6].map(d=>`<button class="${eday===d?'on':''}" data-act="eday" data-d="${d}">${D3[d]}</button>`).join('')}</div>`;
@@ -3366,34 +3408,35 @@ function erpApply(){const pl=ERP_PLAN;if(!pl)return;const dTT=$('#erp-do-tt'),dA
   if(doTT||doAT){S.erp={at:new Date().toISOString()};try{updateHist(vd)}catch(_){}save();Notif.later()}
   ERP_PLAN=null;Modal.close();render(true);toast(doTT||doAT?'Synced':'Nothing applied')}
 function erpUndo(){if(!S.erpUndo)return;S.attBase=S.erpUndo.base;delete S.erpUndo;save();Notif.later();render(true);toast('Attendance import undone')}
-function secSettings(){
+function secSettings(keys){
   const m=mny(),o=oc(),pg=pgState(),L=(m.lock&&m.lock.pin)?true:false,bio=!!(m.lock&&m.lock.bio),ns=Object.keys(S.acc||{}).length,sw=(on,x)=>`<button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" ${x}><i></i></button>`,
     head=(i,t,sub,go)=>`<div class="row2" style="align-items:center;gap:12px"><span class="sech">${ic(i)}</span><div class="grow"><b>${t}</b><div class="sm mu">${sub}</div></div>${go?`<button type="button" class="btn sm ghost" data-sx="open" data-v="${go}">Open</button>`:''}</div>`;
-  const pm=S.pomo;let h=`<section class="card hz" style="--acc:#a78bff;--acc2:#ff6fb5"><div class="eyebrow">Your sections</div><div class="exn"><b style="font-size:44px;line-height:1">4</b><span>to tune</span></div><p class="sm">Money, Occasions, Progress and the focus timer. Section colours: ${ns?ns+' customised':'all default'}.</p></section>`;
-  h+=`<section class="card">${head('money','Money','Passcode '+(L?'on':'off')+(bio?' · biometric on':'')+' · '+m.accts.length+' account'+(m.accts.length===1?'':'s'),'money')}
+  const pm=S.pomo;let h=`<!--P:hero--><section class="card hz" style="--acc:#a78bff;--acc2:#ff6fb5"><div class="eyebrow">Your sections</div><div class="exn"><b style="font-size:44px;line-height:1">4</b><span>to tune</span></div><p class="sm">Money, Occasions, Progress and the focus timer. Section colours: ${ns?ns+' customised':'all default'}.</p></section>`;
+  h+=`<!--P:money--><section class="card">${head('money','Money','Passcode '+(L?'on':'off')+(bio?' · biometric on':'')+' · '+m.accts.length+' account'+(m.accts.length===1?'':'s'),'money')}
    <div class="setrow" style="margin-top:14px"><div><b>Hide balances</b><div class="sm mu">Show ••••  until you tap the eye</div></div>${sw(!!m.hide,'data-sx="mhide" aria-label="Hide balances"')}</div>
    <div class="grid2" style="margin-top:14px"><div class="fld"><label>Currency symbol</label><input data-sx-cur maxlength="3" value="${esc(m.cur)}"></div><div class="fld"><label>${PLAY?'Passcode and lock':'Lock and SMS import'}</label><button type="button" class="btn sm ghost" data-sx="open" data-v="money" style="width:100%">Manage in Money</button></div></div></section>`;
-  h+=`<section class="card">${head('occ','Occasions',o.bd.length+' birthday'+(o.bd.length===1?'':'s')+' · '+o.cd.length+' countdown'+(o.cd.length===1?'':'s')+'/count-ups','occ')}
+  h+=`<!--P:occ--><section class="card">${head('occ','Occasions',o.bd.length+' birthday'+(o.bd.length===1?'':'s')+' · '+o.cd.length+' countdown'+(o.cd.length===1?'':'s')+'/count-ups','occ')}
    <div class="setrow" style="margin-top:14px"><div><b>Notifications</b><div class="sm mu">A week before, the evening before, and on the day</div></div>${sw(o.notif!==false,'data-sx="onot" aria-label="Occasion notifications"')}</div>
    <div class="setrow" style="margin-top:14px"><div><b>Birthday reminder</b><div class="sm mu">A message when you open the app on someone's birthday</div></div>${sw(o.rem!==false,'data-sx="orem" aria-label="Birthday reminder"')}</div></section>`;
-  h+=`<section class="card">${head('trend','Progress',pg.goals.length+' goal'+(pg.goals.length===1?'':'s')+' running','progress')}<p class="sm mu" style="margin-top:10px">Goals, the daily receipt, the weekly report and the 90-day tracker live here.</p></section>`;
-  h+=`<section class="card">${head('bolt','Focus timer','Ticking, countdown and auto-switch','')}
+  h+=`<!--P:trend--><section class="card">${head('trend','Progress',pg.goals.length+' goal'+(pg.goals.length===1?'':'s')+' running','progress')}<p class="sm mu" style="margin-top:10px">Goals, the daily receipt, the weekly report and the 90-day tracker live here.</p></section>`;
+  h+=`<!--P:focust--><section class="card">${head('bolt','Focus timer','Ticking, countdown and auto-switch','')}
    <div class="setrow" style="margin-top:14px"><div><b>Clock ticking sound</b><div class="sm mu">While you focus</div></div>${sw(!!pm.tick,'data-act="ptick" aria-label="Ticking sound"')}</div>
    <div class="fld" style="margin-top:14px"><label>Ticking style</label><select data-xc="ptks">${TICKS.map(([k,n])=>`<option value="${k}" ${(pm.tks||'clock')===k?'selected':''}>${n}</option>`).join('')}</select></div>
    <div class="fld" style="margin-top:14px"><label>Tick speed</label><select data-xc="ptkr">${[[0,'Natural (the recording\'s own speed)'],[1,'1 tick per second'],[2,'2 ticks per second'],[3,'3 ticks per second'],[4,'4 ticks per second'],[6,'6 ticks per second']].map(([v,n])=>`<option value="${v}" ${(+pm.tkr||0)===v?'selected':''}>${n}</option>`).join('')}</select><p class="sm mu" style="margin-top:6px">For the four recorded clocks (the ones marked real). The other ticking styles keep their own speed.</p></div>
    <div class="setrow" style="margin-top:14px"><div><b>Final countdown beeps</b><div class="sm mu">A small beep each second for the last 5</div></div>${sw(pm.cd!==false,'data-act="pcd" aria-label="Countdown beeps"')}</div>
    <div class="setrow" style="margin-top:14px"><div><b>Auto-switch sessions</b><div class="sm mu">Focus rolls into the break by itself</div></div>${sw(pm.auto!==false,'data-act="pauto" aria-label="Auto-switch"')}</div></section>`;
-  h+=`<section class="card">${head('paint','Focus Lock look','Colours, clock, visualizer and what shows on the lock screen','')}<div class="flookbox">${flookInner()}</div></section>`;
-  h+=`<section class="card">${head('paint','Section colours',ns?ns+' section'+(ns===1?'':'s')+' customised':'All sections use their default colour','')}<p class="sm mu" style="margin-top:10px">Change a colour with the palette button at the top of any section.</p><button type="button" class="btn sm ghost" data-sx="accreset" style="margin-top:10px" ${ns?'':'disabled'}>Reset all to default</button></section>`;
+  h+=`<!--P:look--><section class="card">${head('paint','Focus Lock look','Colours, clock, visualizer and what shows on the lock screen','')}<div class="flookbox">${flookInner()}</div></section>`;
+  h+=`<!--P:colours--><section class="card">${head('paint','Section colours',ns?ns+' section'+(ns===1?'':'s')+' customised':'All sections use their default colour','')}<p class="sm mu" style="margin-top:10px">Change a colour with the palette button at the top of any section.</p><button type="button" class="btn sm ghost" data-sx="accreset" style="margin-top:10px" ${ns?'':'disabled'}>Reset all to default</button></section>`;
   {const W=attW(),nm={L:'Lecture',T:'Tutorial',P:'Practical',S:'Skill'};
-  h+=`<section class="card">${head('shield','Attendance weights','How each class type counts toward a subject','')}
+  h+=`<!--P:att--><section class="card">${head('shield','Attendance weights','How each class type counts toward a subject','')}
    <div class="grid2" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(nm).map(k=>`<label class="fld"><span class="mu sm">${nm[k]}</span><input type="number" min="1" max="1000" step="1" inputmode="numeric" data-aw="${k}" value="${W[k]}" aria-label="${nm[k]} weight"></label>`).join('')}</div>
    <p class="mu sm" style="margin-top:10px">A subject's percentage is (weight × attended) ÷ (weight × held), added up over its class types. The ${ATT_MIN}% rule is checked on that exact percentage.</p>
    <button class="btn sm ghost" data-sx="awreset" style="margin-top:8px">Reset to 100 · 100 · 50 · 25</button></section>`}
-  if(!PLAY)h+=`<section class="card">${head('cloud','Campus tools','Optional tools for students','')}
+  if(!PLAY)h+=`<!--P:cloud--><section class="card">${head('cloud','Campus tools','Optional tools for students','')}
    <div class="setrow" style="margin-top:14px"><div><b>Show campus tools</b><div class="sm mu">Off by default. Turning it off hides everything again</div></div>${sw(erpOn(),'data-sx="ct" aria-label="Show campus tools"')}</div></section>`;
-  if(erpOn())h+=erpCard(head);
-  return `<div class="stagger secs">${h}</div>`}
+  if(erpOn())h+='<!--P:erp-->'+erpCard(head);
+  const seg=h.split(/<!--P:(\w+)-->/),PP={};for(let i=1;i<seg.length;i+=2)PP[seg[i]]=seg[i+1];
+  return `<div class="stagger secs">${keys?keys.map(k=>PP[k]||'').join(''):h.replace(/<!--P:\w+-->/g,'')}</div>`}
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ecfg]');if(!i||!erpOn())return;ecfgSet({[i.dataset.ecfg]:i.value.trim()})});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-erp]');if(!b||!erpOn())return;e.preventDefault();const a=b.dataset.erp;
   if(a==='login')erpOpenLogin();else if(a==='sync')erpSync();else if(a==='logout')erpLogout();else if(a==='info')erpInfo();else if(a==='undo')erpUndo();
@@ -3453,7 +3496,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612180414',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612180422',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6870,6 +6913,7 @@ function render(soft){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{sync();$$('.meter').forEach(m=>m.style.setProperty('--p',m.dataset.p))}));
 }
 function go(name){
+  if(name==='edit'&&cur!=='edit'&&!EDIT_DEEP)etab='home';EDIT_DEEP=false;
   if(!VIEWS[name])name='day';
   closeDrawer();closePop();
   if(name===cur){render(true);return}
@@ -7401,7 +7445,7 @@ function act(t){
     case 'examedit':examEdit=id;render(true);window.scrollTo({top:0,behavior:'smooth'});break;
     case 'examcancel':examEdit=null;render(true);break;
     case 'examdel':S.exams=S.exams.filter(x=>x.id!==id);if(examEdit===id)examEdit=null;save();render(true);break;
-    case 'etab':etab=t.dataset.k;render(true);break;
+    case 'etab':etab=t.dataset.k;render(true);try{window.scrollTo(0,0)}catch(e){}break;
     case 'eday':eday=+t.dataset.d;render(true);break;
     case 'ewday':ewday=+t.dataset.d;render(true);break;
     case 'addcourse':S.courses.push({c:'',n:''});save();render(true);break;
