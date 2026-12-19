@@ -1484,10 +1484,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 #bh{position:fixed;z-index:33;width:var(--bhw,122px);height:calc(var(--bhw,122px)*.9);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #bh.off,#app.open #bh,#app.pop #bh,#app[data-view=vector] #bh,body:has(input:focus,select:focus,textarea:focus) #bh{display:none}
 #bh .bh-body{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-#bh .bh-svg{width:100%;height:100%;display:block;overflow:visible;animation:bhbob 7s ease-in-out infinite}
-#bh.drag .bh-svg{animation:none}
+#bh .bh-in{position:absolute;inset:0;animation:bhbob 7s ease-in-out infinite}
+#bh .bh-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+#bh .bh-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#bh.drag .bh-in{animation:none}
 #bh.chg .bh-body{transform:scale(1.24);filter:drop-shadow(0 0 16px rgba(255,190,120,.65))}
-#bh.chg .bh-svg{animation:bhchg .16s linear infinite}
+#bh.chg .bh-in{animation:bhchg .16s linear infinite}
 #bh .bh-hit{position:absolute;left:50%;top:47%;width:46%;aspect-ratio:1;min-width:46px;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;margin:0;pointer-events:auto;touch-action:none;cursor:grab;outline:none;-webkit-touch-callout:none}
 #bh.drag .bh-hit{cursor:grabbing}
 .bh-pr{animation:bhbr 4.5s ease-in-out infinite}
@@ -1526,6 +1528,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .bh-act button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:7px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
 .bhprev{display:flex;justify-content:center;margin:0 0 6px}
 .bhprev .bh-svg{width:min(100%,280px);height:auto}
+.bhprev .bh-cv.pv{display:block;width:min(100%,320px);aspect-ratio:10/9;height:auto;border-radius:16px}
 .bhsws{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .bhsw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer}
 .bhsw.on{border-color:#fff;box-shadow:0 0 0 3px rgba(167,139,255,.55)}
@@ -3549,7 +3552,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612190357',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612191047',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6109,6 +6112,119 @@ document.addEventListener('click',e=>{
 },true);
 function flTimePaint(){const el=document.getElementById('flTime');if(el&&flk().time)el.textContent=flTimeText()}
 
+/* ---------- Black hole companion: ray-traced renderer (WebGL) ---------- */
+const BH_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const BH_FS=`precision highp float;
+uniform vec2 u_res;uniform float u_t,u_bright,u_spin,u_zoom,u_pulse,u_incl,u_stars;uniform vec3 u_hot,u_mid,u_cool;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.07+vec2(1.7,9.2);a*=.5;}return s;}
+vec3 pal(float t){t=clamp(t,0.,1.);return t<.5?mix(u_cool,u_mid,t*2.):mix(u_mid,u_hot,(t-.5)*2.);}
+float stars(vec3 d){
+  vec3 q=d*46.;vec3 id=floor(q),f=fract(q);
+  float h=hash(id.xy+id.z*17.3);
+  if(h<.9)return 0.;
+  vec3 c=vec3(hash(id.yz+3.1),hash(id.zx+7.7),hash(id.xy+1.3));
+  float dd=length(f-(.2+.6*c));
+  return smoothstep(.22,0.,dd)*(h-.9)*9.;
+}
+void main(){
+  vec2 p=(gl_FragCoord.xy-vec2(.5*u_res.x,u_res.y*.528))/u_res.x;
+  float D=34.,e=u_incl;
+  vec3 ro=D*vec3(cos(e),sin(e),0.);
+  vec3 fw=normalize(-ro),rt=normalize(cross(fw,vec3(0.,1.,0.))),up=cross(rt,fw);
+  vec3 rd=normalize(fw+(p.x*rt+p.y*up)*(.80/u_zoom));
+  vec3 pos=ro,vel=rd;
+  float h2=dot(cross(pos,vel),cross(pos,vel));
+  vec3 col=vec3(0.);float tr=1.,glow=0.,minr=99.;bool cap=false;
+  for(int i=0;i<150;i++){
+    float r=length(pos);minr=min(minr,r);
+    if(r<1.){cap=true;break;}
+    float dt=clamp(.05*r*r/(r+3.),.05,1.6);
+    vec3 acc=-1.5*h2*pos/(r*r*r*r*r);
+    vel=normalize(vel+acc*dt);
+    vec3 np=pos+vel*dt;
+    glow+=dt*(exp(-abs(r-1.55)*12.)*.3+exp(-abs(r-2.3)*3.)*.006);
+    if(pos.y*np.y<0.){
+      float k=pos.y/(pos.y-np.y);vec3 hp=mix(pos,np,k);float rr=length(hp.xz);
+      if(rr>2.9&&rr<11.){
+        float ang=atan(hp.z,hp.x);
+        float om=u_spin*pow(rr,-1.5)*3.2;
+        float a2=ang-u_t*om;
+        float n1=fbm(vec2(a2*2.2,rr*3.4));
+        float n2=fbm(vec2(a2*7.0+3.3,rr*9.0));
+        float streak=.45+.9*n1+.5*n2;
+        float inner=smoothstep(2.9,3.7,rr),outer=1.-smoothstep(6.5,11.,rr);
+        float I=pow(3./rr,2.1)*inner*outer*streak;
+        vec3 vdir=normalize(vec3(-hp.z,0.,hp.x));
+        float vo=sqrt(.5/(rr-.9));vo=min(vo,.8);
+        float g=1./(sqrt(1.-vo*vo)*(1.+vo*dot(vdir,vel)));
+        g*=sqrt(max(1.-1./rr,.05));
+        float B=pow(g,3.2);
+        float temp=clamp(pow(3./rr,.7)*g*.78,0.,1.1);
+        vec3 c=pal(temp)*I*B*1.55;
+        float al=clamp(I*B*1.5,0.,1.);
+        col+=tr*c;tr*=1.-al*.82;
+      }
+    }
+    pos=np;
+    if(r>45.&&dot(pos,vel)>0.){col+=tr*stars(vel)*vec3(.8,.85,1.)*.55*mix(smoothstep(13.,5.,minr),1.,u_stars);break;}
+  }
+  vec3 gc=pal(.72)*glow*(.9+u_pulse*1.2);
+  if(!cap)col+=gc*tr;
+  col*=u_bright;
+  col=1.-exp(-col*1.05);
+  float a=cap?1.:clamp(max(col.r,max(col.g,col.b))*1.15,0.,1.);
+  a=max(a,max(col.r,max(col.g,col.b)));
+  gl_FragColor=vec4(col,a);
+}`;
+let BH_GLOK=null;
+function bhGLok(){if(BH_GLOK!==null)return BH_GLOK;try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');BH_GLOK=!!g;if(g){const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}}catch(e){BH_GLOK=false}return BH_GLOK}
+class BHGL{
+  constructor(cv,o){
+    this.cv=cv;this.o=o||{};this.p={b:1,s:.6,z:1,u:0,i:.16};this.tg={b:1,s:.6,z:1,u:0,i:.16};this.col=null;this.t=Math.random()*40;this.last=0;this.raf=0;this.dead=false;this.static=!!this.o.static;
+    try{
+      const g=this.g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:!!(o&&o.preview)});
+      if(!g)throw 0;
+      const mk=(t,s)=>{const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(h));return h};
+      const pr=this.pr=g.createProgram();g.attachShader(pr,mk(g.VERTEX_SHADER,BH_VS));g.attachShader(pr,mk(g.FRAGMENT_SHADER,BH_FS));g.linkProgram(pr);
+      if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('link');
+      g.useProgram(pr);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+      const l=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+      this.U={};['u_res','u_t','u_bright','u_spin','u_zoom','u_pulse','u_incl','u_stars','u_hot','u_mid','u_cool'].forEach(k=>this.U[k]=g.getUniformLocation(pr,k));
+      cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.dead=true});
+      this.ok=true;
+    }catch(e){this.ok=false;this.err=e}
+    if(this.ok)this.loop=this.loop.bind(this),this.raf=requestAnimationFrame(this.loop);
+  }
+  setTheme(th){const T=BH_TH[th]||BH_TH.ember;this.col=[T[1],T[2],T[3]].map(a=>a.map(v=>v/255))}
+  setState(st){
+    const m={idle:{b:.5,s:.22,z:.84,u:0},active:{b:1,s:.55,z:1,u:0},focus:{b:.95,s:.6,z:.74,u:0},pulse:{b:1.7,s:1.5,z:1.06,u:1}}[st]||{b:1,s:.55,z:1,u:0};
+    Object.assign(this.tg,m)}
+  resize(cssW,aspect){
+    const dpr=Math.min(window.devicePixelRatio||1,this.o.preview?1.5:1.75),q=this.o.q||1,w=Math.max(40,Math.round(cssW*dpr*q)),h=Math.round(w*(aspect||.9));
+    if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h;if(this.ok)this.g.viewport(0,0,w,h);this.draw()}}
+  draw(){
+    if(!this.ok||this.dead||!this.col)return;const g=this.g,U=this.U,p=this.p;
+    g.uniform2f(U.u_res,this.cv.width,this.cv.height);g.uniform1f(U.u_t,this.t);g.uniform1f(U.u_bright,p.b);g.uniform1f(U.u_spin,p.s);g.uniform1f(U.u_zoom,p.z);g.uniform1f(U.u_pulse,p.u);g.uniform1f(U.u_incl,p.i);g.uniform1f(U.u_stars,this.o.stars?1:0);
+    g.uniform3fv(U.u_hot,this.col[0]);g.uniform3fv(U.u_mid,this.col[1]);g.uniform3fv(U.u_cool,this.col[2]);
+    g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
+  loop(ts){
+    if(!this.cv.isConnected||this.dead){this.stop();return}
+    this.raf=requestAnimationFrame(this.loop);
+    if(document.hidden||this.cv.offsetParent===null)return;
+    if(this.o.preview){const r=this.cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return}
+    if(!this.o.preview&&!window.BH_NOGUARD){const raw=ts-(this.pt||ts);this.pt=ts;
+      if(raw>0&&raw<1000){this.sl=(this.sl||0)*.95+(raw>75?1:0)*.05;if(this.sl>.6){BH_GLOK=false;this.stop();setTimeout(()=>{try{BH.refresh(true)}catch(e){}},0);return}}}
+    const fps=this.o.preview?18:(this.tg.b<.6?12:22);
+    if(ts-this.last<1000/fps)return;const dt=Math.min(.1,(ts-this.last)/1000||.05);this.last=ts;
+    let ch=false;for(const k in this.tg){const d=this.tg[k]-this.p[k];if(Math.abs(d)>.002){this.p[k]+=d*.14;ch=true}else this.p[k]=this.tg[k]}
+    this.t+=dt*(.5+this.p.s);
+    if(this.static&&!ch)return;
+    this.draw()}
+  stop(){cancelAnimationFrame(this.raf);this.dead=true;try{const x=this.g&&this.g.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}}
+}
+
 /* ---------- Black hole companion ---------- */
 const BH_TH={
  ember:['Ember',[255,246,222],[255,150,52],[150,34,14],'#ffb866'],
@@ -6119,12 +6235,12 @@ const BH_TH={
  gold:['Solar',[255,252,230],[255,210,80],[150,90,10],'#ffd45a'],
  mono:['Mono',[255,255,255],[190,196,210],[70,74,90],'#d6dae6']};
 const BH_ORDER=['ember','aurora','nebula','frost','rose','gold','mono','auto'];
-const BH_D={on:true,theme:'ember',size:'m',jets:true,ring:true,x:null,y:null};
+const BH_D={on:true,theme:'ember',size:'m',jets:true,ring:true,gl:true,x:null,y:null};
 function bhk(){return Object.assign({},BH_D,S&&S.bh||{})}
 function bhTheme(){let t=bhk().theme;if(t==='auto'){const h=new Date().getHours();t=h>=5&&h<11?'gold':h>=11&&h<16?'frost':h>=16&&h<20?'rose':'nebula'}return BH_TH[t]?t:'ember'}
 const bhMix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const BH_EV={task:['#ffffff','#8fc2ff',.55,1.2,0],level:['#fff3c4','#ffc23d',1,1.8,2],streak:['#ffd1f3','#ff4fcf',.9,1.6,2],focus:['#d9fff7','#2fe0c4',.8,1.5,1],perfect:['#ffffff','#a98bff',1.2,2.3,3]};
-const BH={el:null,st:'',key:'',fxT:0,chipT:0,drag:null,hold:0,cv:0,tapT:0,tapTm:0,pulseUntil:0,pulseTm:0,
+const BH={el:null,mode:'',glI:null,st:'',key:'',fxT:0,chipT:0,drag:null,hold:0,cv:0,tapT:0,tapTm:0,pulseUntil:0,pulseTm:0,
  size(){return {s:104,m:136,l:176}[bhk().size]||136},
  state(){
   if(Date.now()<this.pulseUntil)return 'pulse';
@@ -6175,12 +6291,24 @@ const BH={el:null,st:'',key:'',fxT:0,chipT:0,drag:null,hold:0,cv:0,tapT:0,tapTm:
   (document.getElementById('app')||document.body).appendChild(d);this.el=d;this.bind();
   d.querySelector('.bh-say').addEventListener('click',e=>{const b=e.target.closest('[data-bhc]');if(!b)return;e.stopPropagation();
    if(b.dataset.bhc==='color')this.cycle();else if(b.dataset.bhc==='set'){this.say(null);etab='look';EDIT_DEEP=true;go('edit')}else this.say(null)})},
- unmount(){if(!this.el)return;clearTimeout(this.fxT);clearTimeout(this.chipT);this.el.remove();this.el=null;this.key=''},
+ unmount(){this.killGL();this.mode='';if(!this.el)return;clearTimeout(this.fxT);clearTimeout(this.chipT);this.el.remove();this.el=null;this.key=''},
+ killGL(){if(this.glI){try{this.glI.stop()}catch(e){}this.glI=null}},
  refresh(force){
   const c=bhk();if(!c.on){this.unmount();return}
   this.mount();const st=this.state(),th=bhTheme(),ring=!!(c.ring&&st==='focus'),key=[th,st,c.size].join('|');
   const w=this.size();this.el.style.setProperty('--bhw',w+'px');
-  if(force||key!==this.key){this.key=key;this.el.dataset.st=st;this.el.querySelector('.bh-body').innerHTML=this.build('bhx',Object.assign({th},this.params(st)))}
+  const body=this.el.querySelector('.bh-body');let gl=bhGLok()&&c.gl!==false;
+  if(gl){
+    if(this.mode!=='g'||!this.glI||this.glI.dead||!this.glI.cv.isConnected){
+      this.killGL();body.innerHTML='<div class="bh-in"><canvas class="bh-cv"></canvas><svg class="bh-svg" viewBox="0 0 400 360" aria-hidden="true"><g class="bh-ticks"></g></svg></div>';
+      const g=new BHGL(body.querySelector('.bh-cv'),{});
+      if(g.ok){this.glI=g;this.mode='g'}else{BH_GLOK=false;gl=false;this.mode=''}
+    }
+    if(gl){this.glI.setTheme(th);this.glI.setState(st);this.glI.resize(w,.9);this.key=key;this.el.dataset.st=st}
+  }
+  if(!gl){
+    if(this.mode!=='s'||force||key!==this.key){this.killGL();this.mode='s';this.key=key;this.el.dataset.st=st;body.innerHTML='<div class="bh-in">'+this.build('bhx',Object.assign({th},this.params(st)))+'</div>'}
+  }
   this.ring(ring);this.place(false);this.vis()},
  ring(on){
   const g=this.el&&this.el.querySelector('.bh-ticks');if(!g)return;
@@ -6261,8 +6389,13 @@ const BH={el:null,st:'',key:'',fxT:0,chipT:0,drag:null,hold:0,cv:0,tapT:0,tapTm:
  tick(){if(!this.el)return;const k=this.state();
   if(k==='focus')this.ring(!!bhk().ring);else if(this.key.split('|')[1]==='focus')this.ring(false);
   if(this.key.split('|')[1]!==k||this.key.split('|')[0]!==bhTheme())this.refresh();this.vis()},
+ pv(){document.querySelectorAll('canvas[data-bhpv]').forEach(cv=>{
+   if(cv._gl&&!cv._gl.dead)return;const g=new BHGL(cv,{preview:true,stars:true});
+   if(!g.ok){BH_GLOK=false;cv.style.display='none';return}
+   g.setTheme(bhTheme());g.setState('active');cv._gl=g;g.resize(cv.clientWidth||280,.9)})},
  init(){
   this.refresh(true);
+  try{const v=document.getElementById('view');if(v){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;this.pv()})}).observe(v,{childList:true,subtree:true})}}catch(e){}
   setInterval(()=>this.tick(),1000);
   addEventListener('resize',()=>{if(this.el)this.place(false)});
   document.addEventListener('visibilitychange',()=>{if(this.el)this.el.classList.toggle('paused',document.hidden)})}
@@ -6272,20 +6405,21 @@ function bhInner(){
   const sws=BH_ORDER.map(k=>{const t=k==='auto'?null:BH_TH[k],bg=t?'radial-gradient(circle at 35% 30%,rgb('+t[1]+'),rgb('+t[2]+') 45%,rgb('+t[3]+'))':'conic-gradient(#ffd45a,#ff7aa6,#b98bff,#7fc0ff,#ffd45a)';
    return '<button class="bhsw '+(o.theme===k?'on':'')+'" data-bhb="theme" data-v="'+k+'" style="background:'+bg+'" aria-label="'+(t?t[0]:'Auto by time of day')+'" title="'+(t?t[0]:'Auto by time of day')+'"></button>'}).join('');
   const pill=(v,t)=>'<button class="vzo '+(o.size===v?'on':'')+'" data-bhb="size" data-v="'+v+'">'+t+'</button>';
-  return '<div class="bhprev">'+BH.build('bhp',Object.assign({th:bhTheme()},BH.params('active')))+'</div>'
+  return '<div class="bhprev">'+(bhGLok()&&o.gl!==false?'<canvas class="bh-cv pv" data-bhpv="1"></canvas>':BH.build('bhp',Object.assign({th:bhTheme()},BH.params('active'))))+'</div>'
    +sw(o.on,'on','Show the companion','On every page. Hidden in the Focus Lock.')
    +'<div class="fld" style="margin-top:14px"><label>Colour</label><div class="bhsws">'+sws+'</div></div>'
    +'<div class="fld" style="margin-top:14px"><label>Size</label><div class="vzopts">'+pill('s','Small')+pill('m','Medium')+pill('l','Large')+'</div></div>'
+   +sw(o.gl!==false,'gl','Realistic black hole','Ray-traced: light bends around the hole like in real images. Turn off for a lighter flat style on older phones.')
    +sw(o.jets!==false,'jets','Jets and rings','Fire when you finish a task, level up, extend your streak or complete a focus session.')
    +sw(o.ring!==false,'ring','Focus timer ring','A ring of ticks fills as your Pomodoro runs.')
    +'<div class="setrow" style="margin-top:14px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-bhb="test">Test the jets</button><button class="btn sm ghost" data-bhb="pos">Reset position</button></div>'
    +'<div class="sm mu" style="margin-top:12px;line-height:1.6"><b>Tap</b> to see today. <b>Double-tap</b> to change colour. <b>Hold</b> to charge it, then let go for a burst. <b>Drag</b> to move it.</div>'}
 function bhSettings(){return '<section class="card"><div class="eyebrow" style="margin-bottom:10px">Black hole companion</div><div class="bhbox">'+bhInner()+'</div></section>'}
-function bhBoxes(){document.querySelectorAll('.bhbox').forEach(b=>{b.innerHTML=bhInner()})}
+function bhBoxes(){document.querySelectorAll('.bhbox').forEach(b=>{b.querySelectorAll('canvas').forEach(c=>{if(c._gl)c._gl.stop()});b.innerHTML=bhInner()});BH.pv()}
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-bhb]');if(!b)return;e.preventDefault();
   const a=b.dataset.bhb,o=Object.assign({},bhk());
-  if(a==='tg'){const k=b.dataset.k;o[k]=!(k==='jets'||k==='ring'?o[k]!==false:o[k])}
+  if(a==='tg'){const k=b.dataset.k;o[k]=!(k==='jets'||k==='ring'||k==='gl'?o[k]!==false:o[k])}
   else if(a==='theme')o.theme=b.dataset.v;
   else if(a==='size'){o.size=b.dataset.v;o.x=null;o.y=null}
   else if(a==='pos'){o.x=null;o.y=null}
