@@ -1480,6 +1480,57 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .att-hrs{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .att-hr{display:flex;align-items:center;gap:10px}.att-hr .hl{flex:none;width:84px;font-size:12px;color:var(--mu)}
 .att-hr .att{flex:1;margin-top:0}.att-hrs .att-all{margin-top:0}.att-all button{min-height:34px;font-size:12px}
+/* ===== v56: black hole companion ===== */
+#bh{position:fixed;z-index:33;width:var(--bhw,122px);height:calc(var(--bhw,122px)*.9);pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#bh.off,#app.open #bh,#app.pop #bh,#app[data-view=vector] #bh,body:has(input:focus,select:focus,textarea:focus) #bh{display:none}
+#bh .bh-body{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#bh .bh-svg{width:100%;height:100%;display:block;overflow:visible;animation:bhbob 7s ease-in-out infinite}
+#bh.drag .bh-svg{animation:none}
+#bh.chg .bh-body{transform:scale(1.24);filter:drop-shadow(0 0 16px rgba(255,190,120,.65))}
+#bh.chg .bh-svg{animation:bhchg .16s linear infinite}
+#bh .bh-hit{position:absolute;left:50%;top:47%;width:46%;aspect-ratio:1;min-width:46px;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;margin:0;pointer-events:auto;touch-action:none;cursor:grab;outline:none;-webkit-touch-callout:none}
+#bh.drag .bh-hit{cursor:grabbing}
+.bh-pr{animation:bhbr 4.5s ease-in-out infinite}
+.bh-fl{animation:bhfl 9s linear infinite}
+#bh[data-st=idle] .bh-fl{animation-duration:24s}
+#bh[data-st=pulse] .bh-fl{animation-duration:2.6s}
+#bh.paused *{animation-play-state:paused!important}
+@keyframes bhbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes bhchg{0%{transform:translate(0,0)}25%{transform:translate(1.2px,-1px)}50%{transform:translate(-1px,1.2px)}75%{transform:translate(-1.2px,-.8px)}100%{transform:translate(0,0)}}
+@keyframes bhbr{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes bhfl{to{stroke-dashoffset:var(--p,-90px)}}
+.bh-fx{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.bh-fx .j{position:absolute;left:calc(50% - 2.5px);width:5px;height:var(--jl,150px);border-radius:99px;opacity:0;box-shadow:0 0 14px var(--j2,#8fc2ff)}
+.bh-fx .ju{bottom:53%;transform-origin:50% 100%;background:linear-gradient(to top,var(--j1,#fff),var(--j2,#8fc2ff) 55%,transparent)}
+.bh-fx .jd{top:47%;transform-origin:50% 0;background:linear-gradient(to bottom,var(--j1,#fff),var(--j2,#8fc2ff) 55%,transparent)}
+.bh-fx.go .j{animation:bhjet var(--jt,1.4s) cubic-bezier(.2,.7,.2,1) both}
+.bh-fx[data-nj="1"] .j{display:none}
+.bh-fx .r{position:absolute;left:50%;top:47%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;border:1.5px solid var(--j2,#8fc2ff);opacity:0}
+.bh-fx.go .r{animation:bhring var(--jt,1.4s) ease-out both}
+.bh-fx.go .r2{animation-delay:.18s}.bh-fx.go .r3{animation-delay:.36s}
+.bh-fx[data-n="0"] .r,.bh-fx[data-nj="1"] .r{display:none}
+.bh-fx[data-n="1"] .r2,.bh-fx[data-n="1"] .r3,.bh-fx[data-n="2"] .r3{display:none}
+.bh-fx .fl{position:absolute;left:50%;top:47%;width:90%;aspect-ratio:1;margin:-45% 0 0 -45%;border-radius:50%;background:radial-gradient(circle,var(--j1,#fff) 0,var(--j2,#8fc2ff) 26%,transparent 62%);opacity:0;mix-blend-mode:screen}
+.bh-fx.go .fl{animation:bhflare var(--jt,1.4s) ease-out both}
+@keyframes bhjet{0%{transform:scaleY(0);opacity:0}12%{opacity:1}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1.05) scaleX(.2);opacity:0}}
+@keyframes bhring{0%{transform:scale(.25);opacity:0}15%{opacity:.9}100%{transform:scale(2.7);opacity:0}}
+@keyframes bhflare{0%{opacity:0;transform:scale(.3)}20%{opacity:.85}100%{opacity:0;transform:scale(1.6)}}
+.bh-say{position:absolute;width:196px;padding:10px 12px;border-radius:14px;background:rgba(14,12,22,.93);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12.5px;line-height:1.55;color:#ece8f5;pointer-events:auto;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bh-say[hidden]{display:none}
+.bh-say .eb{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#9a94ae;margin-bottom:3px}
+#bh.lf .bh-say{left:0}#bh:not(.lf) .bh-say{right:0}
+#bh.dn .bh-say{top:100%;margin-top:6px}#bh:not(.dn) .bh-say{bottom:100%;margin-bottom:6px}
+.bh-say.in{animation:bhin .22s ease-out}
+@keyframes bhin{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.bh-act{display:flex;gap:6px;margin-top:8px}
+.bh-act button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:7px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
+.bhprev{display:flex;justify-content:center;margin:0 0 6px}
+.bhprev .bh-svg{width:min(100%,280px);height:auto}
+.bhsws{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.bhsw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.18);padding:0;cursor:pointer}
+.bhsw.on{border-color:#fff;box-shadow:0 0 0 3px rgba(167,139,255,.55)}
+@media (prefers-reduced-motion:reduce){#bh *,.bhprev *{animation:none!important}}
+
 /* ===== v53: Focus Lock look ===== */
 #app :is(#flock,.flpv){background:linear-gradient(165deg,var(--flbg,#000),var(--flbg2,var(--flbg,#000)));justify-content:var(--fljc,center)}
 #app :is(#flock,.flpv) :is(#flMode,.flm){color:var(--fldig,#fff)}
@@ -2264,14 +2315,16 @@ function toggle(id){
     if(!L.canCheck){deny(id,'Finish the earlier tasks first');return}
     m[id]=1;stampDone(k,id);if(S.skip[k])delete S.skip[k][id];const l0=level();S.xp+=t.xp;if(!Hold.q)toast('+'+t.xp+' XP');
     if(level()>l0)setTimeout(()=>toast('Level '+level()+' reached'),500);
-    if(!Hold.q){Sfx.play('done');buzz()}
+    if(!Hold.q){Sfx.play('done');buzz();try{BH.event('task')}catch(_){}}
     const b=Hold.q?null:$('[data-toggle="'+id+'"]');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),500)}
     const before=S.hist[k];updateHist(vd);
     if(before!==undefined&&before<STREAK_PCT&&S.hist[k]>=STREAK_PCT&&isToday(vd))setTimeout(()=>toast('80% reached: streak extended'),900);
+    if(before!==undefined&&before<100&&S.hist[k]>=100&&isToday(vd)&&!Hold.q)setTimeout(()=>{try{BH.event('perfect')}catch(_){}},450);
   }
   updateHist(vd);save();sync();
 }
 function toast(t){
+  try{if(/^Level \d+ reached/.test(t))setTimeout(()=>BH.event('level'),0);else if(/streak extended/.test(t))setTimeout(()=>BH.event('streak'),0)}catch(_){}
   const el=document.createElement('div');el.className='toast';el.textContent=t;$('#toasts').appendChild(el);
   setTimeout(()=>el.remove(),2200);
 }
@@ -2679,7 +2732,7 @@ function vEdit(){return tileize(vEdit0())}
 
 /* ===== v55: Settings home: eight tiles, each opens its own page ===== */
 const SET_CATS=[
- ['look','Look & feel','paint','Background, colours, lock screen, visualizer','background colour theme wallpaper focus lock clock font visualizer widget task status gradient glow'],
+ ['look','Look & feel','paint','Background, colours, lock screen, visualizer','background colour theme wallpaper focus lock clock font visualizer widget task status gradient glow black hole companion mascot jets'],
  ['sound','Sound & haptics','pink','Sound effects, vibration, focus ticking','sound effects haptics vibration tick ticking speed countdown beep auto-switch pomodoro volume'],
  ['focus','Focus & sleep','bolt','Wind-down, night mode, hold to finish','sleep wind-down cutoff night mode hold commit deliberate completion'],
  ['sections','Sections','shield','Money, occasions, progress, attendance','money passcode currency occasions birthday countdown progress goals attendance weights campus erp'],
@@ -2699,7 +2752,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||t.dataset.edsearch
   const no=document.querySelector('.edno');if(no)no.hidden=n>0});
 function edCompose(c,G){
   const g=(...k)=>k.map(x=>G[x]||'').join('');
-  if(c==='look')return g('bg','status')+secSettings(['look','colours'])+vizSettings()+widgetVizSettings();
+  if(c==='look')return g('bg','status')+bhSettings()+secSettings(['look','colours'])+vizSettings()+widgetVizSettings();
   if(c==='sound')return g('sfx','haptics')+secSettings(['focust']);
   if(c==='focus')return g('sleep','hold');
   if(c==='alerts')return g('alerts','notifs');
@@ -3496,7 +3549,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612180422',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612190357',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6056,6 +6109,189 @@ document.addEventListener('click',e=>{
 },true);
 function flTimePaint(){const el=document.getElementById('flTime');if(el&&flk().time)el.textContent=flTimeText()}
 
+/* ---------- Black hole companion ---------- */
+const BH_TH={
+ ember:['Ember',[255,246,222],[255,150,52],[150,34,14],'#ffb866'],
+ aurora:['Aurora',[230,255,246],[60,230,190],[10,90,100],'#4de6d0'],
+ nebula:['Nebula',[255,236,255],[186,110,255],[70,30,140],'#b98bff'],
+ frost:['Frost',[240,250,255],[96,176,255],[24,60,140],'#7fc0ff'],
+ rose:['Rose',[255,240,244],[255,96,150],[140,20,70],'#ff7aa6'],
+ gold:['Solar',[255,252,230],[255,210,80],[150,90,10],'#ffd45a'],
+ mono:['Mono',[255,255,255],[190,196,210],[70,74,90],'#d6dae6']};
+const BH_ORDER=['ember','aurora','nebula','frost','rose','gold','mono','auto'];
+const BH_D={on:true,theme:'ember',size:'m',jets:true,ring:true,x:null,y:null};
+function bhk(){return Object.assign({},BH_D,S&&S.bh||{})}
+function bhTheme(){let t=bhk().theme;if(t==='auto'){const h=new Date().getHours();t=h>=5&&h<11?'gold':h>=11&&h<16?'frost':h>=16&&h<20?'rose':'nebula'}return BH_TH[t]?t:'ember'}
+const bhMix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const BH_EV={task:['#ffffff','#8fc2ff',.55,1.2,0],level:['#fff3c4','#ffc23d',1,1.8,2],streak:['#ffd1f3','#ff4fcf',.9,1.6,2],focus:['#d9fff7','#2fe0c4',.8,1.5,1],perfect:['#ffffff','#a98bff',1.2,2.3,3]};
+const BH={el:null,st:'',key:'',fxT:0,chipT:0,drag:null,hold:0,cv:0,tapT:0,tapTm:0,pulseUntil:0,pulseTm:0,
+ size(){return {s:104,m:136,l:176}[bhk().size]||136},
+ state(){
+  if(Date.now()<this.pulseUntil)return 'pulse';
+  try{if(Pomo.running)return 'focus'}catch(e){}
+  try{const s=stats(new Date()),h=new Date().getHours();if(s.total&&s.done<s.total&&h>=6)return 'active'}catch(e){}
+  return 'idle'},
+ build(id,o){
+  const th=BH_TH[o.th||bhTheme()],hot=th[1],mid=th[2],cool=th[3];
+  const s=o.s==null?1:o.s,b=o.b==null?1:o.b,ry=o.ry||30,tilt=o.tilt==null?-10:o.tilt,R=44,spark=o.spark||0;
+  let rg='',rgA='';
+  for(let i=0;i<30;i++){
+    const t=i/29,rx=64+t*86,yy=13+t*(ry-13),c=t<.45?bhMix(hot,mid,t/.45):bhMix(mid,cool,(t-.45)/.55);
+    const dashed=i>16,da=(30+i*2)+' '+(4+i*.4).toFixed(1)+' 12 7',sum=Math.round(30+i*2+4+i*.4+19);
+    const base='<ellipse rx="'+rx.toFixed(1)+'" ry="'+yy.toFixed(1)+'" fill="none" stroke="rgb('+c+')" stroke-width="'+(3.6+t*1.6).toFixed(1)+'" stroke-opacity="'+((1-t*.5)*b).toFixed(2)+'"';
+    rg+=base+(dashed?' stroke-dasharray="'+da+'"':'')+'/>';
+    rgA+=base+(dashed?' stroke-dasharray="'+da+'" class="bh-fl" style="--p:'+(i%2?'':'-')+sum+'px"':'')+'/>';
+  }
+  const rnd=q=>{const x=Math.sin(q*127.1)*43758.5453;return x-Math.floor(x)};
+  let parts='';for(let i=0;i<spark;i++){const t=rnd(i+3),rx=70+t*95,a=rnd(i+9)*6.283;parts+='<circle cx="'+(Math.cos(a)*rx).toFixed(1)+'" cy="'+(Math.sin(a)*rx*(ry/150)).toFixed(1)+'" r="'+(1+rnd(i+5)*1.6).toFixed(1)+'" fill="rgb('+hot+')" opacity="'+(.4+rnd(i+1)*.6).toFixed(2)+'"/>'}
+  const dg=cl=>'<g transform="rotate('+tilt+')"><g clip-path="url(#'+id+cl+')"><g mask="url(#'+id+'m)"><g filter="url(#'+id+'sm)">'+rgA+'</g>'+parts+'</g></g></g>';
+  const gd='<g transform="rotate('+tilt+')" filter="url(#'+id+'bl)" opacity="'+(.55*b)+'"><g mask="url(#'+id+'m)">'+rg+'</g></g>';
+  return '<svg class="bh-svg" viewBox="0 0 400 360" aria-hidden="true"><defs>'
+   +'<filter id="'+id+'bl" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="7"/></filter>'
+   +'<filter id="'+id+'sm" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation=".9"/></filter>'
+   +'<filter id="'+id+'b3" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>'
+   +'<filter id="'+id+'g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>'
+   +'<linearGradient id="'+id+'mg" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="170" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#bbb"/><stop offset="1" stop-color="#4a4a4a"/></linearGradient>'
+   +'<mask id="'+id+'m" maskUnits="userSpaceOnUse" x="-220" y="-120" width="440" height="240"><rect x="-220" y="-120" width="440" height="240" fill="url(#'+id+'mg)"/></mask>'
+   +'<clipPath id="'+id+'b"><rect x="-220" y="-120" width="440" height="120"/></clipPath><clipPath id="'+id+'f"><rect x="-220" y="0" width="440" height="120"/></clipPath>'
+   +'<linearGradient id="'+id+'a" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="80" y2="0"><stop offset="0" stop-color="rgb('+hot+')"/><stop offset=".5" stop-color="rgb('+mid+')"/><stop offset="1" stop-color="rgb('+cool+')"/></linearGradient></defs>'
+   +'<circle cx="200" cy="170" r="'+(150*s)+'" fill="rgb('+mid+')" opacity="'+(.2*b)+'" filter="url(#'+id+'b3)"/>'
+   +'<g transform="translate(200 170)"><g transform="scale('+s+')">'+gd+dg('b')
+   +'<path d="M'+(-R*1.5)+' 2 A '+(R*1.5)+' '+(R*1.38)+' 0 0 1 '+(R*1.5)+' 2" fill="none" stroke="url(#'+id+'a)" stroke-width="11" stroke-opacity="'+(.55*b+.15)+'" filter="url(#'+id+'g)"/>'
+   +'<path d="M'+(-R*1.5)+' 2 A '+(R*1.5)+' '+(R*1.38)+' 0 0 1 '+(R*1.5)+' 2" fill="none" stroke="url(#'+id+'a)" stroke-width="3.6" stroke-opacity="'+(.5*b+.3)+'"/>'
+   +'<circle r="'+R+'" fill="#000"/>'
+   +'<g class="bh-pr"><circle r="'+(R+1.5)+'" fill="none" stroke="#fff" stroke-opacity="'+(.35+.55*Math.min(b,1))+'" stroke-width="2"/><circle r="'+(R+1.5)+'" fill="none" stroke="rgb('+hot+')" stroke-opacity="'+(.5*b)+'" stroke-width="5" filter="url(#'+id+'g)"/></g>'
+   +dg('f')
+   +'<path d="M'+(-R*1.18)+' 8 A '+(R*1.18)+' '+(R*.82)+' 0 0 0 '+(R*1.18)+' 8" fill="none" stroke="url(#'+id+'a)" stroke-width="4" stroke-opacity="'+(.4*b+.1)+'" filter="url(#'+id+'g)"/>'
+   +'</g></g><g class="bh-ticks"></g></svg>'},
+ params(st){
+  if(st==='idle')return {s:.74,b:.35,ry:20,tilt:-6};
+  if(st==='focus')return {s:.7,b:.85,ry:30,tilt:-10};
+  if(st==='pulse')return {s:1,b:1.05,ry:34,tilt:-12,spark:30};
+  return {s:.95,b:.9,ry:30,tilt:-10,spark:24}},
+ mount(){
+  if(this.el)return;
+  const d=document.createElement('div');d.id='bh';d.innerHTML='<div class="bh-fx" data-n="0"><i class="fl"></i><i class="j ju"></i><i class="j jd"></i><i class="r r1"></i><i class="r r2"></i><i class="r r3"></i></div><div class="bh-body"></div><button class="bh-hit" aria-label="Black hole companion. Tap for today, double-tap to change colour, hold to charge, drag to move."></button><div class="bh-say" hidden></div>';
+  (document.getElementById('app')||document.body).appendChild(d);this.el=d;this.bind();
+  d.querySelector('.bh-say').addEventListener('click',e=>{const b=e.target.closest('[data-bhc]');if(!b)return;e.stopPropagation();
+   if(b.dataset.bhc==='color')this.cycle();else if(b.dataset.bhc==='set'){this.say(null);etab='look';EDIT_DEEP=true;go('edit')}else this.say(null)})},
+ unmount(){if(!this.el)return;clearTimeout(this.fxT);clearTimeout(this.chipT);this.el.remove();this.el=null;this.key=''},
+ refresh(force){
+  const c=bhk();if(!c.on){this.unmount();return}
+  this.mount();const st=this.state(),th=bhTheme(),ring=!!(c.ring&&st==='focus'),key=[th,st,c.size].join('|');
+  const w=this.size();this.el.style.setProperty('--bhw',w+'px');
+  if(force||key!==this.key){this.key=key;this.el.dataset.st=st;this.el.querySelector('.bh-body').innerHTML=this.build('bhx',Object.assign({th},this.params(st)))}
+  this.ring(ring);this.place(false);this.vis()},
+ ring(on){
+  const g=this.el&&this.el.querySelector('.bh-ticks');if(!g)return;
+  if(!on){if(g.firstChild)g.innerHTML='';return}
+  let p=0;try{p=1-Pomo.remaining()/Pomo.dur()}catch(e){}p=Math.max(0,Math.min(1,p));
+  const th=BH_TH[bhTheme()],lit='rgb('+th[1]+')';let h='';
+  for(let i=0;i<60;i++){const a=i/60*Math.PI*2-Math.PI/2,r2=i%5===0?144:138,on2=i/60<p;
+   h+='<line x1="'+(200+Math.cos(a)*128).toFixed(1)+'" y1="'+(170+Math.sin(a)*128).toFixed(1)+'" x2="'+(200+Math.cos(a)*r2).toFixed(1)+'" y2="'+(170+Math.sin(a)*r2).toFixed(1)+'" stroke="'+(on2?lit:'#fff')+'" stroke-opacity="'+(on2?.95:.22)+'" stroke-width="'+(i%5===0?2.6:1.6)+'" stroke-linecap="round"/>'}
+  g.innerHTML=h},
+ vis(){
+  if(!this.el)return;let hide=false;try{hide=!!Flock.open}catch(e){}
+  this.el.classList.toggle('off',hide)},
+ place(save){
+  const el=this.el;if(!el)return;const w=this.size(),h=w*.9,c=bhk(),W=innerWidth,H=innerHeight;
+  const mx=Math.max(0,W-w),my=Math.max(0,H-h);
+  let x,y;
+  if(c.x==null||c.y==null){x=mx;y=my-104}
+  else{x=c.x*mx;y=c.y*my}
+  x=Math.max(0,Math.min(mx,x));y=Math.max(64,Math.min(my-8,y));
+  el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('lf',x+w/2<W/2);el.classList.toggle('dn',y<H*.45)},
+ moveTo(x,y){const el=this.el,w=this.size(),h=w*.9;
+  x=Math.max(-w*.1,Math.min(innerWidth-w*.9,x));y=Math.max(64,Math.min(innerHeight-h-8,y));
+  el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('lf',x+w/2<innerWidth/2);el.classList.toggle('dn',y<innerHeight*.45)},
+ snap(){const el=this.el,w=this.size(),h=w*.9,r=el.getBoundingClientRect(),mx=Math.max(1,innerWidth-w),my=Math.max(1,innerHeight-h);
+  const left=r.left+w/2<innerWidth/2,x=left?0:mx,y=Math.max(64,Math.min(my-8,r.top));
+  el.style.transition='left .28s cubic-bezier(.2,.8,.2,1)';el.style.left=x+'px';
+  setTimeout(()=>{if(this.el)this.el.style.transition=''},320);
+  S.bh=Object.assign(bhk(),{x:x/mx,y:y/my});save();this.place(false)},
+ bind(){
+  const h=this.el.querySelector('.bh-hit');
+  h.addEventListener('pointerdown',e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}
+   const r=this.el.getBoundingClientRect();this.drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,mv:false,held:false};
+   clearTimeout(this.hold);this.hold=setTimeout(()=>{if(this.drag&&!this.drag.mv){this.drag.held=true;this.charge(true)}},430)});
+  h.addEventListener('pointermove',e=>{const d=this.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;
+   if(!d.mv&&Math.hypot(dx,dy)>9){d.mv=true;clearTimeout(this.hold);if(d.held){d.held=false;this.charge(false)}this.el.classList.add('drag');this.say(null)}
+   if(d.mv)this.moveTo(d.ox+dx,d.oy+dy)});
+  const end=cancel=>e=>{const d=this.drag;if(!d||(e&&e.pointerId!==d.id))return;clearTimeout(this.hold);this.drag=null;this.el.classList.remove('drag');
+   if(d.mv){this.snap();return}
+   if(d.held){this.charge(false);if(!cancel)this.event('charge');return}
+   if(!cancel)this.tap()};
+  h.addEventListener('pointerup',end(false));h.addEventListener('pointercancel',end(true));
+  h.addEventListener('contextmenu',e=>e.preventDefault())},
+ tap(){
+  const n=Date.now();
+  if(n-this.tapT<330){clearTimeout(this.tapTm);this.tapT=0;this.cycle();return}
+  this.tapT=n;this.event('tap');buzz();
+  this.tapTm=setTimeout(()=>{this.tapT=0;this.status()},340)},
+ charge(on){
+  if(!this.el)return;this.el.classList.toggle('chg',on);clearInterval(this.cv);
+  if(on){buzz();this.cv=setInterval(()=>buzz(),240);this.say(null)}},
+ cycle(){
+  const c=bhk(),i=BH_ORDER.indexOf(c.theme),n=BH_ORDER[(i+1)%BH_ORDER.length];
+  S.bh=Object.assign(c,{theme:n});save();this.refresh(true);buzz();
+  const nm=n==='auto'?'Auto (by time of day)':BH_TH[n][0];
+  this.say('<b>'+nm+'</b>',1500);this.event('tap');bhBoxes()},
+ status(){
+  let h='<div class="eb">Today</div>';
+  try{const s=stats(new Date());h+='<div><b>'+s.done+'/'+s.total+'</b> tasks'+(s.pct!=null?' · '+s.pct+'%':'')+'</div>'}catch(e){}
+  try{const e=Notif.list(3).find(x=>x.until>Date.now());if(e){const t=new Date(e.from).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});h+='<div>'+(e.from<=Date.now()?'Now':'Next')+': <b>'+esc(String(e.name||''))+'</b>'+(e.from>Date.now()?' · '+t:'')+'</div>'}}catch(e){}
+  try{const n=streakInfo().cur;h+='<div>'+(n?'<b>'+n+'</b>-day streak':'No streak yet')+'</div>'}catch(e){}
+  h+='<div class="bh-act"><button data-bhc="color">Colour</button><button data-bhc="set">Settings</button></div>';
+  this.say(h,4200)},
+ say(html,ms){
+  const c=this.el&&this.el.querySelector('.bh-say');if(!c)return;clearTimeout(this.chipT);
+  if(!html){c.hidden=true;return}
+  c.innerHTML=html;c.hidden=false;c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+  this.chipT=setTimeout(()=>{if(c)c.hidden=true},ms||3000)},
+ event(kind){
+  const c=bhk();if(!c.on||!this.el||this.el.classList.contains('off'))return;
+  const th=BH_TH[bhTheme()];
+  const E=kind==='tap'?['rgb('+th[1]+')',th[4],.42,.9,0]:kind==='charge'?['rgb('+th[1]+')',th[4],1.3,2,3]:BH_EV[kind];if(!E)return;
+  const fx=this.el.querySelector('.bh-fx'),w=this.size();
+  fx.style.setProperty('--j1',E[0]);fx.style.setProperty('--j2',E[1]);fx.style.setProperty('--jl',Math.round(w*1.3*E[2])+'px');fx.style.setProperty('--jt',E[3]+'s');
+  fx.dataset.n=String(E[4]);fx.dataset.nj=c.jets===false?'1':'0';
+  fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');
+  clearTimeout(this.fxT);this.fxT=setTimeout(()=>{if(fx)fx.classList.remove('go')},E[3]*1000+150);
+  this.pulseUntil=Date.now()+E[3]*520;this.refresh();clearTimeout(this.pulseTm);this.pulseTm=setTimeout(()=>this.refresh(),E[3]*520+60)},
+ tick(){if(!this.el)return;const k=this.state();
+  if(k==='focus')this.ring(!!bhk().ring);else if(this.key.split('|')[1]==='focus')this.ring(false);
+  if(this.key.split('|')[1]!==k||this.key.split('|')[0]!==bhTheme())this.refresh();this.vis()},
+ init(){
+  this.refresh(true);
+  setInterval(()=>this.tick(),1000);
+  addEventListener('resize',()=>{if(this.el)this.place(false)});
+  document.addEventListener('visibilitychange',()=>{if(this.el)this.el.classList.toggle('paused',document.hidden)})}
+};
+function bhInner(){
+  const o=bhk(),sw=(on,k,t,sub)=>'<div class="setrow" style="margin-top:12px"><div><b>'+t+'</b>'+(sub?'<div class="sm mu">'+sub+'</div>':'')+'</div><button class="sw '+(on?'on':'')+'" role="switch" aria-checked="'+on+'" data-bhb="tg" data-k="'+k+'" aria-label="'+t+'"><i></i></button></div>';
+  const sws=BH_ORDER.map(k=>{const t=k==='auto'?null:BH_TH[k],bg=t?'radial-gradient(circle at 35% 30%,rgb('+t[1]+'),rgb('+t[2]+') 45%,rgb('+t[3]+'))':'conic-gradient(#ffd45a,#ff7aa6,#b98bff,#7fc0ff,#ffd45a)';
+   return '<button class="bhsw '+(o.theme===k?'on':'')+'" data-bhb="theme" data-v="'+k+'" style="background:'+bg+'" aria-label="'+(t?t[0]:'Auto by time of day')+'" title="'+(t?t[0]:'Auto by time of day')+'"></button>'}).join('');
+  const pill=(v,t)=>'<button class="vzo '+(o.size===v?'on':'')+'" data-bhb="size" data-v="'+v+'">'+t+'</button>';
+  return '<div class="bhprev">'+BH.build('bhp',Object.assign({th:bhTheme()},BH.params('active')))+'</div>'
+   +sw(o.on,'on','Show the companion','On every page. Hidden in the Focus Lock.')
+   +'<div class="fld" style="margin-top:14px"><label>Colour</label><div class="bhsws">'+sws+'</div></div>'
+   +'<div class="fld" style="margin-top:14px"><label>Size</label><div class="vzopts">'+pill('s','Small')+pill('m','Medium')+pill('l','Large')+'</div></div>'
+   +sw(o.jets!==false,'jets','Jets and rings','Fire when you finish a task, level up, extend your streak or complete a focus session.')
+   +sw(o.ring!==false,'ring','Focus timer ring','A ring of ticks fills as your Pomodoro runs.')
+   +'<div class="setrow" style="margin-top:14px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-bhb="test">Test the jets</button><button class="btn sm ghost" data-bhb="pos">Reset position</button></div>'
+   +'<div class="sm mu" style="margin-top:12px;line-height:1.6"><b>Tap</b> to see today. <b>Double-tap</b> to change colour. <b>Hold</b> to charge it, then let go for a burst. <b>Drag</b> to move it.</div>'}
+function bhSettings(){return '<section class="card"><div class="eyebrow" style="margin-bottom:10px">Black hole companion</div><div class="bhbox">'+bhInner()+'</div></section>'}
+function bhBoxes(){document.querySelectorAll('.bhbox').forEach(b=>{b.innerHTML=bhInner()})}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-bhb]');if(!b)return;e.preventDefault();
+  const a=b.dataset.bhb,o=Object.assign({},bhk());
+  if(a==='tg'){const k=b.dataset.k;o[k]=!(k==='jets'||k==='ring'?o[k]!==false:o[k])}
+  else if(a==='theme')o.theme=b.dataset.v;
+  else if(a==='size'){o.size=b.dataset.v;o.x=null;o.y=null}
+  else if(a==='pos'){o.x=null;o.y=null}
+  else if(a==='test'){S.bh=o;save();BH.refresh(true);setTimeout(()=>BH.event('perfect'),80);return}
+  S.bh=o;save();BH.refresh(true);bhBoxes();buzz()},true);
+
 /* ---------- weekly After-Action report ---------- */
 function taskName(id){
   if(id==='wrest'||/^w\d+$/.test(id))return 'Work-out';
@@ -7343,7 +7579,7 @@ const Pomo={lock:false,ambOn:false,mode:'focus',running:false,end:0,left:null,iv
     const was=this.mode,wasLock=this.lock;let next='focus';
     if(!skipped){beep();buzz()}
     if(was==='focus'){
-      if(!skipped){const gain=wasLock?45:30;S.xp+=gain;const k=iso(new Date());S.pomo.done[k]=(S.pomo.done[k]||0)+1;S.pomo.cycle=(S.pomo.cycle||0)+1;S.focus.log.push({d:k,min:Math.round(S.pomo.focus||25),lock:!!wasLock});Viz.flash();toast('Focus session done: +'+gain+' XP'+(wasLock?' (1.5x Focus Lock)':''))}
+      if(!skipped){const gain=wasLock?45:30;S.xp+=gain;const k=iso(new Date());S.pomo.done[k]=(S.pomo.done[k]||0)+1;S.pomo.cycle=(S.pomo.cycle||0)+1;S.focus.log.push({d:k,min:Math.round(S.pomo.focus||25),lock:!!wasLock});Viz.flash();try{BH.event('focus')}catch(_){}toast('Focus session done: +'+gain+' XP'+(wasLock?' (1.5x Focus Lock)':''))}
       if(S.pomo.cycle>=S.pomo.every){next='long';S.pomo.cycle=0}else next='short';
       this.lock=false;
     }
@@ -9044,7 +9280,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- boot ---------- */
-load();Auth.boot();
+load();Auth.boot();try{BH.init()}catch(e){console.warn('companion',e)}
 vd=sod(new Date());
 const start=(location.hash||'').replace('#','');
 cur=VIEWS[start]?start:'day';
