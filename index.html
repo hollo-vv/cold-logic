@@ -3568,7 +3568,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612200438',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612200459',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -8276,6 +8276,10 @@ function act(t){
     case 'iqdel':S.mat.iq=S.mat.iq.filter(x=>x.id!==id);save();render(true);break;
     case 'syncgen':{const i=$('#syncRoom');if(i)i.value=genCode();break}
     case 'syncnow':if(Sync.ready())Sync.run();else toast('Add your keys and a sync code first');break;
+    case 'synckeep':Sync.resolve('keep');break;
+    case 'synccloud':Sync.resolve('cloud');break;
+    case 'snapnow':Snap.take('manual',null,true);toast('Backup saved');render(true);break;
+    case 'snaprestore':{const i=+t.dataset.i,x=Snap.list()[i];if(x)confirmBox({title:'Restore this backup?',body:esc('This puts your planner back to '+x.days+' active days and '+x.xp+' XP. Your current data is backed up first, so you can undo this.'),ok:'Restore'}).then(r=>{if(r.ok){Snap.restore(i);render(true)}});break}
     case 'syncoff':Sync.room='';Sync.persist();Sync.stop();render(true);break;
     case 'copy':{const tx=t.dataset.text==='rules'?RULES_TEXT:'';try{navigator.clipboard.writeText(tx).then(()=>toast('Copied'),()=>toast('Select the text and copy it'))}catch(e){toast('Select the text and copy it')}break}
     case 'pbar':{S.pomo.bar=t.dataset.k;save();const p=$('#pBar');if(p)p.dataset.st=S.pomo.bar;$$('#pBarSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.pomo.bar));Pomo.draw();break}
@@ -9281,12 +9285,14 @@ function accountCard(){
    <div class="setrow"><div><b>${esc(u.name||'Signed in')}</b><div class="sm mu">${esc(u.email||'')}</div></div><button class="btn sm ghost" data-auth="out">Sign out</button></div>
    <div class="setrow" style="margin-top:14px"><div><b>Delete account and data</b><div class="sm mu">Removes your cloud data, friends and sign-in. This cannot be undone</div></div><button class="btn sm danger" data-auth="del">Delete</button></div>
    ${L.privacy?`<p class="sm" style="margin-top:12px"><a href="${esc(L.privacy)}" target="_blank" rel="noopener">Privacy policy</a></p>`:''}</section>`}
+function snapHeld(){return Sync.held?snapCard():''}
 function vSyncAcct(){
   const u=Auth.u||{};
   return `<div class="stagger">
-  <section class="card"><div class="eyebrow">Status</div>
+  ${snapHeld()}<section class="card"><div class="eyebrow">Status</div>
   <div class="h2" style="font-size:24px;margin-top:6px"><span class="sdot" data-syncdot data-s="${Sync.status}"></span><span data-syncstate>${{off:'Not connected',ok:'Connected',busy:'Syncing…',err:'Problem'}[Sync.status]||''}</span></div>
   <p class="sm mu" style="margin-top:6px" data-syncmsg>${esc(Sync.msg)}</p></section>
+  ${Sync.held?"":snapCard()}
   <section class="card"><div class="eyebrow" style="margin-bottom:10px">Your account</div>
   <div class="setrow"><div><b>${esc(u.name||'Signed in')}</b><div class="sm mu">${esc(u.email||'')}</div></div><button class="btn sm" data-act="syncnow">Sync now</button></div>
   <p class="sm mu" style="margin-top:12px">Your planner is saved to your own private cloud space and updates on every device where you sign in with this Google account. Sign out and account deletion are in Settings, General.</p></section></div>`}
@@ -9359,7 +9365,51 @@ const Blobs={SENT:'cl.blobsent',MAX:8*1024*1024,CH:600*1024,busy:false,seen:{},s
     if(got){applyBg();render(true)}
   }
 };
-const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',applying:false,pushT:null,pollT:null,busy:false,needRender:false,
+/* ---------- Safety backups: copies kept on this phone so sync can never silently lose data ---------- */
+const Snap={K:'cl_snaps',_la:0,
+  list(){try{return JSON.parse(localStorage.getItem(this.K)||'[]')||[]}catch(e){return[]}},
+  put(a){try{localStorage.setItem(this.K,JSON.stringify(a));return true}catch(e){return false}},
+  days(o){const h=(o&&o.hist)||{};return Object.keys(h).filter(k=>h[k]>0).length},
+  rich(o){return this.days(o)*10+Math.floor((+(o&&o.xp)||0)/20)},
+  best(a){return a.reduce((b,x,i)=>(x.r||0)>(a[b].r||0)?i:b,0)},
+  take(why,obj,force){
+    try{
+      const o=obj||persistable();let js=JSON.stringify(o);
+      if(js.length>600000)return false;
+      const r=this.rich(o),a=this.list(),mx=a.reduce((m,x)=>Math.max(m,x.r||0),0);
+      if(!force&&r<0.5*mx)return false;
+      if(a[0]&&a[0].js===js)return false;
+      a.unshift({t:Date.now(),why,r,xp:Math.floor(+o.xp||0),days:this.days(o),js});
+      const drop=()=>{const b=this.best(a);let i=a.length-1;if(i===b)i--;if(i>0)a.splice(i,1);else return false;return true};
+      while(a.length>6)drop();
+      while(!this.put(a)){if(!drop())return false}
+      return true;
+    }catch(e){return false}
+  },
+  auto(){
+    if(Date.now()-this._la<3600000)return;this._la=Date.now();
+    const a=this.list();if(!a.some(x=>x.why==='daily'&&Date.now()-x.t<18*3600000))this.take('daily');
+  },
+  restore(i){
+    const x=this.list()[i];if(!x)return;
+    let o;try{o=JSON.parse(x.js)}catch(e){toast('That backup is damaged');return}
+    this.take('before restore',null,true);
+    Sync.held=null;Sync.force=true;
+    Sync.adopt(JSON.stringify(o),Date.now(),'',false);
+    toast('Backup restored');
+    if(Sync.ready())Sync.run();
+  }
+};
+function snapCard(){
+  const a=Snap.list(),h=Sync.held;
+  const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
+  return `<section class="card" data-snapcard><div class="eyebrow" style="margin-bottom:8px">Safety backups</div>
+  ${h?`<div class="sm" style="margin-bottom:10px"><b>Sync is paused.</b> The cloud copy has far less data than this device, so nothing was overwritten. Which one is right?</div><div class="row2" style="flex-wrap:wrap;margin-bottom:12px"><button class="btn" data-act="synckeep">Keep this device</button><button class="btn ghost" data-act="synccloud">Use cloud copy</button></div>`:''}
+  <p class="sm mu">A few copies of your data are kept on this phone, and one is taken before sync ever replaces anything. Restore one if something goes wrong.</p>
+  ${a.length?a.map((x,i)=>`<div class="setrow"><div><b>${fmt(x.t)}</b><div class="sm mu">${esc(x.why)} · ${x.days} active days · ${x.xp} XP</div></div><button class="btn sm ghost" data-act="snaprestore" data-i="${i}">Restore</button></div>`).join(''):'<p class="sm mu" style="margin-top:8px">No backups yet.</p>'}
+  <div class="row2" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm ghost" data-act="snapnow">Back up now</button><button class="btn sm ghost" data-act="export">Download backup file</button></div></section>`;
+}
+const Sync={held:null,force:false,cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',applying:false,pushT:null,pollT:null,busy:false,needRender:false,
   get conf(){return Auth.on()?this.cfgFile:(this.cfgSaved||this.cfgFile)},
   init(){
     let s={};try{s=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}')}catch(e){}
@@ -9367,6 +9417,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
     const w=window.FIREBASE_CONFIG;
     this.cfgFile=(w&&w.apiKey&&w.projectId)?{apiKey:w.apiKey,projectId:w.projectId}:null;
     this.lastJ=syncJSON(persistable());
+    try{Snap.auto()}catch(e){}
     try{const b=JSON.parse(localStorage.getItem('cl_syncbase')||'null');if(b&&b.room===this.room){this.bs=b.base;this.pu=b.pu||0;this.ru=b.ru||''}}catch(e){}
     if(this.ready())this.start();
     else this.set('off',Auth.on()?'Sign in to sync your planner.':(this.conf?'Enter a sync code to connect this device.':'Add your Firebase keys to turn sync on.'));
@@ -9411,6 +9462,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
   apply(r){this.adopt(r.data,r.u,r.ut,true)},
   adopt(js,u,ut,synced){
     let rd;try{rd=JSON.parse(js)}catch(e){return}
+    try{Snap.take('before sync')}catch(e){}
     const keep={};
     sessionOnly.forEach(sec=>(SESS[sec]||[]).forEach(k=>{keep[k]=S[k]}));
     this.applying=true;
@@ -9427,8 +9479,28 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
     if(Auth.on()&&s===401){this.set('err','Please sign in again.');return}
     this.set('err',s===403?'Firestore refused access. Publish the rules shown below, then tap Sync now.':s===400||s===401?'Firebase rejected the request. Check the API key and project ID.':s==='big'?'Your data is too large to sync (try a smaller profile photo).':navigator.onLine?'Could not reach Firebase. Check your keys and that Firestore is created.':'Offline. Sync resumes when you are back online.');
   },
+  heldMsg(){return 'Paused: the cloud copy has far less data than this device. Nothing was overwritten. Choose below.'},
+  hold(r){
+    let rem=null;try{rem=JSON.parse(r.data)}catch(e){}
+    try{if(rem)Snap.take('cloud copy',rem,true);Snap.take('this device')}catch(e){}
+    this.held={u:r.u,ut:r.ut,data:r.data};this.set('err',this.heldMsg());
+    toast('Sync paused to protect your data');
+    if($('[data-snapcard]'))render(true);
+  },
+  async resolve(kind){
+    const h=this.held;if(!h)return;
+    this.held=null;this.force=true;this.busy=true;
+    try{
+      if(kind==='cloud')this.adopt(h.data,h.u,h.ut,true);
+      else{const r=await this.get();S._u=Date.now();await this.put(r.none?'':r.ut,!!r.none)}
+      const n=new Date();this.set('ok','Last synced at '+fmtT(pad(n.getHours())+':'+pad(n.getMinutes())));
+    }catch(e){this.fail(e)}
+    finally{this.busy=false;this.force=false;render(true)}
+  },
   async run(){
     if(!this.ready())return;
+    try{Snap.auto()}catch(e){}
+    if(this.held&&!this.force){this.set('err',this.heldMsg());return}
     if(this.busy){this.again=true;return}
     this.busy=true;let race=false;
     try{
@@ -9439,11 +9511,18 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
         const dirty=(S._u||0)>(this.pu||0),changed=r.ut?r.ut!==this.ru:r.u!==(this.pu||0);
         let need=dirty;
         if(changed&&r.data){
-          if(!dirty)this.adopt(r.data,r.u,r.ut,true);
+          if(!dirty){
+            let rem0=null;try{rem0=JSON.parse(r.data)}catch(e){}
+            const rl=Snap.rich(persistable());
+            if(!this.force&&rem0&&rl>=60&&Snap.rich(rem0)<0.6*rl)return this.hold(r);
+            this.adopt(r.data,r.u,r.ut,true);
+          }
           else{
             let rem;try{rem=JSON.parse(r.data)}catch(e){rem=null}
             if(rem){
               const loc=JSON.parse(syncJSON(persistable())),merged=m3(this.bs||{},loc,rem,(S._u||0)>=r.u,'');
+              const mx=Math.max(Snap.rich(loc),Snap.rich(rem));
+              if(!this.force&&mx>=60&&Snap.rich(merged)<0.6*mx)return this.hold(r);
               if(sj(merged)===sj(rem)){this.adopt(r.data,r.u,r.ut,true);need=false}
               else{this.adopt(JSON.stringify(merged),Date.now(),'',false);need=true}
             }
@@ -9453,7 +9532,7 @@ const Sync={cfgFile:null,cfgSaved:null,room:'',status:'off',msg:'',lastJ:'',appl
       }
       const n=new Date();this.set('ok','Last synced at '+fmtT(pad(n.getHours())+':'+pad(n.getMinutes())));Blobs.sync();
     }catch(e){if(e&&e.status==='race')race=true;else this.fail(e)}
-    finally{this.busy=false;if(this.again||race){this.again=false;setTimeout(()=>this.run(),race?400:150)}}
+    finally{this.busy=false;this.force=false;if(this.again||race){this.again=false;setTimeout(()=>this.run(),race?400:150)}}
   }
 };
 function parseFirebaseConfig(t){
@@ -9747,7 +9826,7 @@ function vSync(){
   if(Auth.on())return vSyncAcct();
   const hasCfg=!!Sync.conf;
   return `<div class="stagger">
-  <section class="card"><div class="eyebrow">Status</div>
+  ${snapHeld()}<section class="card"><div class="eyebrow">Status</div>
   <div class="h2" style="font-size:24px;margin-top:6px"><span class="sdot" data-syncdot data-s="${Sync.status}"></span><span data-syncstate>${{off:'Not connected',ok:'Connected',busy:'Syncing…',err:'Problem'}[Sync.status]}</span></div>
   <p class="sm mu" style="margin-top:6px" data-syncmsg>${esc(Sync.msg)}</p></section>
   <section class="card"><div class="eyebrow" style="margin-bottom:10px">Connect this device</div>
@@ -9767,6 +9846,7 @@ function vSync(){
   <li><span>Enter the <b>same sync code</b> on your phone and laptop and tap <b>Connect</b>. Connect the device with your most recent data first. Other devices then copy from it.</span></li></ol>
   <pre class="rules" id="rulesTxt">${esc(RULES_TEXT)}</pre>
   <button class="btn sm ghost" style="margin-top:10px" data-act="copy" data-text="rules">Copy rules</button></section>
+  ${Sync.held?"":snapCard()}
   <section class="card"><div class="eyebrow" style="margin-bottom:6px">What syncs</div>
   <p class="sm mu">Synced within a few seconds while the app is open: routine, timetable, work-out plan, ticks, streaks, XP, fuel, water, exams, subject notes, important questions, Pomodoro and rest settings, haptics, sound effects, name and profile photo, backgrounds and notification settings. The newest change wins.</p>
   <p class="sm mu" style="margin-top:8px">Files sync too: backgrounds, uploaded PDFs and images, and your custom alert sound (up to 8 MB each). They arrive a little after the data. Only your Firebase keys, the sync code and the phone's notification permission stay on each device.</p></section></div>`;
