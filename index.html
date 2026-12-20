@@ -2333,7 +2333,8 @@ let S;
 let DEF=null;
 const SESS={day:['routine'],academics:['tt'],workout:['wk'],edit:['routine','tt','wk']};
 const sessionOnly=new Set();
-const LOCAL_KEYS=[];   /* everything syncs; files travel separately (see Blobs) */
+const LOCAL_KEYS=['viz','wviz','flook','ringStyle','dayWeb','mono'];  /* looks stay on each device so another device can never flip them */
+/*   */ /* everything else syncs; files travel separately (see Blobs) */
 function fixup(){
   const d=DEF;
   ['hours','tt','wk','courses','routine'].forEach(k=>{if(!S[k])S[k]=d[k]});
@@ -3735,7 +3736,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612201706',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612201724',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -9796,6 +9797,7 @@ const Sync={held:null,force:false,cfgFile:null,cfgSaved:null,room:'',status:'off
     try{Snap.take('before sync')}catch(e){}
     const keep={};
     sessionOnly.forEach(sec=>(SESS[sec]||[]).forEach(k=>{keep[k]=S[k]}));
+    LOCAL_KEYS.forEach(k=>{if(S&&k in S&&S[k]!==undefined)keep[k]=S[k]});
     this.applying=true;
     S=Object.assign(defaults(),rd,keep);fixup();S._u=u;S.xpPrev=S.xp;
     this.lastJ=syncJSON(persistable());this.applying=false;
