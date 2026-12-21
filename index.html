@@ -2095,6 +2095,24 @@ circle[stroke-dashoffset]{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.
 
 
 /* ===== v61: connected timeline web + ring styles ===== */
+/* ===== v66: diary timeline (memory lane) ===== */
+.dyt{position:relative;height:480px;margin:2px 0 0;border-radius:22px;background:#000;overflow:hidden;touch-action:pan-y;cursor:grab;perspective:1100px;perspective-origin:62% 30%;-webkit-user-select:none;user-select:none}
+.dyt:active{cursor:grabbing}
+.dyt-bl{position:absolute;width:150px;height:150px;border-radius:50%;background:#1a2040;opacity:.34;filter:blur(38px);pointer-events:none}
+.dyt-world{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(-8deg) translate3d(10px,-60px,0)}
+.dyt-row{position:absolute;left:4%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translate3d(calc(var(--o,0)*1px*var(--sp,1) + var(--x0,0)*1px),calc(var(--y,0)*1px),calc(var(--z,0)*1px))}
+.dyt-s{position:absolute;left:calc(var(--i)*40px);top:0;width:112px;height:92px;margin-top:-46px;transform:rotateY(var(--ry,-56deg));transform-origin:0 50%;background:#040404;border:1px solid #3a3a1d;overflow:hidden;display:block;padding:0;color:inherit;font:inherit;text-align:left}
+.dyt-s img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.55) saturate(1.6) contrast(1.05) hue-rotate(-12deg)}
+.dyt-s.tx{background:linear-gradient(150deg,#f8c25a,#e2652b);border-color:#6b5a1c;color:#2a1405}
+.dyt-s.tx b{position:absolute;left:8px;top:6px;font:700 20px/1 var(--sans,system-ui)}
+.dyt-s.tx span{position:absolute;left:8px;right:6px;bottom:7px;font:600 10px/1.2 var(--sans,system-ui);overflow:hidden;max-height:36px}
+.dyt-s.has{cursor:pointer}
+.dyt-bub{position:absolute;z-index:5;display:flex;align-items:center;gap:12px;max-width:68%;padding:12px 16px 12px 12px;border-radius:18px;background:#e6fb8c;color:#10130a;font:500 14px/1.3 var(--sans,system-ui);border:0;text-align:left;cursor:pointer}
+.dyt-bub i{flex:none;width:34px;height:34px;border-radius:50%;background:#0b0d06;color:#e6fb8c;display:grid;place-items:center}
+.dyt-bub i svg{width:18px;height:18px}
+.dyt-bub.a{left:14px;top:14px}
+.dyt-bub.b{right:12px;bottom:18px}
+
 /* ===== v65: noir day layouts ===== */
 .dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .dl-opt{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 6px 7px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font:inherit}
@@ -2383,7 +2401,7 @@ let S;
 let DEF=null;
 const SESS={day:['routine'],academics:['tt'],workout:['wk'],edit:['routine','tt','wk']};
 const sessionOnly=new Set();
-const LOCAL_KEYS=['viz','wviz','flook','ringStyle','dayWeb','dayLay','mono'];  /* looks stay on each device so another device can never flip them */
+const LOCAL_KEYS=['viz','wviz','flook','ringStyle','dayWeb','dayLay','dyView','mono'];  /* looks stay on each device so another device can never flip them */
 /*   */ /* everything else syncs; files travel separately (see Blobs) */
 function fixup(){
   const d=DEF;
@@ -3787,7 +3805,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612210548',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612210603',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7784,6 +7802,44 @@ const Pin={mode:'',buf:'',first:'',ctx:'',fails:0,until:0,done:null,
   refresh(){const h=$('#pinHost');if(h){const w=document.createElement('div');w.innerHTML=this.html();h.replaceWith(w.firstElementChild)}},
   start(mode,ctx){this.mode=mode;this.ctx=ctx;this.buf='';this.first=''}
 };
+
+/* ---------- v66: diary timeline ---------- */
+const DyT={o:0,per:28,gx:40,drag:null,moved:0,
+  rows(){
+    const per=this.per,N=per*3,t0=sod(new Date()),map={};
+    S.diary.entries.forEach(e=>{const p=map[e.date];if(!p||(e.t||0)>(p.t||0))map[e.date]=e});
+    const R=[[],[],[]];
+    for(let d=0;d<N;d++){const dt=new Date(t0);dt.setDate(dt.getDate()-(N-1-d));const k=iso(dt);R[Math.floor(d/per)].push({k,e:map[k]||null})}
+    return R;
+  },
+  slab(c,i){
+    const e=c.e;if(!e)return `<span class="dyt-s" style="--i:${i}" aria-hidden="true"></span>`;
+    const t=esc(e.title||plain(e.html).slice(0,40)||'Untitled'),d=fromIso(c.k);
+    if((e.imgs||[]).length)return `<button type="button" class="dyt-s has" style="--i:${i}" data-x="dopen" data-id="${e.id}" aria-label="${t}, ${d.getDate()} ${MONTHS[d.getMonth()]}"><img data-dy="${esc(e.imgs[0])}" alt=""></button>`;
+    return `<button type="button" class="dyt-s has tx" style="--i:${i}" data-x="dopen" data-id="${e.id}" aria-label="${t}, ${d.getDate()} ${MONTHS[d.getMonth()]}"><b>${d.getDate()}</b><span>${t}</span></button>`;
+  },
+  html(){
+    const R=this.rows(),sp=[.82,.9,1],y=[-78,-8,64],z=[-380,-190,0],x0=[10,0,-6];
+    let h=`<div class="dyt" data-dyt role="region" aria-label="Diary timeline. Drag sideways to move through time."><i class="dyt-bl" style="left:-30px;top:-30px"></i><i class="dyt-bl" style="right:30px;top:20px"></i><i class="dyt-bl" style="left:20px;bottom:-40px"></i><div class="dyt-world">`;
+    R.forEach((row,r)=>{h+=`<div class="dyt-row" style="--sp:${sp[r]};--y:${y[r]};--z:${z[r]};--x0:${x0[r]};--ry:${[-66,-60,-54][r]}deg;opacity:${[.55,.8,1][r]}">${row.map((c,i)=>this.slab(c,i)).join('')}</div>`});
+    h+=`</div><button type="button" class="dyt-bub a" data-x="dyp" data-v="1"><i>${ic('diary')}</i><span>What did I write on this day last year?</span></button><button type="button" class="dyt-bub b" data-x="dyp" data-v="2"><i>${ic('diary')}</i><span>What was my very first entry?</span></button></div>`;
+    return h;
+  },
+  limits(){const w=(document.querySelector('.dyt')||{}).clientWidth||360;return [-(this.per*this.gx-w*.55),24]},
+  set(o){const [lo,hi]=this.limits();this.o=Math.max(lo,Math.min(hi,o));const el=document.querySelector('.dyt');if(el)el.style.setProperty('--o',this.o)},
+  after(){const el=document.querySelector('.dyt');if(!el)return;if(this._init!==true){this._init=true;this.o=this.limits()[0]}el.style.setProperty('--o',this.o)},
+  prompt(v){
+    const es=S.diary.entries.slice();
+    if(v==='2'){const f=es.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0))[0];if(f)openDiaryEntry(f.id);else toast('No entries yet');return}
+    const t=new Date(),mm=String(t.getMonth()+1).padStart(2,'0'),dd=String(t.getDate()).padStart(2,'0'),m=es.filter(e=>e.date.slice(5)===mm+'-'+dd&&e.date.slice(0,4)<String(t.getFullYear())).sort((a,b)=>a.date<b.date?1:-1)[0];
+    if(m)openDiaryEntry(m.id);else toast('Nothing written on this day in past years');
+  }
+};
+document.addEventListener('pointerdown',e=>{const z=e.target.closest&&e.target.closest('[data-dyt]');if(!z)return;DyT.drag={x:e.clientX,o:DyT.o,id:e.pointerId};DyT.moved=0},true);
+document.addEventListener('pointermove',e=>{const d=DyT.drag;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;DyT.moved=Math.max(DyT.moved,Math.abs(dx));if(DyT.moved>6)DyT.set(d.o+dx)},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{DyT.drag=null},true));
+document.addEventListener('click',e=>{if(DyT.moved>6&&e.target.closest&&e.target.closest('[data-dyt]')){e.stopPropagation();e.preventDefault();DyT.moved=0}},true);
+document.addEventListener('wheel',e=>{const z=e.target.closest&&e.target.closest('[data-dyt]');if(!z)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;DyT.set(DyT.o-d);e.preventDefault()},{passive:false});
 function vDiary(){
   if(!S.diary.pin||!Diary.unlocked){
     const want=S.diary.pin?['verify']:['set1','set2'];
@@ -7792,11 +7848,14 @@ function vDiary(){
   }
   Pin.mode='';
   const tags=Diary.allTags();
-  return `<div class="stagger"><section class="card dy-f"><div class="row2"><div class="sr grow">${ic('search')}<input id="dq" value="${esc(Diary.q)}" placeholder="Search entries…" data-xi="dq" aria-label="Search diary"></div><input type="date" id="dd" value="${esc(Diary.date)}" data-xc="ddate" aria-label="Filter by date" style="width:auto;flex:none"></div>
+  const sw=`<div class="tlt" style="margin:0 2px 10px"><span class="eyebrow">Your diary</span><div class="seg dvseg" role="group" aria-label="Diary view"><button class="${S.dyView!=='time'?'on':''}" data-x="dyview" data-v="list">List</button><button class="${S.dyView==='time'?'on':''}" data-x="dyview" data-v="time">Timeline</button></div></div>`;
+  if(S.dyView==='time')return `<div class="stagger">${sw}${DyT.html()}</div><div style="height:70px"></div>`;
+  return `<div class="stagger">${sw}<section class="card dy-f"><div class="row2"><div class="sr grow">${ic('search')}<input id="dq" value="${esc(Diary.q)}" placeholder="Search entries…" data-xi="dq" aria-label="Search diary"></div><input type="date" id="dd" value="${esc(Diary.date)}" data-xc="ddate" aria-label="Filter by date" style="width:auto;flex:none"></div>
    ${tags.length||Diary.tag||Diary.date?`<div class="td-tags" style="margin-top:10px">${tags.map(t=>`<button class="cat tgx ${Diary.tag===t?'on':''}" data-x="dtag" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}${Diary.tag||Diary.date||Diary.q?`<button class="cat tgx" data-x="dclear">Clear filters</button>`:''}</div>`:''}</section>
    <div id="dList">${Diary.listHtml()}</div></div><div style="height:70px"></div>`;
 }
 function diaryAfter(){
+  DyT.after();
   $$('img[data-dy]').forEach(async im=>{
     const id=im.dataset.dy;let u=Diary.urls[id];
     if(!u){try{const b=await DB.get(id);if(b)u=Diary.urls[id]=URL.createObjectURL(b)}catch(e){}}
@@ -7901,6 +7960,8 @@ function xact(t,e){
     case 'popclose':closePop();break;
     case 'pforgot':forgotPin();break;
     case 'dnew':openDiaryEntry(null);break;
+    case 'dyview':S.dyView=t.dataset.v==='time'?'time':'list';save();render(true);break;
+    case 'dyp':DyT.prompt(t.dataset.v);break;
     case 'dopen':openDiaryEntry(id);break;
     case 'dmood':{const ed=$('#dEd');if(ed)Diary.cur.html=ed.innerHTML;Diary.cur.title=$('#dTitle').value;Diary.cur.date=$('#dDate').value;Diary.cur.mood=Diary.cur.mood===+v?'':+v;$$('.moods .op').forEach((b,i)=>b.classList.toggle('on',Diary.cur.mood===i));break}
     case 'fmt':{const ed=$('#dEd');ed.focus();if(t.dataset.c==='h')document.execCommand('formatBlock',false,'H3');else document.execCommand(t.dataset.c,false,null);break}
