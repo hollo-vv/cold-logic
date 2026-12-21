@@ -2095,6 +2095,9 @@ circle[stroke-dashoffset]{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.
 
 
 /* ===== v61: connected timeline web + ring styles ===== */
+/* ===== v68: simple attendance hides class types ===== */
+.att-simple .legend,.att-simple .ent-h .ty,.att-simple select[data-k="t"][data-f="tt"],.att-simple .fld:has(select[name="t"]),.att-simple .fld:has(select[name="type"]){display:none}
+
 /* ===== v66: diary timeline (memory lane) ===== */
 .dyt{position:relative;height:480px;margin:2px 0 0;border-radius:22px;background:#000;overflow:hidden;touch-action:pan-y;cursor:grab;perspective:1100px;perspective-origin:62% 30%;-webkit-user-select:none;user-select:none}
 .dyt:active{cursor:grabbing}
@@ -2425,6 +2428,7 @@ function fixup(){
   O('focus');if(!Array.isArray(S.focus.log))S.focus.log=[];if(!Array.isArray(S.focus.broken))S.focus.broken=[];
   if(!Array.isArray(S.staples))S.staples=d.staples;
   if(S.pomo){if(S.pomo.amb===undefined)S.pomo.amb='';if(S.pomo.auto===undefined)S.pomo.auto=true}
+  attMode();
 }
 function load(){
   DEF=defaults();const d=defaults();
@@ -2661,9 +2665,10 @@ const hasClasses=()=>Object.keys(S.tt||{}).some(d=>Object.values(S.tt[d]||{}).so
 
 const attKey=(d,g,c,t,h)=>iso(d)+'|'+g+'|'+c+'|'+(t||'')+(h?'|'+h:'');
 function attStats(){attMigrate();const m={};Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|'),c=pp[2];if(!c||(v!=='p'&&v!=='a'))return;const kk=c+'|'+(pp[3]||''),o=m[kk]||(m[kk]={p:0,t:0,c:c,ty:pp[3]||''});o.t++;if(v==='p')o.p++});Object.keys(S.attBase||{}).forEach(k=>{const b=S.attBase[k],pp=k.split('|');if(!b||!(b.t>0))return;const o=m[k]||(m[k]={p:0,t:0,c:pp[0],ty:pp[1]||''});o.t+=b.t;o.p+=Math.min(b.p,b.t)});return m}
-const ATT_MIN=85;
+let ATT_MIN=85;
+function attMode(){if(S.attAdv===undefined)S.attAdv=!!(Object.keys(S.att||{}).length||Object.keys(S.attBase||{}).length||S.attW||Object.values(S.tt||{}).some(d=>Object.values(d||{}).some(c=>c&&c.t&&c.t!=='L')));ATT_MIN=(S.attMin>=1&&S.attMin<=100)?Math.round(S.attMin):(S.attAdv?85:75);try{document.documentElement.classList.toggle('att-simple',!S.attAdv)}catch(_){}}
 const ATT_W0={L:100,T:100,P:50,S:25};
-function attW(){const w=Object.assign({},ATT_W0),x=(S.attW&&typeof S.attW==='object')?S.attW:{};Object.keys(ATT_W0).forEach(k=>{const v=+x[k];if(isFinite(v)&&v>=1&&v<=1000)w[k]=Math.round(v)});return w}
+function attW(){if(!S.attAdv)return {L:100,T:100,P:100,S:100};const w=Object.assign({},ATT_W0),x=(S.attW&&typeof S.attW==='object')?S.attW:{};Object.keys(ATT_W0).forEach(k=>{const v=+x[k];if(isFinite(v)&&v>=1&&v<=1000)w[k]=Math.round(v)});return w}
 function attSubj(){const m=attStats(),o={},W=attW();Object.keys(m).forEach(k=>{const v=m[k],u=(W[v.ty]||100)/100,r=o[v.c]||(o[v.c]={c:v.c,ty:'',p:0,t:0,rp:0,rt:0,u:0,uty:'',parts:[]});r.p+=v.p*u;r.t+=v.t*u;r.rp+=v.p;r.rt+=v.t;if(u>r.u){r.u=u;r.uty=v.ty}r.parts.push({ty:v.ty,p:v.p,t:v.t})});return o}
 function attLow(){const m=attSubj();return Object.keys(m).map(k=>m[k]).filter(o=>o.t>0&&o.p/o.t<ATT_MIN/100-1e-9).sort((a,b)=>a.p/a.t-b.p/b.t)}
 function attWarn(k){const pp=k.split('|'),m=attSubj()[pp[2]];if(S.att[k]!=='a'||!m||m.p/m.t>=ATT_MIN/100-1e-9)return;
@@ -2676,7 +2681,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  const nb={};let bad=0;document.querySelectorAll('#modal [data-ab]').forEach(r=>{const tt=Math.max(0,Math.floor(+r.querySelector('[data-abt]').value||0)),pp=Math.max(0,Math.floor(+r.querySelector('[data-abp]').value||0));if(pp>tt){bad++;r.classList.add('bad')}else r.classList.remove('bad');if(tt>0)nb[r.dataset.ab]={t:tt,p:pp}});
  if(bad){toast('Attended cannot be more than held');return}
  S.attBase=nb;save();Notif.later();Modal.close();render(true);toast('Saved')});
-function attAdvice(p,t,u,ty){if(!t)return'';u=u>0?u:1;const m=ATT_MIN/100,r=p/t,nm=n=>{const b=ty?String(TYPE_NAMES[ty]||ty).toLowerCase():'class';return b+(n>1?(/s$/.test(b)?'es':'s'):'')};
+function attAdvice(p,t,u,ty){if(!t)return'';u=u>0?u:1;const m=ATT_MIN/100,r=p/t,nm=n=>{const b=(ty&&S.attAdv)?String(TYPE_NAMES[ty]||ty).toLowerCase():'class';return b+(n>1?(/s$/.test(b)?'es':'s'):'')};
  if(r>=m-1e-9){const n=Math.floor((p/m-t)/u+1e-9);return n>0?'You can miss '+n+' more '+nm(n)+' and stay above '+ATT_MIN+'%':'Right at '+ATT_MIN+'%. Do not miss the next one'}
  const n=Math.ceil((m*t-p)/(u*(1-m))-1e-9);return'Attend '+n+' '+nm(n)+' in a row to reach '+ATT_MIN+'%'}
 /* ===== v49: plan bunks ===== */
@@ -3002,7 +3007,7 @@ function edCompose(c,G){
   if(c==='sound')return g('sfx','haptics')+secSettings(['focust']);
   if(c==='focus')return g('sleep','hold');
   if(c==='alerts')return g('alerts','notifs');
-  if(c==='sections')return secSettings(['money','occ','trend','att','cloud','erp']);
+  if(c==='sections')return secSettings(['money','occ','trend','attmode','att','cloud','erp']);
   if(c==='data')return g('account','diary','ver','widgets');
   return '';
 }
@@ -3729,7 +3734,10 @@ function secSettings(keys){
   h+=DayLay.card();
   h+=RingFx.card();
   h+=`<!--P:colours--><section class="card">${head('paint','Section colours',ns?ns+' section'+(ns===1?'':'s')+' customised':'All sections use their default colour','')}<p class="sm mu" style="margin-top:10px">Change a colour with the palette button at the top of any section.</p><button type="button" class="btn sm ghost" data-sx="accreset" style="margin-top:10px" ${ns?'':'disabled'}>Reset all to default</button></section>`;
-  {const W=attW(),nm={L:'Lecture',T:'Tutorial',P:'Practical',S:'Skill'};
+  h+=`<!--P:attmode--><section class="card">${head('shield','Attendance','Minimum '+ATT_MIN+'% per subject','')}
+   <div class="setrow" style="margin-top:12px"><div><b>Minimum attendance</b><div class="sm mu">Subjects below this show as low</div></div><input type="number" min="1" max="100" step="1" inputmode="numeric" data-amin value="${ATT_MIN}" aria-label="Minimum attendance percent" style="width:76px;text-align:center"></div>
+   <div class="setrow" style="margin-top:12px"><div><b>Class types and weights</b><div class="sm mu">For colleges where lectures, practicals and skill classes count differently. Off counts every class the same</div></div>${sw(!!S.attAdv,'data-sx="attadv" aria-label="Class types and weights"')}</div></section>`;
+  if(S.attAdv){const W=attW(),nm={L:'Lecture',T:'Tutorial',P:'Practical',S:'Skill'};
   h+=`<!--P:att--><section class="card">${head('shield','Attendance weights','How each class type counts toward a subject','')}
    <div class="grid2" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(nm).map(k=>`<label class="fld"><span class="mu sm">${nm[k]}</span><input type="number" min="1" max="1000" step="1" inputmode="numeric" data-aw="${k}" value="${W[k]}" aria-label="${nm[k]} weight"></label>`).join('')}</div>
    <p class="mu sm" style="margin-top:10px">A subject's percentage is (weight × attended) ÷ (weight × held), added up over its class types. The ${ATT_MIN}% rule is checked on that exact percentage.</p>
@@ -3743,6 +3751,7 @@ document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-erp]');if(!b||!erpOn())return;e.preventDefault();const a=b.dataset.erp;
   if(a==='login')erpOpenLogin();else if(a==='sync')erpSync();else if(a==='logout')erpLogout();else if(a==='info')erpInfo();else if(a==='undo')erpUndo();
   else if(a==='dologin')erpDoLogin();else if(a==='capnew')erpNewCap();else if(a==='apply')erpApply()});
+document.addEventListener('change',e=>{const m=e.target.closest&&e.target.closest('[data-amin]');if(!m)return;const v=Math.round(+m.value);if(!(v>=1&&v<=100)){toast('Use a number from 1 to 100');m.value=ATT_MIN;return}S.attMin=v;attMode();save();Notif.later();render(true);toast('Minimum set to '+v+'%')});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-aw]');if(!i)return;
   const k=i.dataset.aw,v=Math.round(+i.value);
   if(!(v>=1&&v<=1000)){toast('Use a whole number from 1 to 1000');i.value=attW()[k];return}
@@ -3753,6 +3762,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='onot'){const o=oc();o.notif=o.notif===false;save();b.classList.toggle('on',o.notif!==false);b.setAttribute('aria-checked',String(o.notif!==false));try{Notif.later()}catch(_){}}
   else if(a==='orem'){const o=oc();o.rem=o.rem===false;save();b.classList.toggle('on',o.rem!==false);b.setAttribute('aria-checked',String(o.rem!==false))}
   else if(a==='ct'){const on=!erpOn();erpSet(on);if(!on){ERP_PLAN=null;ERP_CH=null;const m=$('#modal');if(m){m.classList.remove('show');m.innerHTML=''}document.querySelectorAll('.toast').forEach(t=>t.remove())}render(true)}
+  else if(a==='attadv'){S.attAdv=!S.attAdv;attMode();save();Notif.later();render(true);toast(S.attAdv?'Class types and weights on':'Every class now counts the same')}
   else if(a==='awreset'){try{document.activeElement.blur()}catch(_){}delete S.attW;save();Notif.later();render(true);toast('Weights reset')}
   else if(a==='mono'){S.mono=!S.mono;save();applyMono();b.classList.toggle('on',!!S.mono);b.setAttribute('aria-checked',String(!!S.mono));toast(S.mono?'Monochrome on':'Monochrome off')}
   else if(a==='accreset'){S.acc={};save();applyAcc();render(true);toast('Section colours reset')}});
@@ -3799,7 +3809,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612211052',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612211057',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){

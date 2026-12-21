@@ -1,7 +1,7 @@
 /* COLD LOGIC service worker: offline support + notification clicks.
    Network first, so a new deploy shows up the next time the app opens online. */
-const CACHE = 'coldlogic-202612211052';
-const SCHED = 'coldlogic-202612211052sched';   /* reminder snapshot written by the app, read here when the app is closed */
+const CACHE = 'coldlogic-202612211057';
+const SCHED = 'coldlogic-202612211057sched';   /* reminder snapshot written by the app, read here when the app is closed */
 const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js', 'app-config.js',
   'assets/profile.jpg', 'assets/logo.png', 'assets/physique.jpg', 'assets/academics.jpg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-180.png', 'sounds/sounds.json', 'sounds/rain.mp3', 'sounds/forest.mp3', 'sounds/cafe.mp3'];
