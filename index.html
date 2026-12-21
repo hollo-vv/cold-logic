@@ -2382,19 +2382,13 @@ function defaults(){
     v:1,first:iso(new Date()),name:'',pic:null,xp:0,vol:.5,focusMin:25,
     water:{},waterGoal:3000,notes:{},mat:{items:[],iq:[]},bg:{},custom:{},pomo:{focus:25,short:5,long:15,every:4,tick:true,cycle:0,done:{},bar:'wave'},notify:false,haptic:{on:true,level:'medium'},sfx:{on:true,vol:.7},alert:{on:false,lead:5,habit:'chime',wk:'digital',vol:.8},ovr:{},restSec:90,classLead:30,musicLink:'',_u:0,
     done:{},hist:{},extras:{},att:{},attBase:{},fuel:{},fuelGoal:{kcal:2500,protein:120},
-    courses:[
-      {c:'26SC1203E',n:'Data Structures and Algorithms (DSA)'},
-      {c:'26EC1101E',n:'Fundamentals of IOT and Sensors'},
-      {c:'26EC1203E',n:'Analog Electronics Circuit Design'},
-      {c:'26MT1202E',n:'Mathematics for AI'},
-      {c:'26UC1204E',n:'Communication Skills for Engineers'}
-    ],
+    courses:[],
     hours:{3:['09:20','10:10'],4:['10:10','11:00'],7:['13:00','13:50'],8:['13:50','14:40'],9:['14:50','15:40'],10:['15:40','16:30']},
-    tt,wk,routine,exams:[],
-    habits:[['Workout','💪',3,[1,2,3,5,6]],['Sandhya Vandhanam','🙏',0,[0,1,2,3,4,5,6]],['Reading','📖',2,[0,1,2,3,4,5,6]],['Hydration','💧',1,[0,1,2,3,4,5,6]],['Study Session','🎯',4,[1,2,3,4,5,6]]].map((h,i)=>({id:'h_seed'+i,n:h[0],ic:h[1],col:['#8b5cf6','#22d3ee','#fbbf24','#34d399','#fb7185'][h[2]],days:h[3],log:{},created:iso(new Date())})),
+    tt:{},wk:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,{t:'Rest',x:[]}])),routine:[],exams:[],
+    habits:[],
     todos:[],diary:{pin:'',salt:'',entries:[]},
     skip:{},ready:{},shield:{n:0,used:[],chk:''},alerts:[],spend:[],xpOpen:{},xpDay:{},sleep:{cutoff:'22:20',on:true,log:{}},hold:{on:true,ids:['wake']},viz:{side:'aura',focus:'terrain'},wviz:{progress:'ring',next:'terrain',actions:'orbital',focus:'orb',aura:'aura'},heldAt:{},doneAt:{},commit:{},lifts:{},prs:{},prLog:[],focus:{log:[],broken:[]},rewards:{},
-    staples:[['Protein shake',150,25],['2 boiled eggs',155,13],['Greek yogurt',100,10],['Paneer 100g',265,18],['Peanut butter toast',260,10]].map((s,i)=>({id:'s_seed'+i,n:s[0],kcal:s[1],p:s[2]}))
+    staples:[]
   };
 }
 let S;
@@ -2829,7 +2823,7 @@ function vWork(){
   }else w.x.forEach((x,i)=>{
     h+=`<article class="card ex" data-task="w${i}"><div class="xh"><span class="lab">${esc(x.l)}</span><span class="tg">${esc(x.t)}</span></div><div class="mv">${x.b?'<i>A</i>':''}<b>${esc(x.a)}</b></div>${x.b?`<div class="linkline">no rest</div><div class="mv"><i>B</i><b>${esc(x.b)}</b></div>`:''}<div class="lifts">${liftRow(x.a,x.t)}${x.b?liftRow(x.b,x.t):''}</div>${restForm(i)}<div class="xf"><button class="btn sm ghost" data-act="exedit" data-i="${i}">${ic('pencil')}Edit</button>${tickBtn('w'+i)}</div></article>`;
   });
-  h+=`<section class="card"><div class="eyebrow" style="margin-bottom:6px">Execution rules</div>
+  if(Object.values(S.wk||{}).some(d=>d&&d.x&&d.x.length))h+=`<section class="card"><div class="eyebrow" style="margin-bottom:6px">Execution rules</div>
    <div class="rule"><div><b>Injury prevention</b><span>Zero ledge pulls. Use floor-based movements for safety.</span></div></div>
    <div class="rule"><div><b>Supersets</b><span>No rest between A and B. Rest 90s after the pair.</span></div></div>
    <div class="rule"><div><b>Tempo</b><span>3 seconds on the way down (eccentric) to maximize growth.</span></div></div></section></div>`;
@@ -3805,7 +3799,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612210624',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612211052',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -8201,7 +8195,7 @@ function go(name){
   const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(document.startViewTransition&&!calm){
     const root=document.documentElement;root.classList.add('vt');
-    try{const vt=document.startViewTransition(()=>swap(true));vt.finished.catch(()=>{}).finally(()=>root.classList.remove('vt'));return}catch(e){root.classList.remove('vt')}
+    try{const vt=document.startViewTransition(()=>swap(true));vt.ready.catch(()=>{});vt.updateCallbackDone.catch(()=>{});vt.finished.catch(()=>{}).finally(()=>root.classList.remove('vt'));return}catch(e){root.classList.remove('vt')}
   }
   const view=$('#view');view.classList.add('leave');
   setTimeout(()=>swap(false),150);
