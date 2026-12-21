@@ -12,8 +12,8 @@
    Leave the values empty to keep everything on the device only.
 ------------------------------------------------------------------ */
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  projectId: ""
+  apiKey: "AIzaSyAHTaTqd7aS1hP5Z2JNs3XfB4hs9OdTZiw",
+  projectId: "my-student-tracker-76dea"
   /* The rest of the block Firebase shows you (authDomain, storageBucket,
      messagingSenderId, appId) is not needed and can be left out. */
 };

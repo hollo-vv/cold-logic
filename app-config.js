@@ -6,7 +6,7 @@
    CL_LINKS  public pages shown on the sign-in screen and in Settings.
    The Firebase apiKey and projectId are in firebase-config.js. Both are public values. */
 window.CL_PLAY = false;
-window.CL_AUTH = null; /* e.g. { webClientId: "1234567890-abc.apps.googleusercontent.com" } */
+window.CL_AUTH = { webClientId: "362288223549-ap9pfdjk005mdmqnmpsimsrpiq3n5ecc.apps.googleusercontent.com" };
 window.CL_LINKS = {
   privacy: "",
   terms: "",
