@@ -2095,6 +2095,56 @@ circle[stroke-dashoffset]{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.
 
 
 /* ===== v61: connected timeline web + ring styles ===== */
+/* ===== v65: noir day layouts ===== */
+.dl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dl-opt{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 6px 7px;color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font:inherit}
+.dl-opt.on{border-color:var(--tx);background:rgba(255,255,255,.1)}
+.dl-opt svg{width:100%;max-width:120px;height:auto;color:#8b8fa3}
+.dl-opt.on svg{color:#e6e4df}
+.dl-opt b{font-size:12px;font-weight:600}
+.dl-opt small{font-size:10px;color:var(--mu);text-align:center;line-height:1.2}
+#app .tl.web.lay-dossier>.row,#app .tl.web.lay-link>.row,#app .tl.web.lay-thread>.row{background:#12141a;border:1px solid #242730;border-radius:8px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:10px 12px;--nr:#b3262e;--na:#d9a441}
+#app .tl.web.lay-dossier>.row::before,#app .tl.web.lay-link>.row::before,#app .tl.web.lay-thread>.row::before,#app .tl.web.lay-dossier>.row:not(.done):not(.now):not(.skipped)::before,#app .tl.web.lay-link>.row:not(.done):not(.now):not(.skipped)::before,#app .tl.web.lay-thread>.row:not(.done):not(.now):not(.skipped)::before{width:0;border:0;background:none}
+#app .tl.web.lay-dossier>.row.done,#app .tl.web.lay-link>.row.done,#app .tl.web.lay-thread>.row.done{opacity:.82}
+#app .tl.web.lay-dossier>.row.now,#app .tl.web.lay-link>.row.now,#app .tl.web.lay-thread>.row.now{border-color:#d9a441;box-shadow:none}
+#app .tl.web.lay-dossier>.row .when,#app .tl.web.lay-link>.row .when,#app .tl.web.lay-thread>.row .when{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#7d808c;display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+#app .tl.web.lay-dossier>.row .when b,#app .tl.web.lay-link>.row .when b,#app .tl.web.lay-thread>.row .when b{font-size:9.5px;font-weight:500;color:#a9acb8}
+#app .tl.web.lay-dossier>.row .when i,#app .tl.web.lay-link>.row .when i,#app .tl.web.lay-thread>.row .when i{font-size:9.5px;color:#7d808c}
+#app .tl.web.lay-dossier>.row .when::after,#app .tl.web.lay-link>.row .when::after,#app .tl.web.lay-thread>.row .when::after{margin-left:2px}
+#app .tl.web.lay-dossier>.row.done .when::after,#app .tl.web.lay-link>.row.done .when::after,#app .tl.web.lay-thread>.row.done .when::after{content:"CLEARED";color:var(--nr)}
+#app .tl.web.lay-dossier>.row.now .when::after,#app .tl.web.lay-link>.row.now .when::after,#app .tl.web.lay-thread>.row.now .when::after{content:"ACTIVE";color:var(--na)}
+#app .tl.web.lay-dossier>.row:not(.done):not(.now) .when::after,#app .tl.web.lay-link>.row:not(.done):not(.now) .when::after,#app .tl.web.lay-thread>.row:not(.done):not(.now) .when::after{content:"OPEN";color:#5d606b}
+#app .tl.web.lay-dossier>.row .rb b,#app .tl.web.lay-link>.row .rb b,#app .tl.web.lay-thread>.row .rb b,#app .tl.web.lay-dossier>.row .cl b,#app .tl.web.lay-link>.row .cl b,#app .tl.web.lay-thread>.row .cl b{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:15px;color:#f0eee9}
+#app .tl.web.lay-dossier>.row.done .rb b,#app .tl.web.lay-link>.row.done .rb b,#app .tl.web.lay-thread>.row.done .rb b{color:#a09e98}
+#app .tl.web.lay-dossier>.row .bt small,#app .tl.web.lay-link>.row .bt small,#app .tl.web.lay-thread>.row .bt small{color:#7d808c;font-size:10.5px;font-family:var(--mono)}
+#app .tl.web.lay-dossier>.row .now-tag,#app .tl.web.lay-link>.row .now-tag,#app .tl.web.lay-thread>.row .now-tag{color:#d9a441;font-family:var(--mono)}
+#app .tl.web.lay-dossier>.row .tick,#app .tl.web.lay-link>.row .tick,#app .tl.web.lay-thread>.row .tick{border-color:#5d606b}
+#app .tl.web.lay-dossier>.row.done .tick,#app .tl.web.lay-link>.row.done .tick,#app .tl.web.lay-thread>.row.done .tick{border-color:#b3262e;background:#b3262e}
+#app .tl.web.lay-dossier>.row.now .tick,#app .tl.web.lay-link>.row.now .tick,#app .tl.web.lay-thread>.row.now .tick{border-color:#d9a441;box-shadow:none}
+/* dossier */
+#app .tl.web.lay-dossier{gap:14px;padding:6px 0 8px}
+#app .tl.web.lay-dossier>.row,#app .tl.web.lay-dossier>.row.crd.grp,#app .tl.web.lay-dossier>.row[data-side]{width:auto;margin-left:36px;align-self:stretch}
+#app .tl.web.lay-dossier>.row .when::before{content:"LEAD " attr(data-n) " · "}
+#app .tl.web.lay-dossier>.row .when::after{margin-left:auto}
+#app .tl.web.lay-dossier>.row:not(.done):not(.now) .bt small{display:block;width:84px;height:8px;margin-top:7px;background:#2a2d36;font-size:0;color:transparent;border-radius:1px}
+#app .tl.web.lay-dossier>.row:not(.done):not(.now) .bt small *{display:none}
+#app .tl.web.lay-dossier>.row,#app .tl.web.lay-link>.row,#app .tl.web.lay-thread>.row{row-gap:1px}
+#app .tl.web.lay-dossier>.row .bt small,#app .tl.web.lay-link>.row .bt small,#app .tl.web.lay-thread>.row .bt small{letter-spacing:.02em}
+#app .tl.web.lay-thread>.row .ico{display:none!important}
+/* thread */
+#app .tl.web.lay-thread{gap:16px;padding:10px 0}
+#app .tl.web.lay-thread>.row,#app .tl.web.lay-thread>.row.crd.grp{width:43%;padding:9px 10px}
+#app .tl.web.lay-thread>.row[data-side=l],#app .tl.web.lay-thread>.row.crd.grp[data-side=l]{align-self:flex-start}
+#app .tl.web.lay-thread>.row[data-side=r],#app .tl.web.lay-thread>.row.crd.grp[data-side=r]{align-self:flex-end}
+#app .tl.web.lay-thread>.row .rb b,#app .tl.web.lay-thread>.row .cl b{font-size:13.5px}
+/* link chart */
+#app .tl.web.lay-link{gap:40px;padding:14px 0 14px}
+#app .tl.web.lay-link>.row,#app .tl.web.lay-link>.row.crd.grp{width:68%}
+#app .tl.web.lay-link>.row[data-side=l],#app .tl.web.lay-link>.row.crd.grp[data-side=l]{align-self:flex-start;margin-left:6px}
+#app .tl.web.lay-link>.row[data-side=r],#app .tl.web.lay-link>.row.crd.grp[data-side=r]{align-self:flex-end;margin-right:6px}
+#app .tl.web.lay-link>.row[data-gs]{margin-top:24px}
+#app .tl.web.lay-link>.row[data-ge]{margin-bottom:10px}
+
 .dvseg{display:inline-flex;margin-left:auto;margin-right:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:2px}
 .dvseg button{border:0;background:none;color:var(--mu);font:600 11px/1 var(--sans);padding:6px 10px;border-radius:8px;cursor:pointer}
 .dvseg button.on{background:rgba(255,255,255,.14);color:var(--tx)}
@@ -2333,7 +2383,7 @@ let S;
 let DEF=null;
 const SESS={day:['routine'],academics:['tt'],workout:['wk'],edit:['routine','tt','wk']};
 const sessionOnly=new Set();
-const LOCAL_KEYS=['viz','wviz','flook','ringStyle','dayWeb','mono'];  /* looks stay on each device so another device can never flip them */
+const LOCAL_KEYS=['viz','wviz','flook','ringStyle','dayWeb','dayLay','mono'];  /* looks stay on each device so another device can never flip them */
 /*   */ /* everything else syncs; files travel separately (see Blobs) */
 function fixup(){
   const d=DEF;
@@ -2936,7 +2986,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||t.dataset.edsearch
   const no=document.querySelector('.edno');if(no)no.hidden=n>0});
 function edCompose(c,G){
   const g=(...k)=>k.map(x=>G[x]||'').join('');
-  if(c==='look')return g('bg','status')+bhSettings()+secSettings(['look','mono','rings','colours'])+vizSettings()+widgetVizSettings();
+  if(c==='look')return g('bg','status')+bhSettings()+secSettings(['look','mono','daylay','rings','colours'])+vizSettings()+widgetVizSettings();
   if(c==='sound')return g('sfx','haptics')+secSettings(['focust']);
   if(c==='focus')return g('sleep','hold');
   if(c==='alerts')return g('alerts','notifs');
@@ -3664,6 +3714,7 @@ function secSettings(keys){
    <div class="setrow" style="margin-top:14px"><div><b>Auto-switch sessions</b><div class="sm mu">Focus rolls into the break by itself</div></div>${sw(pm.auto!==false,'data-act="pauto" aria-label="Auto-switch"')}</div></section>`;
   h+=`<!--P:look--><section class="card">${head('paint','Focus Lock look','Colours, clock, visualizer and what shows on the lock screen','')}<div class="flookbox">${flookInner()}</div></section>`;
   h+=`<!--P:mono--><section class="card"><div class="setrow"><div><b>Monochrome</b><div class="sm mu">Black, white and silver only. Off keeps the normal colours.</div></div>${sw(!!S.mono,'data-sx="mono" aria-label="Monochrome"')}</div></section>`;
+  h+=DayLay.card();
   h+=RingFx.card();
   h+=`<!--P:colours--><section class="card">${head('paint','Section colours',ns?ns+' section'+(ns===1?'':'s')+' customised':'All sections use their default colour','')}<p class="sm mu" style="margin-top:10px">Change a colour with the palette button at the top of any section.</p><button type="button" class="btn sm ghost" data-sx="accreset" style="margin-top:10px" ${ns?'':'disabled'}>Reset all to default</button></section>`;
   {const W=attW(),nm={L:'Lecture',T:'Tutorial',P:'Practical',S:'Skill'};
@@ -3736,7 +3787,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612201739',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612210548',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -4475,6 +4526,7 @@ const DayWeb={ro:null,pending:false,
   draw(){
     this.pending=false;
     const tl=document.querySelector('.tl.web');if(!tl)return;
+    {const lay=DayLay.cur();if(lay!=='web'){DayLay.draw(tl,lay);return}}
     const rows=[...tl.children].filter(e=>e.classList&&e.classList.contains('row'));
     rows.forEach((r,i)=>{const sd=i%2?'r':'l';if(r.dataset.side!==sd)r.dataset.side=sd});
     const NS='http://www.w3.org/2000/svg';let sv=tl.querySelector(':scope>svg.wl');
@@ -4504,6 +4556,61 @@ const DayWeb={ro:null,pending:false,
     window.addEventListener('resize',()=>this.later());
   }
 };
+
+/* ---------- v65: noir day layouts ---------- */
+const DayLay={names:{web:['Zig-zag','Cards joined by curves'],dossier:['Dossier','A file with a red margin thread'],link:['Link chart','Grouped nodes and time gaps'],thread:['Thread timeline','A real time axis']},
+  cur(){const v=S.dayLay;return this.names[v]?v:'web'},
+  grp(r){const k=r.dataset.kind||'';if(/^cls/.test(k))return 'CLASSES';if(k==='workout')return 'BODY';if(r.dataset.rid==='sleep')return 'NIGHT';return 'TASKS'},
+  gap(m){m=Math.round(m);const h=Math.floor(m/60),n=m%60;return h?(n?h+'h '+n+'m':h+'h'):n+'m'},
+  draw(tl,lay){
+    const rows=[...tl.children].filter(e=>e.classList&&e.classList.contains('row'));
+    rows.forEach((r,i)=>{const sd=i%2?'r':'l';if(r.dataset.side!==sd)r.dataset.side=sd;const w=r.querySelector('.when');if(w){const n=String(i+1).padStart(2,'0');if(w.dataset.n!==n)w.dataset.n=n}});
+    if(lay==='link'){let ch=false;rows.forEach((r,i)=>{const g=this.grp(r),pg=i?this.grp(rows[i-1]):null,ng=rows[i+1]?this.grp(rows[i+1]):null;
+      [['gs',g!==pg],['ge',g!==ng]].forEach(([k,on])=>{if(!!r.dataset[k]!==on){ch=true;if(on)r.dataset[k]='1';else delete r.dataset[k]}})});
+      if(ch){DayWeb.later();return}}
+    const NS='http://www.w3.org/2000/svg';let sv=tl.querySelector(':scope>svg.wl');
+    if(!sv){sv=document.createElementNS(NS,'svg');sv.setAttribute('class','wl');tl.appendChild(sv)}
+    const W=tl.offsetWidth,H=tl.offsetHeight;sv.setAttribute('width',W);sv.setAttribute('height',H);sv.setAttribute('viewBox','0 0 '+W+' '+H);
+    const RED='#b3262e',AMB='#d9a441',MUT='#6a4a4d',cy=r=>r.offsetTop+r.offsetHeight/2,st=r=>r.classList.contains('done')?'d':r.classList.contains('now')?'n':'o';
+    let h='';
+    if(lay==='dossier'){
+      const x=16;
+      for(let i=0;i<rows.length-1;i++){const a=rows[i],on=st(a)==='d';h+=`<line x1="${x}" y1="${cy(a)}" x2="${x}" y2="${cy(rows[i+1])}" stroke="${on?RED:MUT}" stroke-width="${on?1.8:1.3}"${on?'':' stroke-dasharray="3 5"'}/>`}
+      rows.forEach(r=>{const s=st(r),y=cy(r);if(s==='n')h+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${AMB}" stroke-opacity=".35"/>`;h+=`<circle cx="${x}" cy="${y}" r="6" fill="${s==='d'?RED:'#0d0e12'}" stroke="${s==='n'?AMB:s==='d'?RED:'#5a3a3d'}" stroke-width="${s==='n'?2:1.4}"/>`});
+    }else if(lay==='link'){
+      const gr=[];rows.forEach(r=>{const g=this.grp(r),l=gr[gr.length-1];if(l&&l.g===g)l.rs.push(r);else gr.push({g,rs:[r]})});
+      gr.forEach(o=>{const l=Math.min(...o.rs.map(r=>r.offsetLeft))-10,rt=Math.max(...o.rs.map(r=>r.offsetLeft+r.offsetWidth))+10,t=o.rs[0].offsetTop-24,b=o.rs[o.rs.length-1].offsetTop+o.rs[o.rs.length-1].offsetHeight+10;
+        h+=`<rect x="${l}" y="${t}" width="${rt-l}" height="${b-t}" rx="8" fill="none" stroke="#2a2d36" stroke-dasharray="2 4"/><text x="${rt-10}" y="${t+15}" text-anchor="end" font-size="9" letter-spacing="2.5" fill="#7d808c" font-family="ui-monospace,Menlo,monospace">${o.g}</text>`});
+      for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1],on=st(a)==='d',ax=a.offsetLeft+a.offsetWidth/2,ay=a.offsetTop+a.offsetHeight,bx=b.offsetLeft+b.offsetWidth/2,by=b.offsetTop,my=(ay+by)/2;
+        h+=`<path d="M${ax} ${ay}V${my}H${bx}V${by}" fill="none" stroke="${on?RED:MUT}" stroke-width="${on?1.6:1.2}"${on?'':' stroke-dasharray="4 5"'}/>`;
+        const g=(+b.dataset.s)-(+a.dataset.e);
+        if(g>0){const t=this.gap(g),w=t.length*6+18,px=(ax+bx)/2;h+=`<rect x="${px-w/2}" y="${my-8}" width="${w}" height="16" rx="8" fill="#0d0e12" stroke="#2a2d36"/><text x="${px}" y="${my+3}" text-anchor="middle" font-size="9" fill="#7d808c" font-family="ui-monospace,Menlo,monospace">${t}</text>`}}
+    }else if(lay==='thread'){
+      const cx=W/2,pad=10,t0=360,t1=1380,AY=m=>pad+(Math.max(t0,Math.min(t1,m))-t0)/(t1-t0)*(H-2*pad);
+      for(let hh=6;hh<=23;hh++){const y=AY(hh*60);h+=`<line x1="${cx-3}" y1="${y}" x2="${cx+3}" y2="${y}" stroke="#2f323c"/>`}
+      [6,12,18,23].forEach(hh=>h+=`<text x="${cx+7}" y="${AY(hh*60)+3}" font-size="8" fill="#5d606b" font-family="ui-monospace,Menlo,monospace">${String(hh).padStart(2,'0')}</text>`);
+      let cut=t0;rows.forEach(r=>{const s=st(r);if(s==='d')cut=Math.max(cut,+r.dataset.e);else if(s==='n')cut=Math.max(cut,+r.dataset.s)});
+      const yc=AY(cut);
+      h+=`<line x1="${cx}" y1="${AY(t0)}" x2="${cx}" y2="${yc}" stroke="${RED}" stroke-width="2"/><line x1="${cx}" y1="${yc}" x2="${cx}" y2="${AY(t1)}" stroke="${MUT}" stroke-width="1.3" stroke-dasharray="3 5"/>`;
+      rows.forEach(r=>{const s=st(r),m0=+r.dataset.s,m1=Math.max(+r.dataset.e,m0+20),y0=AY(m0),hh=Math.max(7,AY(m1)-y0),col=s==='d'?RED:s==='n'?AMB:'#3a3d48',left=r.dataset.side==='l',ex=left?r.offsetLeft+r.offsetWidth:r.offsetLeft,y=cy(r),sd=left?-1:1;
+        h+=`<path d="M${ex} ${y}L${cx+sd*28} ${y}L${cx+sd*5} ${y0+hh/2}" fill="none" stroke="${s==='n'?AMB:s==='d'?'#7a2a30':'#343741'}" stroke-width="1"/><rect x="${cx-4}" y="${y0}" width="8" height="${hh}" rx="4" fill="${col}"/>`});
+    }
+    sv.innerHTML=h;
+  },
+  svgPrev(k){
+    const c='currentColor',R='#b3262e';
+    const m={web:`<rect x="6" y="6" width="42" height="12" rx="3" fill="none" stroke="${c}"/><rect x="66" y="22" width="42" height="12" rx="3" fill="none" stroke="${c}"/><rect x="6" y="38" width="42" height="12" rx="3" fill="none" stroke="${c}"/><path d="M27 18C27 28 87 12 87 22M87 34C87 44 27 28 27 38" fill="none" stroke="${R}"/>`,
+      dossier:`<line x1="10" y1="8" x2="10" y2="52" stroke="${R}"/>${[8,24,40].map(y=>`<circle cx="10" cy="${y+6}" r="3" fill="${R}"/><rect x="22" y="${y}" width="90" height="13" rx="2" fill="none" stroke="${c}"/>`).join('')}`,
+      link:`<rect x="3" y="3" width="114" height="26" rx="4" fill="none" stroke="${c}" stroke-dasharray="2 3"/><rect x="10" y="8" width="32" height="12" rx="2" fill="none" stroke="${c}"/><rect x="68" y="14" width="32" height="12" rx="2" fill="none" stroke="${c}"/><rect x="26" y="40" width="32" height="12" rx="2" fill="none" stroke="${c}"/><path d="M26 20V24H84V26M84 26V34H42V40" fill="none" stroke="${R}"/>`,
+      thread:`<line x1="60" y1="4" x2="60" y2="56" stroke="${R}"/>${[[6,8],[72,22],[6,36]].map(([x,y])=>`<rect x="${x}" y="${y}" width="42" height="12" rx="2" fill="none" stroke="${c}"/><path d="M${x<60?x+42:x} ${y+6}L${x<60?54:66} ${y+6}L60 ${y+3}" fill="none" stroke="${R}" stroke-opacity=".7"/>`).join('')}`};
+    return '<svg viewBox="0 0 120 60" aria-hidden="true">'+m[k]+'</svg>';
+  },
+  card(){
+    const cur=this.cur();
+    return '<!--P:daylay--><section class="card"><div class="eyebrow" style="margin-bottom:6px">Day layout</div><p class="sm mu" style="margin-bottom:10px">How the timeline looks on the Day screen when Web is on. The List button there still shows the plain list.</p><div class="dl-grid">'+
+      Object.keys(this.names).map(k=>'<button type="button" class="dl-opt'+(k===cur?' on':'')+'" data-act="daylay" data-v="'+k+'" aria-pressed="'+(k===cur)+'">'+this.svgPrev(k)+'<b>'+this.names[k][0]+'</b><small>'+this.names[k][1]+'</small></button>').join('')+'</div></section>';
+  }
+};
 function vDay(){
   const wd=vd.getDay(),k=iso(vd),ne=nextExam();
   let h=dateNav();
@@ -4518,7 +4625,7 @@ function vDay(){
   if(wd===0){
     h+=`<section class="card empty"><b>Sunday is free</b>No fixed schedule today. Add your own tasks below and tick them off.</section>`;
   }else if(S.routine.length){
-    h+=`<div class="tlt"><span class="eyebrow">The map timeline</span><div class="seg dvseg" role="group" aria-label="Timeline view"><button class="${S.dayWeb!==false?'on':''}" data-act="dayview" data-v="web">Web</button><button class="${S.dayWeb===false?'on':''}" data-act="dayview" data-v="list">List</button></div>${Lock.mode()==='future'?'':editToggle()}</div><div class="tlx">${dayWM()}<section class="card tl${Edit.on?' ed':''}${S.dayWeb!==false&&!Edit.on?' web':''}">${routineSorted().map(it=>rowHtml(it,wd)).join('')}</section></div>`;
+    h+=`<div class="tlt"><span class="eyebrow">The map timeline</span><div class="seg dvseg" role="group" aria-label="Timeline view"><button class="${S.dayWeb!==false?'on':''}" data-act="dayview" data-v="web">Web</button><button class="${S.dayWeb===false?'on':''}" data-act="dayview" data-v="list">List</button></div>${Lock.mode()==='future'?'':editToggle()}</div><div class="tlx">${dayWM()}<section class="card tl${Edit.on?' ed':''}${S.dayWeb!==false&&!Edit.on?' web lay-'+DayLay.cur():''}">${routineSorted().map(it=>rowHtml(it,wd)).join('')}</section></div>`;
   }
   const ex=extrasFor(k);
   h+=`<section class="xt"><div class="eyebrow" style="margin-bottom:10px">${wd===0?'Your tasks / waypoints':'Extra tasks / waypoints'}</div>
@@ -8605,6 +8712,7 @@ function act(t){
     case 'iqstar':{const q=S.mat.iq.find(x=>x.id===id);if(q){q.star=!q.star;save();render(true)}break}
     case 'iqdel':S.mat.iq=S.mat.iq.filter(x=>x.id!==id);save();render(true);break;
     case 'syncgen':{const i=$('#syncRoom');if(i)i.value=genCode();break}
+    case 'daylay':S.dayLay=t.dataset.v;S.dayWeb=true;save();render(true);break;
     case 'dayview':S.dayWeb=t.dataset.v!=='list';save();render(true);break;
     case 'ringstyle':S.ringStyle=+t.dataset.v||0;save();render(true);break;
     case 'syncnow':if(Sync.ready())Sync.run();else toast('Add your keys and a sync code first');break;
