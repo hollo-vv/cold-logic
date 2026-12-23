@@ -2262,7 +2262,7 @@ html{touch-action:manipulation}
 'use strict';
 const IMG={profile:'assets/profile.jpg',logo:'assets/logo.png'};
 const KEY='dayforge.v1';
-const PLAY=!!window.CL_PLAY; /* Google Play build: no ERP sync, no SMS import */
+const PLAY=!!window.CL_PLAY; /* Google Play build: no SMS import */
 const BRAND='𝙲𝙾𝙻𝙳 𝙻𝙾𝙶𝙸𝙲';
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const D3=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -2991,7 +2991,7 @@ const SET_CATS=[
  ['look','Look & feel','paint','Background, colours, lock screen, visualizer','background colour theme wallpaper focus lock clock font visualizer widget task status gradient glow black hole companion mascot jets'],
  ['sound','Sound & haptics','pink','Sound effects, vibration, focus ticking','sound effects haptics vibration tick ticking speed countdown beep auto-switch pomodoro volume'],
  ['focus','Focus & sleep','bolt','Wind-down, night mode, hold to finish','sleep wind-down cutoff night mode hold commit deliberate completion'],
- ['sections','Sections','shield','Money, occasions, progress, attendance','money passcode currency occasions birthday countdown progress goals attendance weights campus erp'],
+ ['sections','Sections','shield','Money, occasions, progress, attendance','money passcode currency occasions birthday countdown progress goals attendance weights'],
  ['alerts','Alerts','occ','Habit and work-out reminders','alerts notifications habit work-out reminder'],
  ['tt','Timetable & routine','day','Classes, work-out, daily routine','timetable classes work-out exercise routine schedule'],
  ['vx','VECTOR AI','vec','Your assistant and its key','vector ai assistant groq key'],
@@ -3012,7 +3012,7 @@ function edCompose(c,G){
   if(c==='sound')return g('sfx','haptics')+secSettings(['focust']);
   if(c==='focus')return g('sleep','hold');
   if(c==='alerts')return g('alerts','notifs');
-  if(c==='sections')return secSettings(['money','occ','trend','attmode','att','cloud','erp']);
+  if(c==='sections')return secSettings(['money','occ','trend','attmode','att']);
   if(c==='data')return g('account','diary','ver','widgets');
   return '';
 }
@@ -3598,125 +3598,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 setTimeout(()=>{try{const o=oc(),tk=iso(new Date());if(o.seen===tk)return;const t=o.rem===false?[]:o.bd.filter(b=>ocNext(b).days===0);if(t.length){o.seen=tk;save();toast('Birthday today: '+t.map(x=>x.n).join(', ')+' 🎂')}}catch(_){}},3500);
 
 /* ===== Settings: one place for the newer sections ===== */
-const CTK='cl_ct';
-const erpOn=()=>{if(PLAY)return false;try{return localStorage.getItem(CTK)==='1'}catch(_){return false}};
-const erpSet=v=>{try{if(v)localStorage.setItem(CTK,'1');else{localStorage.removeItem(CTK);localStorage.removeItem('cl_ct_cfg')}}catch(_){}};
-
-/* ===== KL ERP sync. Everything here runs only while the Campus tools switch is on. ===== */
-const ERPCFG='cl_ct_cfg';
-const ecfg=()=>{try{const o=JSON.parse(localStorage.getItem(ERPCFG)||'{}');return o&&typeof o==='object'?o:{}}catch(_){return{}}};
-const ecfgSet=p=>{try{localStorage.setItem(ERPCFG,JSON.stringify(Object.assign(ecfg(),p)))}catch(_){}};
-const erpYear=()=>{const d=new Date(),y=d.getFullYear();return d.getMonth()>=5?y+'-'+(y+1):(y-1)+'-'+y};
-const ERP_MSG={unauthorized:'Wrong access token',not_logged_in:'Not logged in',session_expired:'Session expired, log in again',wrong_captcha:'Wrong captcha',wrong_credentials:'Wrong username or password',mfa_required:'The ERP asked for an MFA code. Cold Logic cannot continue with that',challenge_expired:'That captcha expired. Try again',parse_error:'The ERP page looked different than expected',erp_unreachable:'The ERP did not respond',erp_error:'The ERP returned an error',unexpected_response:'The ERP replied in an unexpected way',selection_not_found:'That year or semester is not listed on the ERP',rate_limited:'Too many tries. Wait a few minutes',bad_request:'The server did not accept the request'};
-let ERP_CH=null,ERP_BUSY=false,ERP_PLAN=null;
-function erpBase(){let u=String(ecfg().url||'').trim().replace(/\/+$/,'');if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return u}
-async function erpCall(path,o){o=o||{};
-  const base=erpBase(),tok=String(ecfg().token||'').trim();
-  if(!base||!tok)throw{code:'setup',msg:'Add the server address and access token first'};
-  if(!/^https:\/\//i.test(base)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(base))throw{code:'setup',msg:'The server address must start with https://'};
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);let r;
-  try{r=await fetch(base+path,{method:o.method||'GET',headers:Object.assign({authorization:'Bearer '+tok},o.body?{'content-type':'application/json'}:{}),body:o.body,signal:ac.signal,cache:'no-store',credentials:'omit'})}
-  catch(_){throw{code:'unreachable',msg:'Server unreachable. Is your PC on and Tailscale connected?'}}
-  finally{clearTimeout(to)}
-  if(!/application\/json/i.test(r.headers.get('content-type')||''))throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
-  let j;try{j=await r.json()}catch(_){throw{code:'bad_reply',msg:'The server sent an unexpected reply'}}
-  if(!j||typeof j!=='object')throw{code:'bad_reply',msg:'The server sent an unexpected reply'};
-  if(!r.ok||j.error){const c=String(j.error||'bad_reply');let m=ERP_MSG[c]||'The server reported an error';if(c==='unexpected_response'&&typeof j.detail==='string'&&j.detail)m+=' ('+j.detail.replace(/[^\x20-\x7e]/g,'').replace(/[<>&"`]/g,'').slice(0,200)+')';throw{code:c,msg:m}}
-  return j}
-const erpBad=()=>({code:'bad_reply',msg:'The server sent an unexpected reply'});
-function erpValidTT(j){if(!Array.isArray(j.slots)||j.slots.length>400)throw erpBad();const out=[];
-  j.slots.forEach(x=>{if(x&&Number.isInteger(x.day)&&x.day>=1&&x.day<=6&&Number.isInteger(x.hour)&&x.hour>=1&&x.hour<=24&&/^[A-Za-z0-9._-]{1,24}$/.test(String(x.course))&&/^[LTPS]$/.test(x.type))out.push({day:x.day,hour:x.hour,course:String(x.course).toUpperCase(),type:x.type,section:String(x.section||'').slice(0,20),room:String(x.room||'').slice(0,20)})});
-  if(j.slots.length&&!out.length)throw erpBad();return{semester:String(j.semester||'').slice(0,40),slots:out}}
-function erpValidAtt(j){if(!Array.isArray(j.subjects)||j.subjects.length>60)throw erpBad();const out=[];
-  j.subjects.forEach(x=>{if(x&&/^[A-Za-z0-9._-]{1,24}$/.test(String(x.course))&&/^[LTPS]$/.test(x.type)&&Number.isInteger(x.held)&&Number.isInteger(x.attended)&&x.held>=0&&x.held<=999&&x.attended>=0&&x.attended<=x.held)out.push({course:String(x.course).toUpperCase(),name:String(x.name||'').slice(0,80),type:x.type,held:x.held,attended:x.attended})});
-  if(j.subjects.length&&out.length!==j.subjects.length)throw erpBad();return{semester:String(j.semester||'').slice(0,40),subjects:out}}
-const ercNorm=x=>String(x).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^\d{2}(?=[A-Z])/,'');
-function ercCode(code){const pool=new Set(S.courses.map(c=>c.c));Object.keys(S.tt||{}).forEach(d=>Object.keys(S.tt[d]||{}).forEach(h=>{const c=S.tt[d][h];if(c&&c.c)pool.add(c.c)}));Object.keys(S.attBase||{}).forEach(k=>pool.add(k.split('|')[0]));
-  if(pool.has(code))return code;const n=ercNorm(code),hit=[...pool].filter(x=>ercNorm(x)===n);return hit.length===1?hit[0]:code}
-function erpPlanTT(slots){const want={},P={add:[],chg:[],rem:[],keep:[],skip:[]};
-  slots.forEach(x=>{if(HOURS.indexOf(x.hour)<0){P.skip.push(x);return}want[x.day+'|'+x.hour]=x});
-  for(let d=1;d<=6;d++)HOURS.forEach(h=>{const cur=(S.tt[d]||{})[h],w=want[d+'|'+h],has=cur&&cur.c;
-    if(w){const n={c:ercCode(w.course),t:w.type,s:w.section,r:w.room,e:1};
-      if(!has)P.add.push({d,h,n});else if(cur.e){if(cur.c!==n.c||cur.t!==n.t||cur.s!==n.s||cur.r!==n.r)P.chg.push({d,h,n})}else P.keep.push({d,h,n})}
-    else if(has&&cur.e&&slots.length)P.rem.push({d,h,o:cur})});
-  return P}
-function erpPlanAtt(subs){const today=iso(new Date()),mk={},out=[];
-  Object.keys(S.att||{}).forEach(k=>{const v=S.att[k],pp=k.split('|');if(v!=='p'&&v!=='a')return;const kk=pp[2]+'|'+(pp[3]||''),o=mk[kk]||(mk[kk]={pb:0,tb:0,pt:0,tt:0});if(pp[0]<today){o.tb++;if(v==='p')o.pb++}else{o.tt++;if(v==='p')o.pt++}});
-  const st=attStats();
-  subs.forEach(x=>{const code=ercCode(x.course),key=code+'|'+x.type,m=mk[key]||{pb:0,tb:0,pt:0,tt:0},t=Math.max(0,x.held-m.tb),p=Math.min(t,Math.max(0,x.attended-m.pb)),was=st[key]||{p:0,t:0};
-    out.push({key,code,type:x.type,name:x.name,base:{t,p},was:{p:was.p,t:was.t},after:{p:p+m.pb+m.pt,t:t+m.tb+m.tt},today:m.tt})});
-  return out}
-function erpAgo(v){const m=Math.max(0,Math.round((Date.now()-new Date(v))/60000));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
-function erpCard(head){const c=ecfg(),set=!!(c.url&&c.token),at=S.erp&&S.erp.at;
-  return`<section class="card erp">${head('link','KL ERP SYNC',set?(at?'Last synced '+erpAgo(at):'Not synced yet'):'Not set up','')}
-  <p class="sm mu" style="margin-top:10px">Unofficial. Uses your own ERP login through your own PC. Check your university's terms.</p>
-  <div class="mform" style="margin-top:10px">
-   <label>Server address<input data-ecfg="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://your-pc.your-tailnet.ts.net" value="${esc(c.url||'')}"></label>
-   <label>Access token<input data-ecfg="token" type="password" autocomplete="new-password" spellcheck="false" placeholder="From the .env file on your PC" value="${esc(c.token||'')}"></label>
-   <label>Academic year<input data-ecfg="year" autocomplete="off" placeholder="2026-2027" value="${esc(c.year||erpYear())}"></label>
-   <label>Semester<select data-ecfg="sem">${['Odd Sem','Even Sem','Summer Term','Term3'].map(x=>`<option${x===(c.sem||'Even Sem')?' selected':''}>${x}</option>`).join('')}</select></label>
-  </div>
-  <div class="mact" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-erp="login">Log in</button><button class="btn sm" data-erp="sync">Sync now</button><button class="btn sm ghost" data-erp="logout">Log out</button></div>
-  ${S.erpUndo?`<button class="btn sm ghost" data-erp="undo" style="margin-top:8px">Undo last attendance import</button>`:''}
-  <button class="btn sm ghost" data-erp="info" style="margin-top:8px">What is sent?</button></section>`}
-function erpReadCfg(){document.querySelectorAll('[data-ecfg]').forEach(i=>ecfgSet({[i.dataset.ecfg]:i.value.trim()}))}
-function erpInfo(){Modal.open('<h3>What is sent</h3><div class="mu sm" style="line-height:1.55"><p><b>To your own PC only</b> (through your private Tailscale address): the ERP username, password and captcha you type when you log in, and the year and semester you chose. Nothing goes to anyone else.</p><p style="margin-top:8px"><b>Your password</b> is used for that one login request. It is not saved by this app or by the server, not in a file, a log or an error.</p><p style="margin-top:8px"><b>Saved on this device only:</b> the server address and access token (never in your synced data), and your username if you tick Remember.</p><p style="margin-top:8px"><b>Imported into your data:</b> timetable blocks and attendance totals, after you preview them.</p><p style="margin-top:8px"><b>VECTOR</b> only sees the time of your last sync.</p></div><div class="mact"><button class="btn" data-m="0">Close</button></div>')}
-async function erpCaptcha(){const j=await erpCall('/captcha',{method:'POST',body:'{}'});
-  if(!/^image\/(png|jpeg|gif|webp)$/.test(String(j.mime))||!/^[A-Za-z0-9+\/=]+$/.test(String(j.imageBase64))||!/^[a-f0-9]{32}$/.test(String(j.challengeId)))throw erpBad();
-  ERP_CH={id:j.challengeId,src:'data:'+j.mime+';base64,'+j.imageBase64}}
-async function erpOpenLogin(){erpReadCfg();try{await erpCaptcha()}catch(e){toast(e.msg||'Could not start the login');return}
-  const c=ecfg();
-  Modal.open(`<h3>Log in to the ERP</h3><p class="mu sm">You type the captcha yourself. Your password goes to your own PC once and is not saved anywhere.</p>
-  <div class="mform"><img id="erp-cap" src="${ERP_CH.src}" alt="Captcha" data-erp="capnew" style="max-width:100%;border-radius:10px;background:#fff;cursor:pointer"><span class="mu sm">Tap the picture for a new captcha</span>
-  <label>Username<input id="erp-u" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(c.rem?c.user||'':'')}"></label>
-  <label>Password<input id="erp-p" type="password" autocomplete="new-password" spellcheck="false"></label>
-  <label>Captcha<input id="erp-c" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="erp-r" ${c.rem?'checked':''}> Remember my username on this device</label>
-  <p id="erp-err" class="sm" style="min-height:1.2em;color:var(--bad,#ff6b6b)"></p></div>
-  <div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-erp="dologin">Log in</button></div>`)}
-async function erpNewCap(){const err=$('#erp-err');try{await erpCaptcha();const i=$('#erp-cap');if(i)i.src=ERP_CH.src;const c=$('#erp-c');if(c)c.value=''}catch(e){if(err)err.textContent=e.msg||'Could not load a new captcha'}}
-async function erpDoLogin(){
-  const uEl=$('#erp-u'),pEl=$('#erp-p'),cEl=$('#erp-c'),rEl=$('#erp-r'),err=$('#erp-err'),btn=document.querySelector('[data-erp=dologin]');
-  if(!uEl||!pEl||!cEl||!ERP_CH)return;
-  const user=uEl.value.trim(),cap=cEl.value.trim();let pw=pEl.value;pEl.value='';   /* the password leaves the page the moment it is read */
-  if(!user||!pw||!cap){pw='';err.textContent='Fill in the username, password and captcha';return}
-  ecfgSet(rEl.checked?{user:user,rem:1}:{user:'',rem:0});
-  btn.disabled=true;err.textContent='Logging in…';
-  let body=JSON.stringify({challengeId:ERP_CH.id,username:user,password:pw,captcha:cap});pw='';
-  ERP_CH=null;
-  try{await erpCall('/login',{method:'POST',body});body=null}
-  catch(e){body=null;btn.disabled=false;err.textContent=e.msg||'Login failed';
-    if(e.code!=='unreachable'&&e.code!=='setup')await erpNewCap();return}
-  Modal.close();toast('Logged in');erpSync()}
-async function erpLogout(){erpReadCfg();try{await erpCall('/logout',{method:'POST',body:'{}'});toast('Logged out of the ERP')}catch(e){toast(e.msg||'Could not log out')}}
-async function erpSync(){if(ERP_BUSY)return;erpReadCfg();ERP_BUSY=true;toast('Syncing with the ERP…');
-  const c=ecfg(),q='?year='+encodeURIComponent(c.year||erpYear())+'&sem='+encodeURIComponent(c.sem||'Even Sem');
-  try{const tt=erpValidTT(await erpCall('/timetable'+q)),at=erpValidAtt(await erpCall('/attendance'+q));ERP_BUSY=false;erpPreview(tt,at)}
-  catch(e){ERP_BUSY=false;if(e.code==='not_logged_in'||e.code==='session_expired'){toast('Session expired, log in again');erpOpenLogin();return}toast(e.msg||'Sync failed')}}
-function erpPreview(tt,at){const P=erpPlanTT(tt.slots),A=erpPlanAtt(at.subjects);ERP_PLAN={tt,at,P,A};
-  const dn=['','Mon','Tue','Wed','Thu','Fri','Sat'],ttN=P.add.length+P.chg.length+P.rem.length,tn=A.reduce((a,x)=>a+x.today,0);
-  const ln=x=>esc(dn[x.d]+' · hour '+x.h+' · '+x.n.c+' '+x.n.t+(x.n.s?' · '+x.n.s:'')+(x.n.r?' · '+x.n.r:'')),lo=x=>esc(dn[x.d]+' · hour '+x.h+' · '+x.o.c+' '+x.o.t);
-  const ul=(a,f,t)=>a.length?`<p class="sm" style="margin-top:6px"><b>${t}</b></p><ul class="sm mu" style="margin:2px 0 0 18px">${a.slice(0,8).map(x=>'<li>'+f(x)+'</li>').join('')}${a.length>8?'<li>and '+(a.length-8)+' more</li>':''}</ul>`:'';
-  const pc=x=>x.t?Math.round(100*x.p/x.t)+'%':'0%';
-  Modal.open(`<h3>Preview</h3><p class="mu sm">Nothing changes until you tap Apply.</p>
-  <div class="mform" style="max-height:52vh;overflow:auto">
-   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="erp-do-tt" ${ttN?'checked':''} ${tt.slots.length?'':'disabled'}> <b>Timetable</b> <span class="mu sm">${esc(tt.semester)}</span></label>
-   ${tt.slots.length?`<p class="sm mu">${P.add.length} to add · ${P.chg.length} to change · ${P.rem.length} to remove${P.keep.length?' · '+P.keep.length+' of your own kept':''}${P.skip.length?' · '+P.skip.length+' at hours you do not use skipped':''}</p>`+ul(P.add,ln,'Add')+ul(P.chg,ln,'Change')+ul(P.rem,lo,'Remove')+ul(P.keep,ln,'Your own entries kept (ERP has something else there)'):'<p class="sm mu">The ERP returned an empty timetable, so nothing will change.</p>'}
-   <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="erp-do-at" ${A.length?'checked':''} ${A.length?'':'disabled'}> <b>Attendance</b> <span class="mu sm">${esc(at.semester)}</span></label>
-   ${A.length?`<ul class="sm mu" style="margin:4px 0 0 18px">${A.map(x=>'<li>'+esc(x.code)+' '+esc(TYPE_NAMES[x.type]||x.type)+': '+x.was.p+'/'+x.was.t+' ('+pc(x.was)+') → <b>'+x.after.p+'/'+x.after.t+' ('+pc(x.after)+')</b></li>').join('')}</ul>${tn?`<p class="sm mu" style="margin-top:6px">Your own marks from today (${tn}) are kept on top of the ERP totals.</p>`:''}`:'<p class="sm mu">The ERP listed no subjects.</p>'}
-  </div><div class="mact"><button class="btn ghost" data-m="0">Cancel</button><button class="btn" data-erp="apply">Apply</button></div>`)}
-function erpApply(){const pl=ERP_PLAN;if(!pl)return;const dTT=$('#erp-do-tt'),dAT=$('#erp-do-at'),doTT=dTT&&dTT.checked&&!dTT.disabled,doAT=dAT&&dAT.checked&&!dAT.disabled;
-  if(doTT){const nm={};pl.at.subjects.forEach(x=>{nm[ercNorm(x.course)]=x.name});
-    pl.P.add.concat(pl.P.chg).forEach(x=>{if(!S.courses.some(c=>c.c===x.n.c)){const n=nm[ercNorm(x.n.c)]||'';S.courses.push({c:x.n.c,n:n||x.n.c})}});
-    pl.P.add.concat(pl.P.chg).forEach(x=>{(S.tt[x.d]||(S.tt[x.d]={}))[x.h]=x.n});
-    pl.P.rem.forEach(x=>{if(S.tt[x.d])delete S.tt[x.d][x.h]})}
-  if(doAT){S.erpUndo={at:new Date().toISOString(),base:JSON.parse(JSON.stringify(S.attBase||{}))};
-    S.attBase=S.attBase||{};pl.A.forEach(x=>{if(x.base.t>0)S.attBase[x.key]={t:x.base.t,p:x.base.p};else delete S.attBase[x.key];
-      const k=x.code;if(!S.courses.some(c=>c.c===k)&&x.name)S.courses.push({c:k,n:x.name})});
-    pl.A.forEach(x=>{const c=S.courses.find(y=>y.c===x.code);if(c&&x.name&&(!c.n||c.n===c.c))c.n=x.name})}
-  if(doTT||doAT){S.erp={at:new Date().toISOString()};try{updateHist(vd)}catch(_){}save();Notif.later()}
-  ERP_PLAN=null;Modal.close();render(true);toast(doTT||doAT?'Synced':'Nothing applied')}
-function erpUndo(){if(!S.erpUndo)return;S.attBase=S.erpUndo.base;delete S.erpUndo;save();Notif.later();render(true);toast('Attendance import undone')}
+try{localStorage.removeItem('cl_ct');localStorage.removeItem('cl_ct_cfg')}catch(_){}
 function secSettings(keys){
   const m=mny(),o=oc(),pg=pgState(),L=(m.lock&&m.lock.pin)?true:false,bio=!!(m.lock&&m.lock.bio),ns=Object.keys(S.acc||{}).length,sw=(on,x)=>`<button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" ${x}><i></i></button>`,
     head=(i,t,sub,go)=>`<div class="row2" style="align-items:center;gap:12px"><span class="sech">${ic(i)}</span><div class="grow"><b>${t}</b><div class="sm mu">${sub}</div></div>${go?`<button type="button" class="btn sm ghost" data-sx="open" data-v="${go}">Open</button>`:''}</div>`;
@@ -3747,15 +3629,8 @@ function secSettings(keys){
    <div class="grid2" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">${Object.keys(nm).map(k=>`<label class="fld"><span class="mu sm">${nm[k]}</span><input type="number" min="1" max="1000" step="1" inputmode="numeric" data-aw="${k}" value="${W[k]}" aria-label="${nm[k]} weight"></label>`).join('')}</div>
    <p class="mu sm" style="margin-top:10px">A subject's percentage is (weight × attended) ÷ (weight × held), added up over its class types. The ${ATT_MIN}% rule is checked on that exact percentage.</p>
    <button class="btn sm ghost" data-sx="awreset" style="margin-top:8px">Reset to 100 · 100 · 50 · 25</button></section>`}
-  if(!PLAY)h+=`<!--P:cloud--><section class="card">${head('cloud','Campus tools','Optional tools for students','')}
-   <div class="setrow" style="margin-top:14px"><div><b>Show campus tools</b><div class="sm mu">Off by default. Turning it off hides everything again</div></div>${sw(erpOn(),'data-sx="ct" aria-label="Show campus tools"')}</div></section>`;
-  if(erpOn())h+='<!--P:erp-->'+erpCard(head);
   const seg=h.split(/<!--P:(\w+)-->/),PP={};for(let i=1;i<seg.length;i+=2)PP[seg[i]]=seg[i+1];
   return `<div class="stagger secs">${keys?keys.map(k=>PP[k]||'').join(''):h.replace(/<!--P:\w+-->/g,'')}</div>`}
-document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-ecfg]');if(!i||!erpOn())return;ecfgSet({[i.dataset.ecfg]:i.value.trim()})});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-erp]');if(!b||!erpOn())return;e.preventDefault();const a=b.dataset.erp;
-  if(a==='login')erpOpenLogin();else if(a==='sync')erpSync();else if(a==='logout')erpLogout();else if(a==='info')erpInfo();else if(a==='undo')erpUndo();
-  else if(a==='dologin')erpDoLogin();else if(a==='capnew')erpNewCap();else if(a==='apply')erpApply()});
 document.addEventListener('change',e=>{const m=e.target.closest&&e.target.closest('[data-amin]');if(!m)return;const v=Math.round(+m.value);if(!(v>=1&&v<=100)){toast('Use a number from 1 to 100');m.value=ATT_MIN;return}S.attMin=v;attMode();save();Notif.later();render(true);toast('Minimum set to '+v+'%')});
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-aw]');if(!i)return;
   const k=i.dataset.aw,v=Math.round(+i.value);
@@ -3766,7 +3641,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='mhide'){const m=mny();m.hide=!m.hide;save();b.classList.toggle('on',!!m.hide);b.setAttribute('aria-checked',String(!!m.hide))}
   else if(a==='onot'){const o=oc();o.notif=o.notif===false;save();b.classList.toggle('on',o.notif!==false);b.setAttribute('aria-checked',String(o.notif!==false));try{Notif.later()}catch(_){}}
   else if(a==='orem'){const o=oc();o.rem=o.rem===false;save();b.classList.toggle('on',o.rem!==false);b.setAttribute('aria-checked',String(o.rem!==false))}
-  else if(a==='ct'){const on=!erpOn();erpSet(on);if(!on){ERP_PLAN=null;ERP_CH=null;const m=$('#modal');if(m){m.classList.remove('show');m.innerHTML=''}document.querySelectorAll('.toast').forEach(t=>t.remove())}render(true)}
   else if(a==='attadv'){S.attAdv=!S.attAdv;attMode();save();Notif.later();render(true);toast(S.attAdv?'Class types and weights on':'Every class now counts the same')}
   else if(a==='awreset'){try{document.activeElement.blur()}catch(_){}delete S.attW;save();Notif.later();render(true);toast('Weights reset')}
   else if(a==='mono'){S.mono=!S.mono;save();applyMono();b.classList.toggle('on',!!S.mono);b.setAttribute('aria-checked',String(!!S.mono));toast(S.mono?'Monochrome on':'Monochrome off')}
@@ -3814,7 +3688,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612231749',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612231803',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -6056,7 +5930,7 @@ const Vector={
     const t=this.telemetry(),row=x=>[String(x.task).slice(0,48),x.scheduled].concat(x.overdueMin!=null?[x.overdueMin]:x.elapsedMin!=null?[x.elapsedMin]:[]);
     return {date:t.date,day:t.weekday,time:t.time,pct:t.completionPct,readiness:t.readinessScore,counts:t.counts,
       active_task_time_elapsedMin:t.active.slice(0,3).map(row),missed_task_time_overdueMin:t.missed.slice(-6).map(row),pending_task_time:t.pending.slice(0,6).map(row),
-      totalOverdueMin:t.latency.totalOverdueMin,...(erpOn()&&S.erp&&S.erp.at?{erp_last_sync:S.erp.at}:{})};
+      totalOverdueMin:t.latency.totalOverdueMin};
   },
   sigNow(){const t=this.telemetry();return t.counts.completed+'/'+t.counts.missed},
   line(t){
@@ -8048,7 +7922,12 @@ window.addEventListener('pagehide',()=>Diary.lock());
   document.addEventListener('pointerup',end,{passive:true});document.addEventListener('pointercancel',end,{passive:true});
 })();
 
-const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
+const TT_URL='https://timetablekl.vercel.app/home';
+function vTimetable(){return `<div class="stagger"><section class="card" style="padding:10px"><div class="mact" style="flex-wrap:wrap;margin:0 0 8px"><button class="btn sm ghost" data-act="ttreload">Reload</button><a class="btn sm ghost" href="${TT_URL}" target="_blank" rel="noopener">Open in browser</a></div>
+<iframe id="ttframe" src="${TT_URL}" title="Timetable" loading="lazy" referrerpolicy="no-referrer" allow="clipboard-write" style="width:100%;height:calc(100vh - 230px);min-height:420px;border:0;border-radius:16px;background:#0b0b10"></iframe>
+<p class="sm mu" style="margin:8px 4px 2px">Not loading or asks you to sign in somewhere else? Use Open in browser. This page is a separate site that is not part of COLD LOGIC.</p></section></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ttreload"]');if(!b)return;const f=document.getElementById('ttframe');if(f)f.src=TT_URL});
+const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},timetable:{t:'Timetable',f:vTimetable,i:'calendar'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
 let cur='day';
 
 const QUOTES=[
@@ -8113,8 +7992,8 @@ function drawerMusic(){
    <div class="dm-row"><button class="dm-b ${m==='mic'?'on':''}" data-act="mmic">${ic('bolt')}${m==='mic'?'Stop listening':'Follow other app'}</button>${canTab?`<button class="dm-b ${m==='tab'?'on':''}" data-act="mtab">${m==='tab'?'Stop capture':'Capture tab'}</button>`:''}${m!=='off'?`<button class="dm-b" data-act="mstop">${ic('stop')}Stop</button>`:''}</div>
    <div class="dm-row" style="margin:0"><input data-f="musiclink" value="${esc(S.musicLink||'')}" placeholder="Your music app link" autocomplete="off" inputmode="url" style="flex:1"><button class="dm-b" data-act="mopen">Open</button></div></div>`;
 }
-const SEC={day:['#c6ff3d','#2ee6a6'],habit:['#3dffb0','#22d3ee'],todo:['#ffb020','#ff6b6b'],calendar:['#4d7cff','#a78bff'],academics:['#3dd8ff','#4d7cff'],workout:['#ff5c6c','#ff9a3d'],fuel:['#ff8a3d','#ff4d8d'],exams:['#a78bff','#5b8cff'],material:['#3dd8ff','#34d399'],diary:['#c084fc','#f472b6'],friends:['#ff6fb5','#a78bff'],sync:['#3dffb0','#4d7cff'],profile:['#3dd8ff','#a78bff']};
-const SEC_GROUPS=[['Plan',['day','habit','todo','calendar','money','occ']],['Body',['workout','fuel']],['Study',['academics','exams','material','diary']],['Connect',['friends','sync','profile']]];
+const SEC={day:['#c6ff3d','#2ee6a6'],habit:['#3dffb0','#22d3ee'],todo:['#ffb020','#ff6b6b'],calendar:['#4d7cff','#a78bff'],academics:['#3dd8ff','#4d7cff'],workout:['#ff5c6c','#ff9a3d'],fuel:['#ff8a3d','#ff4d8d'],exams:['#a78bff','#5b8cff'],material:['#3dd8ff','#34d399'],timetable:['#3dd8ff','#a78bff'],diary:['#c084fc','#f472b6'],friends:['#ff6fb5','#a78bff'],sync:['#3dffb0','#4d7cff'],profile:['#3dd8ff','#a78bff']};
+const SEC_GROUPS=[['Plan',['day','habit','todo','calendar','money','occ']],['Body',['workout','fuel']],['Study',['academics','timetable','exams','material','diary']],['Connect',['friends','sync','profile']]];
 SEC.progress=['#3dffb0','#4d7cff'];SEC.money=['#ffd23d','#34d399'];SEC.occ=['#ff6fb5','#ffb020'];
 function secTile(k){const c=SEC[k]||['#8b5cf6','#22d3ee'],bd=k==='exams'&&(Snd.cur||Pomo.running)?'<em class="nbd">playing</em>':k==='sync'&&Sync.status==='ok'?'<em class="nbd">on</em>':'';
   return `<button class="nav nt ${k===cur?'on':''}" data-go="${k}" style="--c1:${c[0]};--c2:${c[1]}"><span class="nti">${ic(VIEWS[k].i)}</span><span class="ntl">${esc(VIEWS[k].t)}</span>${bd}</button>`}
@@ -8132,7 +8011,7 @@ function drawer(){
   {const dp=$('.dprof');if(dp){$('img',dp).src=S.pic||IMG.profile;$('b',dp).textContent=S.name||'Set your name';$('small',dp).textContent='Level '+level()+' · '+S.xp+' XP';const xi=$('.dxp i',dp);if(xi)xi.style.width=Math.max(4,Math.round(((S.xp%LV)/LV)*100))+'%'}}
 }
 
-const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,sync:28,profile:46};
+const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,timetable:200,sync:28,profile:46};
 function icon3d(){document.querySelectorAll('#drawer .nav>svg.i,#navpop button>svg.i').forEach((s,idx)=>{const btn=s.parentNode,key=btn.dataset.go||'x';
   if(key==='vector'){const cv=document.createElement('canvas');cv.className='vx-mini';cv.width=cv.height=104;s.replaceWith(cv);return}
   })}
