@@ -3814,7 +3814,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612220446',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612231749',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -9943,7 +9943,7 @@ const Sync={held:null,force:false,cfgFile:null,cfgSaved:null,room:'',status:'off
     $$('[data-syncdot]').forEach(e=>{e.dataset.s=st});
     const nv=$('#drawer .nav[data-go=sync] small');if(nv)nv.textContent=st==='ok'?'on':'';
   },
-  start(){clearInterval(this.pollT);this.pollT=setInterval(()=>{if(!document.hidden)this.run()},Auth.on()?20000:5000);this.run()},
+  start(){clearInterval(this.pollT);this.pollT=setInterval(()=>{if(!document.hidden||(this.hq=(this.hq||0)+1)%6===0)this.run()},Auth.on()?20000:5000);this.run()},
   stop(){clearInterval(this.pollT);clearTimeout(this.pushT);this.pollT=null;this.set('off','Disconnected. Your data stays on this device.')},
   dirty(){if(!this.ready())return;clearTimeout(this.pushT);this.pushT=setTimeout(()=>this.run(),700)},
   async get(){
@@ -10448,6 +10448,7 @@ Notif.check();Notif.plan();
 setInterval(()=>Notif.check(),15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){Notif.check();Notif.plan();Sync.run()}});
 window.addEventListener('online',()=>Sync.run());
+{const fl=()=>{try{if(Sync.ready()){clearTimeout(Sync.pushT);Sync.run()}}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.hidden)fl()});window.addEventListener('pagehide',fl);try{const A=Guard.app();if(A)A.addListener('appStateChange',st=>{if(st&&!st.isActive)fl()})}catch(e){}}
 document.addEventListener('focusout',()=>{if(Sync.needRender)setTimeout(()=>{const a=document.activeElement;if(!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))&&Sync.needRender){Sync.needRender=false;render(true)}},500)});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!window.__STANDALONE__){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
