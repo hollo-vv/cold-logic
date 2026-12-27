@@ -464,8 +464,8 @@ html.vt #view{view-transition-name:view}
 @keyframes wvmove{to{-webkit-mask-position:-40px 50%;mask-position:-40px 50%}}
 .pb-line{height:10px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:14px}
 .pb-line i{display:block;height:100%;width:calc(var(--p)*1%);border-radius:10px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--acc);transition:width .9s linear;position:relative;overflow:hidden}
-.pstage[data-run="1"] .pb-line i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 1.6s ease-in-out infinite}
-@keyframes sheen{to{transform:translateX(100%)}}
+
+
 .pb-seg{height:18px;margin-top:14px;position:relative;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(4.1667% - 4px),transparent 0 4.1667%);mask:repeating-linear-gradient(90deg,#000 0 calc(4.1667% - 4px),transparent 0 4.1667%);background:rgba(255,255,255,.12);border-radius:4px}
 .pb-seg i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s steps(8,end)}
 .pstage[data-st=dots] .pb-dots{display:flex}
@@ -3688,7 +3688,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612231803',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612271414',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
