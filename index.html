@@ -2475,9 +2475,12 @@ function buzz(kind){
 const cname=c=>{const x=S.courses.find(k=>k.c===c);return x?x.n:c};
 let vd=sod(new Date());          // viewed date
 let follow=true;                 // follow "today" across midnight
-const isToday=d=>iso(d)===iso(new Date());
+/* "Today" runs until the wake-up time of an overnight item (e.g. Sleep 22:20-05:30), so at 00:25 you are still in yesterday's shut down */
+function wrapEndMin(){let m=0;try{(S.routine||[]).forEach(it=>{const [a,b]=itemTimes(it);if(a&&b&&mins(b)<=mins(a)&&mins(b)>m)m=mins(b)})}catch(_){}return m}
+function liveDay(){const n=new Date(),t=sod(n);return (n.getHours()*60+n.getMinutes())<wrapEndMin()?addDays(t,-1):t}
+const isToday=d=>iso(d)===iso(liveDay());
 const level=()=>Math.floor(S.xp/LV)+1;
-const dateLabel=d=>{const t=sod(new Date()),diff=Math.round((sod(d)-t)/864e5);return diff===0?'Today':diff===1?'Tomorrow':diff===-1?'Yesterday':diff>0?'In '+diff+' days':Math.abs(diff)+' days ago'};
+const dateLabel=d=>{const t=liveDay(),diff=Math.round((sod(d)-t)/864e5);return diff===0?'Today':diff===1?'Tomorrow':diff===-1?'Yesterday':diff>0?'In '+diff+' days':Math.abs(diff)+' days ago'};
 
 function entriesFor(wd,hours){
   const cells=Object.assign({},S.tt[wd]||{}),out=[],o=OV();
@@ -3688,7 +3691,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612271414',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612271545',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -4287,7 +4290,7 @@ const WB={
     const p=this.plug();if(!p)return;
     try{
       const r=await p.launchTarget();if(!r||!r.go)return;
-      vd=sod(new Date());follow=true;
+      vd=liveDay();follow=true;
       if(r.go==='water'){const k=iso(new Date());S.water[k]=(S.water[k]||0)+250;save();sync();go('fuel');toast('+250 ml water');this.now()}
       else if(VIEWS[r.go])go(r.go);
     }catch(e){}
@@ -8595,7 +8598,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act){if(!SELF_SND.has(t.dataset.act))Sfx.play('tap');act(t);return}
   Sfx.play(t.dataset.go?'nav':'tap');
   if(t.dataset.nav){
-    const n=t.dataset.nav;vd=n==='today'?sod(new Date()):addDays(vd,+n);follow=isToday(vd);render(true);return;
+    const n=t.dataset.nav;vd=n==='today'?liveDay():addDays(vd,+n);follow=isToday(vd);render(true);return;
   }
   if(t.dataset.go)go(t.dataset.go);
 });
@@ -8805,7 +8808,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickDay()});
 function tickDay(){
-  const t=sod(new Date());shieldCheck();pushWidget();
+  const t=liveDay();shieldCheck();pushWidget();
   if(follow&&iso(vd)!==iso(t)){vd=t;render(true)}else markNow();
 }
 setInterval(tickDay,30000);
@@ -10297,7 +10300,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- boot ---------- */
 load();Auth.boot();try{BH.init()}catch(e){console.warn('companion',e)}
-vd=sod(new Date());
+vd=liveDay();
 const start=(location.hash||'').replace('#','');
 cur=VIEWS[start]?start:'day';
 Sync.init();Fr.boot();SecHand.boot();DayWeb.boot();
