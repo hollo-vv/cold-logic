@@ -3062,6 +3062,7 @@ function vEdit0(){
     h+=`<section class="card"><div class="fld" style="margin-bottom:10px"><label>${DAYS[ewday]} title</label><input data-f="wkt" value="${esc(w.t)}"></div>
      ${w.x.length?w.x.map((x,i)=>`<div class="wk-item"><input class="l" data-f="wki" data-i="${i}" data-k="l" value="${esc(x.l)}" aria-label="Label"><input class="a" data-f="wki" data-i="${i}" data-k="a" value="${esc(x.a)}" placeholder="Exercise A" aria-label="Exercise A"><input class="b" data-f="wki" data-i="${i}" data-k="b" value="${esc(x.b)}" placeholder="Exercise B (superset, optional)" aria-label="Exercise B"><input class="tt" data-f="wki" data-i="${i}" data-k="t" value="${esc(x.t)}" placeholder="3 x 12" aria-label="Target"><button class="icon-btn del x" data-act="delex" data-i="${i}" aria-label="Delete exercise">${ic('trash')}</button></div>`).join(''):'<p class="mu sm">Rest day: no exercises. Add one to make it a training day.</p>'}
      <button class="btn sm ghost" data-act="addex" style="margin-top:10px">${ic('plus')}Add exercise</button></section>`;
+    h+=`<section class="card"><div class="eyebrow" style="margin-bottom:8px">Ready-made plan</div><p class="sm mu" style="margin-bottom:10px">High-Volume V-Taper split: Mon legs and abs, Tue back and triceps, Wed chest and biceps, Thu rest, Fri forearms and shoulders, Sat arms, Sun rest. Each superset runs with no rest between A and B, then rest 60-90 seconds. This replaces your current work-out week (a backup is saved first).</p><button class="btn sm" data-act="vtaper">Load this plan</button></section>`;
   }
   if(etab==='rt'){
     h+=`<section class="card"><p class="sm mu" style="margin-bottom:8px">Class times come from your period timings. Work-out and classes can’t be deleted, only renamed.</p>${routineSorted().map(it=>{const fixed=GROUPS[it.kind],wk=it.kind==='workout';
@@ -3691,7 +3692,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612271545',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612271618',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -8619,6 +8620,7 @@ function act(t){
     case 'etab':etab=t.dataset.k;render(true);try{window.scrollTo(0,0)}catch(e){}break;
     case 'eday':eday=+t.dataset.d;render(true);break;
     case 'ewday':ewday=+t.dataset.d;render(true);break;
+    case 'vtaper':confirmBox({title:'Replace your work-out week?',body:'Your current Mon-Sun work-out plan is replaced by the V-Taper split. A backup copy is saved first, so you can restore it under Sync.',ok:'Load plan'}).then(r=>{if(r&&r.ok)applyVTaper()});break;
     case 'addcourse':S.courses.push({c:'',n:''});save();render(true);break;
     case 'delcourse':S.courses.splice(+t.dataset.i,1);save();render(true);break;
     case 'addex':{const w=S.wk[ewday]||(S.wk[ewday]={t:'Training',x:[]});if(!w.x.length&&w.t==='Rest')w.t='Training';w.x.push({l:'SS '+(w.x.length+1),a:'',b:'',t:'3 x 10'});save();render(true);break}
@@ -8835,6 +8837,17 @@ const Modal={resolve:null,onClose:null,tok:0,
     const t=this.tok;setTimeout(()=>{if(t===this.tok&&!m.classList.contains('show'))m.innerHTML=''},400);
   }
 };
+const VT_PLAN={
+1:{t:'Legs & Abs',x:[['Goblet Squats · 5 kg x 2 · 20 reps','Lying Leg Raises · bodyweight · 20 reps','4 sets'],['Romanian Deadlifts · 5 kg x 2 · 15-20 reps','Bicycle Crunches · 20 reps / side','4 sets'],['Dumbbell Lunges · 5 kg x 2 · 12 / leg','Hardstyle Plank · 45-60 sec','3 sets']]},
+2:{t:'Back & Triceps',x:[['Bent-Over Rows · 5 kg x 2 · 15-20 reps','Overhead Tricep Extension · 5 kg · 15 reps','4 sets'],['Lat Pullover · 5 kg · 15 reps','Tricep Kickbacks · 3 kg · 15 reps','4 sets'],['Single-Arm Row · 5 kg · 15 / side','Close-Grip Floor Press · 5 kg x 2 · 15 reps','3 sets']]},
+3:{t:'Chest & Biceps',x:[['Floor Press · 5 kg x 2 · 15-20 reps','Hammer Curls · 5 kg x 2 · 15 reps','4 sets'],['Floor Flyes · 3-5 kg · 12-15 reps','Bicep Curls · 5 kg x 2 · 12-15 reps','4 sets'],['Deficit Push-ups · hands on 5 kg DBs · to failure','Concentration Curls · 5 kg · 12 / arm','3 sets']]},
+4:{t:'Rest',x:[]},
+5:{t:'Forearms & Shoulders',x:[['Lateral Raises · 3 kg x 2 · 20 reps','Reverse Wrist Curls · 3 kg x 2 · 20 reps','4 sets'],['Wrist Curls · 5 kg x 2 · 20 reps',"Farmer's Carry · 5 kg x 2 · max distance",'4 sets']]},
+6:{t:'Arms (Biceps & Triceps)',x:[['Hammer Curls · 5 kg x 2 · 15 reps','Overhead Tricep Extension · 5 kg · 15 reps','4 sets'],['Bicep Curls · 5 kg x 2 · 12-15 reps','Tricep Kickbacks · 3 kg x 2 · 15 reps','4 sets'],['Diamond Push-ups · to failure','Concentration Curls · 5 kg · 12 / arm','3 sets']]},
+0:{t:'Rest',x:[]}};
+function applyVTaper(){try{Snap.take('before plan change',null,true)}catch(_){}
+  WEEK.forEach(d=>{const p=VT_PLAN[d];S.wk[d]={t:p.t,x:p.x.map((r,i)=>({l:'Superset '+'ABC'[i],a:r[0],b:r[1],t:r[2]}))}});
+  save();sync();try{Notif.later()}catch(_){}render(true);toast('High-Volume V-Taper split loaded')}
 function confirmBox(o){
   return new Promise(res=>{
     Modal.open(`<h3>${esc(o.title)}</h3><p>${o.body||''}</p>${o.check?`<label class="chk"><input type="checkbox" id="mchk" ${o.check.on?'checked':''}><span>${esc(o.check.label)}</span></label>`:''}<div class="mact"><button class="btn ghost" data-m="0">${esc(o.cancel||'Cancel')}</button><button class="btn ${o.danger?'dangerfill':''}" data-m="1">${esc(o.ok||'Confirm')}</button></div>`);
