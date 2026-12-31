@@ -2395,7 +2395,7 @@ function defaults(){
     tt:{},wk:Object.fromEntries([0,1,2,3,4,5,6].map(i=>[i,{t:'Rest',x:[]}])),routine:[],exams:[],
     habits:[],
     todos:[],diary:{pin:'',salt:'',entries:[]},
-    skip:{},ready:{},shield:{n:0,used:[],chk:''},alerts:[],spend:[],xpOpen:{},xpDay:{},sleep:{cutoff:'22:20',on:true,log:{}},hold:{on:true,ids:['wake']},viz:{side:'aura',focus:'terrain'},wviz:{progress:'ring',next:'terrain',actions:'orbital',focus:'orb',aura:'aura'},heldAt:{},doneAt:{},commit:{},lifts:{},prs:{},prLog:[],focus:{log:[],broken:[]},rewards:{},
+    resp:{items:[],done:{}},skip:{},ready:{},shield:{n:0,used:[],chk:''},alerts:[],spend:[],xpOpen:{},xpDay:{},sleep:{cutoff:'22:20',on:true,log:{}},hold:{on:true,ids:['wake']},viz:{side:'aura',focus:'terrain'},wviz:{progress:'ring',next:'terrain',actions:'orbital',focus:'orb',aura:'aura'},heldAt:{},doneAt:{},commit:{},lifts:{},prs:{},prLog:[],focus:{log:[],broken:[]},rewards:{},
     staples:[]
   };
 }
@@ -2428,7 +2428,7 @@ function fixup(){
   if(!Array.isArray(S.diary.entries))S.diary.entries=[];
   if(typeof S.diary.pin!=='string')S.diary.pin='';if(typeof S.diary.salt!=='string')S.diary.salt='';
   const O=k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}},A=k=>{if(!Array.isArray(S[k]))S[k]=[]};
-  ['skip','ready','xpOpen','lifts','prs','rewards','xpDay'].forEach(O);S.sleep=Object.assign({cutoff:'22:20',on:true},S.sleep||{});if(!S.sleep.log||typeof S.sleep.log!=='object')S.sleep.log={};S.hold=Object.assign({on:true,ids:['wake']},S.hold||{});if(!Array.isArray(S.hold.ids))S.hold.ids=['wake'];S.viz=Object.assign({side:'aura',focus:'terrain'},S.viz||{});S.wviz=Object.assign({progress:'ring',next:'terrain',actions:'orbital',focus:'orb',aura:'aura'},S.wviz||{});['heldAt','doneAt','commit'].forEach(O);['alerts','spend','prLog'].forEach(A);
+  ['skip','ready','xpOpen','lifts','prs','rewards','xpDay'].forEach(O);if(!S.resp||typeof S.resp!=='object')S.resp={items:[],done:{}};if(!Array.isArray(S.resp.items))S.resp.items=[];if(!S.resp.done||typeof S.resp.done!=='object')S.resp.done={};S.sleep=Object.assign({cutoff:'22:20',on:true},S.sleep||{});if(!S.sleep.log||typeof S.sleep.log!=='object')S.sleep.log={};S.hold=Object.assign({on:true,ids:['wake']},S.hold||{});if(!Array.isArray(S.hold.ids))S.hold.ids=['wake'];S.viz=Object.assign({side:'aura',focus:'terrain'},S.viz||{});S.wviz=Object.assign({progress:'ring',next:'terrain',actions:'orbital',focus:'orb',aura:'aura'},S.wviz||{});['heldAt','doneAt','commit'].forEach(O);['alerts','spend','prLog'].forEach(A);
   O('shield');if(typeof S.shield.n!=='number')S.shield.n=0;if(!Array.isArray(S.shield.used))S.shield.used=[];if(typeof S.shield.chk!=='string')S.shield.chk='';
   O('focus');if(!Array.isArray(S.focus.log))S.focus.log=[];if(!Array.isArray(S.focus.broken))S.focus.broken=[];
   if(!Array.isArray(S.staples))S.staples=d.staples;
@@ -3692,7 +3692,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612271618',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202612310805',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7931,7 +7931,7 @@ function vTimetable(){return `<div class="stagger"><section class="card" style="
 <iframe id="ttframe" src="${TT_URL}" title="Timetable" loading="lazy" referrerpolicy="no-referrer" allow="clipboard-write" style="width:100%;height:calc(100vh - 230px);min-height:420px;border:0;border-radius:16px;background:#0b0b10"></iframe>
 <p class="sm mu" style="margin:8px 4px 2px">Not loading or asks you to sign in somewhere else? Use Open in browser. This page is a separate site that is not part of COLD LOGIC.</p></section></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ttreload"]');if(!b)return;const f=document.getElementById('ttframe');if(f)f.src=TT_URL});
-const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},timetable:{t:'Timetable',f:vTimetable,i:'calendar'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
+const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},timetable:{t:'Timetable',f:vTimetable,i:'calendar'},resp:{t:'Responsibilities',f:vResp,i:'trend'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
 let cur='day';
 
 const QUOTES=[
@@ -8007,6 +8007,7 @@ function drawer(){
   $('#drawer').innerHTML=`<div class="hdr"><canvas id="viz" width="176" height="176" aria-hidden="true"></canvas><img class="brand" src="${IMG.logo}" alt="${BRAND}"></div><div class="hsp"></div><div class="dprof" data-go="profile"><img alt=""><div class="dpt"><b></b><small></small><div class="dxp"><i></i></div></div></div>`+
    `<button class="nav nvx ${cur==='vector'?'on':''}" data-go="vector"><canvas class="vx-mini" width="104" height="104" aria-hidden="true"></canvas><div><b>VECTOR</b><small>Ask, plan, tick, edit. Your AI.</small></div><span class="nvc">›</span></button>`+
    `<button class="nav nt npg ${cur==='progress'?'on':''}" data-go="progress" style="--c1:#3dffb0;--c2:#4d7cff"><span class="nti">${ic('trend')}</span><div><b>Progress</b><small>Body goal, trends, reports</small></div><span class="nvc">›</span></button>`+
+   `<button class="nav nt ${cur==='resp'?'on':''}" data-go="resp" style="--c1:#a78bff;--c2:#3dd8ff"><span class="nti">${ic('trend')}</span><div><b>Responsibilities</b><small>What you owe yourself, daily</small></div><span class="nvc">›</span></button>`+
    secGrid()+
    (installEvt?`<button class="nav nt nti-w" data-act="install"><span class="nti" style="--c1:#c6ff3d;--c2:#2ee6a6">${ic('plus')}</span><span class="ntl">Install app</span></button>`:'')+
    drawerMusic()+
@@ -8015,7 +8016,7 @@ function drawer(){
   {const dp=$('.dprof');if(dp){$('img',dp).src=S.pic||IMG.profile;$('b',dp).textContent=S.name||'Set your name';$('small',dp).textContent='Level '+level()+' · '+S.xp+' XP';const xi=$('.dxp i',dp);if(xi)xi.style.width=Math.max(4,Math.round(((S.xp%LV)/LV)*100))+'%'}}
 }
 
-const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,timetable:200,sync:28,profile:46};
+const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,timetable:200,resp:150,sync:28,profile:46};
 function icon3d(){document.querySelectorAll('#drawer .nav>svg.i,#navpop button>svg.i').forEach((s,idx)=>{const btn=s.parentNode,key=btn.dataset.go||'x';
   if(key==='vector'){const cv=document.createElement('canvas');cv.className='vx-mini';cv.width=cv.height=104;s.replaceWith(cv);return}
   })}
@@ -8051,8 +8052,8 @@ const Voice={rec:null,on:false,
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vx-mic]');if(!t)return;
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
-const PH_T={occ:'Occasions',money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Settings'};
-const PH_E={occ:'Birthdays and countdowns',money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+const PH_T={resp:'Responsibilities',occ:'Occasions',money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Settings'};
+const PH_E={resp:'What you owe yourself',occ:'Birthdays and countdowns',money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
 const ACC_SW=['#c6ff3d','#3dffb0','#3dd8ff','#4d7cff','#a78bff','#ff6fb5','#ff5c6c','#ff8a3d','#ffb020','#f5f5f7'];
 function hue2(h){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return h;let r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4),16)/255;
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,Sa=0;
@@ -8848,6 +8849,34 @@ const VT_PLAN={
 function applyVTaper(){try{Snap.take('before plan change',null,true)}catch(_){}
   WEEK.forEach(d=>{const p=VT_PLAN[d];S.wk[d]={t:p.t,x:p.x.map((r,i)=>({l:'Superset '+'ABC'[i],a:r[0],b:r[1],t:r[2]}))}});
   save();sync();try{Notif.later()}catch(_){}render(true);toast('High-Volume V-Taper split loaded')}
+/* ---------- Responsibilities (empty until you add or import) ---------- */
+const RSP_F={d:'Daily',w:'Weekly',g:'Goal'};
+function rspKey(f){if(f==='g')return'g';const d=new Date(liveDay());if(f==='w'){d.setDate(d.getDate()-((d.getDay()+6)%7));return'w'+iso(d)}return iso(d)}
+function rspDone(it){const k=rspKey(it.f||'d');return !!(S.resp.done[k]&&S.resp.done[k][it.id])}
+function rspStreak(it){if((it.f||'d')!=='d')return 0;let n=0;const d=new Date(liveDay());if(!(S.resp.done[iso(d)]||{})[it.id])d.setDate(d.getDate()-1);for(let i=0;i<400;i++){if((S.resp.done[iso(d)]||{})[it.id]){n++;d.setDate(d.getDate()-1)}else break}return n}
+function vResp(){
+  const R=S.resp,its=R.items,dn=its.filter(rspDone).length;
+  let h=`<div class="stagger"><section class="card"><div class="eyebrow" style="margin-bottom:6px">Responsibilities</div>`;
+  if(!its.length)h+=`<p class="sm mu" style="margin-bottom:12px">Nothing here yet. Add your own below, or import a file of responsibilities.</p>`;
+  else h+=`<div style="font-size:30px;font-weight:800;letter-spacing:-.02em">${dn}<span class="mu" style="font-size:16px;font-weight:600"> / ${its.length} done</span></div><div class="sm mu" style="margin:2px 0 4px">Daily ones reset every day, weekly ones every Monday.</div>`;
+  h+=`</section>`;
+  const cats=[...new Set(its.map(i=>i.c||'General'))];
+  cats.forEach(c=>{
+    h+=`<section class="card"><div class="eyebrow" style="margin-bottom:8px">${esc(c)}</div>`+its.filter(i=>(i.c||'General')===c).map(it=>{
+      const on=rspDone(it),st=rspStreak(it);
+      return `<div style="display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)"><button class="btn sm ${on?'':'ghost'}" data-rsp="tick" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Done" style="min-width:42px;height:42px;padding:0;border-radius:14px;flex:none">${on?'✓':''}</button><div style="flex:1;min-width:0"><div style="font-weight:700;${on?'opacity:.55;text-decoration:line-through':''}">${esc(it.t)}</div>${it.n?`<div class="sm mu" style="margin-top:2px">${esc(it.n)}</div>`:''}<div class="sm mu" style="margin-top:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase">${RSP_F[it.f||'d']}${st>1?' · '+st+' day streak':''}</div></div><button class="btn sm ghost" data-rsp="del" data-id="${esc(it.id)}" aria-label="Remove" style="flex:none">✕</button></div>`}).join('')+`</section>`});
+  h+=`<section class="card"><div class="eyebrow" style="margin-bottom:8px">Add one</div><div class="form"><div class="fld"><label>Responsibility</label><input id="rspT" maxlength="80" placeholder="e.g. Slow breathing, 5 minutes"></div><div class="fld"><label>Note (optional)</label><input id="rspN" maxlength="160"></div><div class="row2"><div class="fld"><label>Group</label><input id="rspC" maxlength="30" placeholder="General"></div><div class="fld"><label>How often</label><select id="rspF"><option value="d">Daily</option><option value="w">Weekly</option><option value="g">One-time goal</option></select></div></div></div><button class="btn sm" data-rsp="add" style="margin-top:10px">Add</button></section>`;
+  h+=`<section class="card"><div class="eyebrow" style="margin-bottom:8px">Import / export</div><p class="sm mu" style="margin-bottom:10px">Import adds the items from a responsibilities file and keeps what you already have.</p><div class="mact" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-rsp="imp">Import file</button><button class="btn sm ghost" data-rsp="exp"${its.length?'':' disabled'}>Export file</button></div><input type="file" id="rspFile" accept=".json,application/json" hidden></section></div>`;
+  return h}
+function rspSave(){save();try{sync()}catch(_){}render(true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rsp]');if(!b)return;const a=b.dataset.rsp,R=S.resp,id=b.dataset.id;
+  if(a==='tick'){const it=R.items.find(x=>x.id===id);if(!it)return;const k=rspKey(it.f||'d'),m=R.done[k]||(R.done[k]={});if(m[id])delete m[id];else m[id]=1;try{buzz()}catch(_){}rspSave()}
+  else if(a==='del'){R.items=R.items.filter(x=>x.id!==id);rspSave()}
+  else if(a==='add'){const t=(document.getElementById('rspT').value||'').trim();if(!t){toast('Type a responsibility first');return}R.items.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,n:(document.getElementById('rspN').value||'').trim(),c:(document.getElementById('rspC').value||'').trim()||'General',f:document.getElementById('rspF').value||'d'});rspSave()}
+  else if(a==='imp'){const f=document.getElementById('rspFile');if(f)f.click()}
+  else if(a==='exp'){download('cold-logic-responsibilities.json',JSON.stringify({type:'cold-logic-responsibilities',v:1,items:R.items.map(({id,t,n,c,f})=>({id,t,n,c,f}))},null,2))}
+});
+document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='rspFile'||!el.files||!el.files[0])return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||d.type!=='cold-logic-responsibilities'||!Array.isArray(d.items))throw 0;const R=S.resp;let add=0;d.items.slice(0,300).forEach(x=>{if(!x||typeof x.t!=='string'||!x.t.trim())return;const t=x.t.trim().slice(0,80);if(R.items.some(y=>y.t.toLowerCase()===t.toLowerCase()))return;R.items.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:String(x.n||'').slice(0,160),c:String(x.c||'General').slice(0,30),f:['d','w','g'].includes(x.f)?x.f:'d'});add++});rspSave();toast(add?add+' responsibilities added':'Nothing new to add')}catch(_){toast('That is not a responsibilities file')}el.value=''};fr.readAsText(el.files[0])});
 function confirmBox(o){
   return new Promise(res=>{
     Modal.open(`<h3>${esc(o.title)}</h3><p>${o.body||''}</p>${o.check?`<label class="chk"><input type="checkbox" id="mchk" ${o.check.on?'checked':''}><span>${esc(o.check.label)}</span></label>`:''}<div class="mact"><button class="btn ghost" data-m="0">${esc(o.cancel||'Cancel')}</button><button class="btn ${o.danger?'dangerfill':''}" data-m="1">${esc(o.ok||'Confirm')}</button></div>`);
