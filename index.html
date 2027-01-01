@@ -1664,6 +1664,14 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
 .dxp i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c6ff3d,#3dd8ff);box-shadow:0 0 12px #3dd8ff}
 #drawer .nvx,#more .nvx{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;margin:0 0 4px;border-radius:24px;background:linear-gradient(120deg,rgba(124,108,255,.34),rgba(255,255,255,.05));border:1px solid rgba(190,170,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 30px -16px #7c6cff;text-align:left}
 #drawer .nvx.on{border-color:#c6ff3d}
+#drawer .nar,#more .nar{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px 12px 12px;margin:0 0 8px;border-radius:26px;text-align:left;color:#fff;background:linear-gradient(115deg,rgba(198,255,61,.17),rgba(61,216,255,.12) 58%,rgba(255,255,255,.04)),#0d1115;border:1px solid rgba(198,255,61,.6);box-shadow:0 0 0 1px rgba(198,255,61,.1),0 12px 32px -14px rgba(198,255,61,.55)}
+#drawer .nar.on{border-color:#fff}
+#drawer .nar .nai{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#e9ffb8;background:#07090c;border:1px solid rgba(198,255,61,.45)}
+#drawer .nar b{display:block;font:700 17px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.05em;color:#fff}
+#drawer .nar small{display:block;font-size:12px;color:#cdd8b3;margin:2px 0 0;text-transform:none;letter-spacing:0}
+#drawer .nar .abd{margin-left:auto;flex:none;font:800 13px 'Space Grotesk',system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(198,255,61,.65);color:#c6ff3d}
+#drawer .nar .abd.done{background:#c6ff3d;color:#0b0f05}
+
 #drawer .nvx canvas{width:54px;height:54px;flex:none;margin:-6px 0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1d1d40,#07070f 70%);box-shadow:0 0 22px -4px #7c6cff,inset 0 0 0 1px rgba(255,255,255,.12);opacity:1;filter:none}
 #drawer .nvx b{display:block;font:600 16px 'Space Grotesk',system-ui,sans-serif;letter-spacing:.06em;color:#fff}
 #drawer .nvx small{display:block;font-size:12px;color:#b9b6d8;margin:0;text-transform:none;letter-spacing:0}
@@ -3692,7 +3700,7 @@ function vProfile(){
 }
 
 /* ================= v22: automatic update detection ================= */
-const APP_VER='202612310805',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
+const APP_VER='202701010432',WEB_URL='https://hollo-vv.github.io/cold-logic/',APK_URL='https://github.com/hollo-vv/cold-logic-app/releases/latest/download/ColdLogic.apk';
 const Updater={native:false,latest:null,shown:false,timer:0,busy:false,
   isNative(){try{const C=window.Capacitor;return !!(C&&(!C.isNativePlatform||C.isNativePlatform()))}catch(e){return false}},
   async check(manual){
@@ -7931,7 +7939,14 @@ function vTimetable(){return `<div class="stagger"><section class="card" style="
 <iframe id="ttframe" src="${TT_URL}" title="Timetable" loading="lazy" referrerpolicy="no-referrer" allow="clipboard-write" style="width:100%;height:calc(100vh - 230px);min-height:420px;border:0;border-radius:16px;background:#0b0b10"></iframe>
 <p class="sm mu" style="margin:8px 4px 2px">Not loading or asks you to sign in somewhere else? Use Open in browser. This page is a separate site that is not part of COLD LOGIC.</p></section></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ttreload"]');if(!b)return;const f=document.getElementById('ttframe');if(f)f.src=TT_URL});
-const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},timetable:{t:'Timetable',f:vTimetable,i:'calendar'},resp:{t:'Responsibilities',f:vResp,i:'trend'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
+/* ---------- Cold Logic (chess + detective) is loaded on demand from arena.js ---------- */
+window.CLAPP={get S(){return S},save:()=>save(),sync:()=>sync(),toast:t=>toast(t),esc,iso,liveDay:()=>liveDay(),buzz:()=>buzz(),confirmBox:o=>confirmBox(o),badge:()=>arenaBadgeUpd()};
+let arenaLoading=false;
+function loadArena(){if(arenaLoading||window.Arena)return;arenaLoading=true;const sc=document.createElement('script');sc.src='arena.js?v='+APP_VER;sc.onload=()=>{arenaLoading=false;render(true)};sc.onerror=()=>{arenaLoading=false;toast('Could not load Cold Logic. Check your connection.')};document.head.appendChild(sc)}
+function vArena(){if(!window.Arena){loadArena();return '<div class="stagger"><section class="card"><p class="sm mu">Loading Cold Logic…</p></section></div>'}setTimeout(()=>{try{Arena.resume()}catch(_){}},0);return Arena.view()}
+function arenaBadgeInfo(){try{if(window.Arena)return Arena.badge()}catch(_){}const a=S.arena,d=iso(liveDay());let n=0;if(a&&a.runs)['chess','detective'].forEach(m=>{const r=a.runs[d+'|'+m];if(r&&r.status!=='active')n++});return{n,txt:n+'/2',done:n===2}}
+function arenaBadgeUpd(){const el=document.getElementById('arenaBadge');if(!el)return;const b=arenaBadgeInfo();el.textContent=b.txt;el.classList.toggle('done',b.done)}
+const VIEWS={occ:{t:'Occasions',f:()=>vOcc(),i:'occ'},money:{t:'Money',f:()=>vMoney(),i:'money'},progress:{t:'Progress',f:()=>vProgress(),i:'trend'},vector:{t:'VECTOR',f:()=>Vector.page(),i:'vec'},day:{t:'Day',f:vDay,i:'day'},habit:{t:'Habit Tracker',h:'Habits',f:vHabit,i:'habit'},todo:{t:'To-Do',f:vTodo,i:'todo'},calendar:{t:'Calendar',f:vCalendar,i:'calendar'},diary:{t:'Diary',f:vDiary,i:'diary'},academics:{t:'Academics',f:vAcad,i:'acad'},workout:{t:'Work-out',f:vWork,i:'work'},fuel:{t:'Fuel',f:vFuel,i:'fuel'},exams:{t:'Exam section',h:'Exams',f:vExams,i:'exam'},material:{t:'Material',f:vMaterial,i:'folder'},timetable:{t:'Timetable',f:vTimetable,i:'calendar'},resp:{t:'Responsibilities',f:vResp,i:'trend'},arena:{t:'Cold Logic',f:()=>vArena(),i:'trend'},friends:{t:'Friends',f:vFriends,i:'friends'},sync:{t:'Sync',f:vSync,i:'cloud'},profile:{t:'Profile',f:vProfile,i:'user'},edit:{t:'Settings',f:vEdit,i:'gear'}};
 let cur='day';
 
 const QUOTES=[
@@ -8005,6 +8020,7 @@ function secGrid(){return SEC_GROUPS.map(([n,ks])=>`<div class="ngl">${n}</div><
 function drawer(){
   const keep=$('#drawer').scrollTop;
   $('#drawer').innerHTML=`<div class="hdr"><canvas id="viz" width="176" height="176" aria-hidden="true"></canvas><img class="brand" src="${IMG.logo}" alt="${BRAND}"></div><div class="hsp"></div><div class="dprof" data-go="profile"><img alt=""><div class="dpt"><b></b><small></small><div class="dxp"><i></i></div></div></div>`+
+   `<button class="nav nar ${cur==='arena'?'on':''}" data-go="arena"><span class="nai"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M3 12h18M12 3v18" opacity=".4"/><circle cx="16.6" cy="16.6" r="3.3" fill="#c6ff3d" stroke="none"/><path d="M7.4 7.6l2.3 2.3 3.9-4" stroke="#c6ff3d"/></svg></span><div><b>Cold Logic</b><small>Daily Chess &amp; Detective Logic. 1 hint or lose.</small></div><span class="abd ${arenaBadgeInfo().done?'done':''}" id="arenaBadge">${arenaBadgeInfo().txt}</span></button>`+
    `<button class="nav nvx ${cur==='vector'?'on':''}" data-go="vector"><canvas class="vx-mini" width="104" height="104" aria-hidden="true"></canvas><div><b>VECTOR</b><small>Ask, plan, tick, edit. Your AI.</small></div><span class="nvc">›</span></button>`+
    `<button class="nav nt npg ${cur==='progress'?'on':''}" data-go="progress" style="--c1:#3dffb0;--c2:#4d7cff"><span class="nti">${ic('trend')}</span><div><b>Progress</b><small>Body goal, trends, reports</small></div><span class="nvc">›</span></button>`+
    `<button class="nav nt ${cur==='resp'?'on':''}" data-go="resp" style="--c1:#a78bff;--c2:#3dd8ff"><span class="nti">${ic('trend')}</span><div><b>Responsibilities</b><small>What you owe yourself, daily</small></div><span class="nvc">›</span></button>`+
@@ -8016,7 +8032,7 @@ function drawer(){
   {const dp=$('.dprof');if(dp){$('img',dp).src=S.pic||IMG.profile;$('b',dp).textContent=S.name||'Set your name';$('small',dp).textContent='Level '+level()+' · '+S.xp+' XP';const xi=$('.dxp i',dp);if(xi)xi.style.width=Math.max(4,Math.round(((S.xp%LV)/LV)*100))+'%'}}
 }
 
-const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,timetable:200,resp:150,sync:28,profile:46};
+const NI={},NHUE={day:190,academics:222,workout:256,fuel:300,habit:208,todo:248,calendar:274,diary:312,exams:334,material:2,timetable:200,resp:150,arena:84,sync:28,profile:46};
 function icon3d(){document.querySelectorAll('#drawer .nav>svg.i,#navpop button>svg.i').forEach((s,idx)=>{const btn=s.parentNode,key=btn.dataset.go||'x';
   if(key==='vector'){const cv=document.createElement('canvas');cv.className='vx-mini';cv.width=cv.height=104;s.replaceWith(cv);return}
   })}
@@ -8052,8 +8068,8 @@ const Voice={rec:null,on:false,
 const MIC_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vx-mic]');if(!t)return;
  const ta=document.getElementById('vxQ');Voice.start({onText:x=>{if(ta){ta.value=x;Vector.draft=x}},onEnd:x=>{if(x&&!Vector.busy){Vector.draft='';Vector.run(x)}}})});
-const PH_T={resp:'Responsibilities',occ:'Occasions',money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Settings'};
-const PH_E={resp:'What you owe yourself',occ:'Birthdays and countdowns',money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
+const PH_T={arena:'Cold Logic',resp:'Responsibilities',occ:'Occasions',money:'Money',progress:'Progress',day:'Day',habit:'Habits',todo:'To-Do',calendar:'Calendar',academics:'Academics',workout:'Work-out',fuel:'Fuel',exams:'Exams',material:'Material',diary:'Diary',friends:'Friends',sync:'Sync',profile:'Profile',edit:'Settings'};
+const PH_E={arena:'Chess and detective logic',resp:'What you owe yourself',occ:'Birthdays and countdowns',money:'Accounts and spending',progress:'Your trajectory',habit:'Build the streak',todo:'Get it done',calendar:'Your month',academics:'Classes and attendance',workout:'Train',fuel:"Today's nutrition",exams:'Countdown',material:'Study library',diary:'Private notes',friends:'Study together',sync:'Backup and devices',profile:'You',edit:'Customise'};
 const ACC_SW=['#c6ff3d','#3dffb0','#3dd8ff','#4d7cff','#a78bff','#ff6fb5','#ff5c6c','#ff8a3d','#ffb020','#f5f5f7'];
 function hue2(h){const m=/^#([0-9a-f]{6})$/i.exec(h);if(!m)return h;let r=parseInt(m[1].slice(0,2),16)/255,g=parseInt(m[1].slice(2,4),16)/255,b=parseInt(m[1].slice(4),16)/255;
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let H=0,Sa=0;

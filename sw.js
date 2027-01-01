@@ -1,10 +1,10 @@
 /* COLD LOGIC service worker: offline support + notification clicks.
    Network first, so a new deploy shows up the next time the app opens online. */
-const CACHE = 'coldlogic-202612310805';
-const SCHED = 'coldlogic-202612310805sched';   /* reminder snapshot written by the app, read here when the app is closed */
+const CACHE = 'coldlogic-202701010432';
+const SCHED = 'coldlogic-202701010432sched';   /* reminder snapshot written by the app, read here when the app is closed */
 const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js', 'app-config.js',
   'assets/profile.jpg', 'assets/logo.png', 'assets/physique.jpg', 'assets/academics.jpg',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-180.png', 'sounds/sounds.json', 'sounds/rain.mp3', 'sounds/forest.mp3', 'sounds/cafe.mp3'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-180.png', 'arena.js', 'sounds/sounds.json', 'sounds/rain.mp3', 'sounds/forest.mp3', 'sounds/cafe.mp3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
