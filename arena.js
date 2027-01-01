@@ -297,12 +297,13 @@ function head(r,title,sub){const left=r.status==='active'?Math.max(0,Math.round(
   return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sm ghost" data-ar="back">‹ Back</button><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px">${esc(title)}</div><div class="sm mu">${esc(sub)}</div></div><div class="ar-clock" data-t0="${r.t0}" data-t1="${r.t1||0}" style="font-variant-numeric:tabular-nums;font-weight:700">${fmt(left)}</div></div>`}
 function result(r){if(r.status==='active')return'';const won=r.status==='won';
   return `<div class="ar-res ${won?'win':'lose'}"><div class="rk" style="color:${RC[r.rank||'F']}">${won?(r.rank||'W'):(r.kind==='game'?(r.result==='d'?'½':'F'):'F')}</div><div><b>${r.kind==='game'?(r.result==='w'?'You won':r.result==='d'?'Draw':'You lost'):won?'Solved':'Lost'}</b><div class="sm mu">${esc(r.why||'')}${r.kind==='daily'?' · '+fmt(Math.round((r.t1-r.t0)/1000))+(r.hintUsed?' · hint used':' · no hint'):''}${!won&&r.mod==='chess'&&r.s&&r.kind!=='game'?' · the first move was '+esc(r.s.slice(0,2)+' to '+r.s.slice(2,4)):''}</div></div></div>`}
+function replayBtn(r){return r.status!=='active'&&r.kind!=='game'?`<div class="mact" style="gap:8px;margin-top:10px"><button class="btn sm" data-ar="replay">Replay this ${r.mod==='chess'?'puzzle':'case'} (no stakes)</button></div>`:''}
 function ctl(r){if(r.status!=='active')return'';return `<div class="mact" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm ghost" data-ar="hint">${r.hintsRemaining>0?'Hint (1 left)':r.iron?'Ironman: no hints':'No hint left'}</button><button class="btn sm ghost" data-ar="giveup">Give up</button></div>${r.hintText?`<div class="ar-hint">${esc(r.hintText)}</div>`:''}<p class="sm mu" style="margin-top:8px">One hint or lose. A second hint ends the run.</p>`}
 function chessView(r){const game=view.kind==='game',P=game?gpos(r):pos(r),live=r.status==='active'&&(!game||(P.t===1&&!busy));
   let h=head(r,game?'Full game · '+TIER.chess[r.diff]:'Chess drill · '+TIER.chess[r.diff],game?(busy?'Engine is thinking…':(P.t===1?'Your move (white)':'')):'White to move. Mate in '+r.n+'.');
   h+=board(r,P,live);
   if(promo)h+=`<div class="mact" style="gap:8px;margin-top:10px;justify-content:center">${[5,4,3,2].map(p=>`<button class="btn sm" data-ar="pr" data-p="${p}" style="font-size:22px">${GL[p]}</button>`).join('')}</div>`;
-  return h+result(r)+ctl(r)}
+  return h+result(r)+replayBtn(r)+ctl(r)}
 function detView(r){const c=theCase(r);if(!c)return head(r,'Detective case','')+'<p class="sm mu">Could not build a case. Try another level.</p>';
   const N=c.names,tm=c.times,tgt=c.rooms[c.target];
   let h=head(r,'Detective · '+TIER.detective[r.diff],'Who was in the '+tgt+'?');
@@ -313,7 +314,7 @@ function detView(r){const c=theCase(r);if(!c)return head(r,'Detective case','')+
   h+=grid('Rooms',c.rooms,'r')+grid('Arrival times',tm,'t');
   if(r.status==='active')h+=`<div class="eyebrow" style="margin:16px 0 6px">Your answer: who was in the ${esc(tgt)}?</div><div class="mact" style="gap:8px;flex-wrap:wrap">${N.map((n,i)=>`<button class="btn sm" data-ar="acc" data-i="${i}">${esc(n)}</button>`).join('')}</div>`;
   else h+=`<p class="sm" style="margin-top:12px">It was <b>${esc(N[c.answer])}</b>.${c.liarIdx>=0?' The liar was <b>'+esc(N[c.tes[c.liarIdx].w])+'</b>.':''}</p>`;
-  return h+result(r)+ctl(r)}
+  return h+result(r)+replayBtn(r)+ctl(r)}
 function modCard(mod,label,line){const a=st(),run=a.runs[dk()+'|'+mod],d=a.diff[mod],s=a.streak[mod];
   return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="eyebrow">${label}</div><div class="sm mu" style="margin-top:4px">${line}</div></div><div class="sm" style="text-align:right;white-space:nowrap">streak <b>${s.n}</b><div class="mu">best ${s.best}</div></div></div>
   <div class="seg" style="margin:12px 0">${Object.keys(TIER[mod]).map(k=>`<button class="${d===k?'on':''}" data-ar="diff" data-m="${mod}" data-d="${k}"${run?' disabled':''}>${TIER[mod][k]}</button>`).join('')}</div>
@@ -339,6 +340,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(a==='open'){view={kind:'daily',mod:b.dataset.m};return paint()}
   if(a==='prac'){startPrac(b.dataset.m);return paint()}
   if(a==='game'){startGame();return paint()}
+  if(a==='replay'){const r=runOf(view);if(!r)return;const n=newRun(r.mod,r.diff,'prac');n.seed=r.seed;if(r.mod==='chess'){n.f=r.f;n.n=r.n;n.s=r.s}A.prac=n;view={kind:'prac',mod:r.mod};sel=-1;promo=null;save();return paint()}
   if(a==='hint')return hint();if(a==='giveup')return giveUp();
   if(a==='acc')return accuse(+b.dataset.i);
   if(a==='note'){const r=runOf(view);if(!r)return;r.notes=r.notes||{};const k=b.dataset.k;r.notes[k]=((r.notes[k]||0)+1)%3;save();return paint()}});
